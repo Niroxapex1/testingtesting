@@ -1,0 +1,197 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block title %}سؤالات درس{% endblock title %}
+
+{% block header %}
+  {% include "include/header_lesson.html" %}
+{% endblock header %}
+
+{% block content %}
+<div class="container my-4" dir="rtl">
+  <div class="row g-4">
+    <div class="col-12">
+      <h4><i class="bi bi-ui-checks-grid me-2"></i> سؤالات این درس</h4>
+      <div class="d-flex gap-2 align-items-center">
+        <label class="form-label m-0">فیلتر نوع سؤال:</label>
+        <select id="filter-mode" class="form-select" style="max-width:220px">
+          <option value="">(همه)</option>
+          <option value="mcq">چهارگزینه‌ای</option>
+          <option value="true_false">درست/غلط</option>
+          <option value="text">تشریحی</option>
+        </select>
+        <button id="reload" class="btn btn-outline-primary btn-sm">بارگذاری</button>
+      </div>
+      <div id="sets-info" class="small text-muted mt-2"></div>
+    </div>
+
+    <div class="col-12">
+      <div id="questions" class="vstack gap-3"></div>
+    </div>
+
+    <div class="col-12">
+      <button id="btn-submit-answers" class="btn btn-success">
+        <i class="bi bi-send-check me-1"></i> ثبت پاسخ‌ها
+      </button>
+      <div id="submit-results" class="mt-3" hidden></div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const SEASON_ID = parseInt(qs.get("season_id")||"0")||0;
+  if(!SEASON_ID){ alert("season_id در URL لازم است. مثل ?season_id=4"); return; }
+  const csrftoken = (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";
+
+  const elFilter = document.getElementById("filter-mode");
+  const elReload = document.getElementById("reload");
+  const elSetsInfo = document.getElementById("sets-info");
+  const elQuestions = document.getElementById("questions");
+  const elSubmit = document.getElementById("btn-submit-answers");
+  const elSubmitResults = document.getElementById("submit-results");
+
+  let cacheQuestions = [];
+
+  const j = (url)=>fetch(url,{credentials:"same-origin"}).then(r=>r.json());
+
+  function renderSetsInfo(items){
+    if(!items || !items.length){ elSetsInfo.textContent = "بسته‌ای ثبت نشده است."; return; }
+    const total = items.reduce((a,b)=>a+(b.question_count||0),0);
+    elSetsInfo.textContent = `تعداد بسته‌ها: ${items.length} | تعداد کل سوالات: ${total}`;
+  }
+
+  function qCard(q){
+    const id = q.id;
+    const img = (q.image_urls||[])[0];
+    let inputHtml = "";
+    if(q.mode==="mcq"){
+      inputHtml = (q.choices||[]).map((ch,i)=>`
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="q_${id}" id="q_${id}_${i+1}" value="${i+1}">
+          <label class="form-check-label" for="q_${id}_${i+1}">${ch}</label>
+        </div>
+      `).join("");
+    }else if(q.mode==="true_false"){
+      inputHtml = `
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="q_${id}" id="q_${id}_t" value="True">
+          <label class="form-check-label" for="q_${id}_t">درست</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="q_${id}" id="q_${id}_f" value="False">
+          <label class="form-check-label" for="q_${id}_f">غلط</label>
+        </div>
+      `;
+    }else{
+      inputHtml = `<textarea class="form-control" rows="3" name="q_${id}" placeholder="پاسخ تشریحی"></textarea>`;
+    }
+
+    return `
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex gap-3">
+            ${img?`<img src="${img}" class="rounded" alt="img" style="width:120px;height:90px;object-fit:cover">`:""}
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="badge text-bg-secondary">${q.mode}</div>
+                <div class="text-muted small">ID: ${id}</div>
+              </div>
+              <div class="mt-2">${q.text}</div>
+              <div class="mt-3">${inputHtml}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function reload(){
+    const mode = elFilter.value||"";
+    elQuestions.innerHTML = `<div class="text-center text-muted py-4">در حال بارگذاری...</div>`;
+    const [sets, list] = await Promise.all([
+      j(`/api/v1/questions/${SEASON_ID}/sets`),
+      j(`/api/v1/questions/${SEASON_ID}/list${mode?`?mode=${mode}`:""}`),
+    ]);
+    if(sets.ok) renderSetsInfo(sets.data||[]);
+    if(list.ok){
+      cacheQuestions = list.data||[];
+      if(!cacheQuestions.length){
+        elQuestions.innerHTML = `<div class="alert alert-warning">سوالی یافت نشد.</div>`;
+      }else{
+        elQuestions.innerHTML = cacheQuestions.map(q=>qCard(q)).join("");
+      }
+    }else{
+      elQuestions.innerHTML = `<div class="alert alert-danger">خطا در بارگذاری سوالات</div>`;
+    }
+  }
+
+  elReload.addEventListener("click", reload);
+  reload();
+
+  elSubmit.addEventListener("click", async ()=>{
+    // جمع کردن پاسخ‌ها
+    const answers = cacheQuestions.map(q=>{
+      const name = `q_${q.id}`;
+      let val = null;
+      const radios = document.querySelectorAll(`input[name="${name}"][type="radio"]`);
+      if(radios.length){
+        const r = Array.from(radios).find(x=>x.checked);
+        if(r) val = r.value;
+      }else{
+        const ta = document.querySelector(`textarea[name="${name}"]`);
+        if(ta) val = ta.value.trim();
+      }
+      return {question_id:q.id, user_answer: val};
+    }).filter(x=>x.user_answer!==null && x.user_answer!=="" );
+
+    if(!answers.length){ alert("هیچ پاسخی وارد نشده است."); return; }
+
+    elSubmit.disabled = true; elSubmitResults.hidden = true;
+    try{
+      const res = await fetch(`/api/v1/questions/${SEASON_ID}/answer`, {
+        method:"POST",
+        headers:{"Content-Type":"application/json","X-CSRFToken":csrftoken},
+        credentials:"same-origin",
+        body: JSON.stringify({answers})
+      });
+      const js = await res.json();
+      if(js.ok){
+        const rows = (js.results||[]).map(r=>`
+          <tr>
+            <td>${r.question_id}</td>
+            <td>${r.mode}</td>
+            <td>${r.is_correct===true?'<span class="text-success">✔</span>':(r.is_correct===false?'<span class="text-danger">✘</span>':'—')}</td>
+            <td>${r.score!=null?Math.round(r.score):"—"}</td>
+            <td>${r.feedback||""}</td>
+          </tr>
+        `).join("");
+        elSubmitResults.hidden = false;
+        elSubmitResults.className = "card";
+        elSubmitResults.innerHTML = `
+          <div class="card-header fw-bold">نتایج تصحیح</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>ID</th><th>نوع</th><th>درستی</th><th>امتیاز</th><th>توضیح</th></tr></thead>
+                <tbody>${rows||'<tr><td colspan="5" class="text-center text-muted">—</td></tr>'}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }else{
+        throw new Error(js.error||"خطا در ثبت");
+      }
+    }catch(e){
+      elSubmitResults.hidden = false;
+      elSubmitResults.className = "alert alert-danger";
+      elSubmitResults.textContent = e.message||String(e);
+    }finally{
+      elSubmit.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock extra_js %}

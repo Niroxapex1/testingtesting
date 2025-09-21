@@ -1,0 +1,74 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block title %}جزوه‌ی درس (PDF){% endblock title %}
+
+{% block header %}
+  {% include "include/header_lesson.html" %}
+{% endblock header %}
+
+{% block content %}
+<div class="container my-4" dir="rtl">
+  <h4 class="mb-3"><i class="bi bi-filetype-pdf me-2"></i> دانلود جزوه‌ی درس</h4>
+  <div id="meta" class="alert alert-info" hidden></div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header fw-bold">لغات</div>
+    <div class="card-body">
+      <div id="vocab"></div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header fw-bold">گرامر</div>
+    <div class="card-body">
+      <div id="grammar"></div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a id="btn-pdf" class="btn btn-danger" href="#" target="_blank">
+      <i class="bi bi-download me-1"></i> دانلود PDF
+    </a>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const SEASON_ID = parseInt(qs.get("season_id")||"0")||0;
+  if(!SEASON_ID){ alert("season_id در URL لازم است. مثل ?season_id=4"); return; }
+
+  const elMeta = document.getElementById("meta");
+  const elVocab = document.getElementById("vocab");
+  const elGrammar = document.getElementById("grammar");
+  const elBtn = document.getElementById("btn-pdf");
+
+  fetch(`/api/v1/lesson/${SEASON_ID}/notes`,{credentials:"same-origin"})
+    .then(r=>r.json())
+    .then(js=>{
+      if(!js.ok) throw new Error(js.error||"خطا در بارگذاری");
+      const d = js.data||{};
+      elMeta.hidden = false;
+      elMeta.textContent = `درس: ${d.course_title||"-"} / ${d.season_title||"-"}`;
+      // vocab
+      const v = d.vocabulary||[];
+      elVocab.innerHTML = v.length? `
+        <div class="table-responsive"><table class="table table-sm">
+          <thead><tr><th>کلمه</th><th>ترجمه</th></tr></thead>
+          <tbody>${v.map(x=>`<tr><td>${x.word||""}</td><td>${x.translation_fa||""}</td></tr>`).join("")}</tbody>
+        </table></div>` : `<div class="text-muted">موردی ثبت نشده</div>`;
+      // grammar
+      const g = d.grammar||[];
+      elGrammar.innerHTML = g.length? g.map(x=>`
+        <div class="mb-3">
+          <div class="fw-bold">${x.title||"Grammar"}</div>
+          <div class="small mt-1">${(x.explanation_fa||"").replace(/\n/g,"<br>")}</div>
+        </div>`).join("") : `<div class="text-muted">موردی ثبت نشده</div>`;
+    });
+
+  elBtn.href = `/api/v1/lesson/${SEASON_ID}/notes.pdf`;
+})();
+</script>
+{% endblock extra_js %}

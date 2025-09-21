@@ -1,0 +1,664 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block header %}
+  {% include "include/header_lesson.html" %}
+{% endblock header %}
+{% block content %}
+<div class="unified-lesson-container" dir="rtl">
+  <!-- Lesson Header -->
+  <div class="lesson-header">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="lesson-info">
+            <h1 class="lesson-title">
+              <i class="fas fa-graduation-cap text-primary"></i>
+              {{ lesson.title }}
+            </h1>
+            <p class="lesson-description">{{ lesson.description }}</p>
+            <div class="lesson-meta">
+              <span class="meta-item">
+                <i class="fas fa-book"></i>
+                دوره: {{ lesson.course.title }}
+              </span>
+              <span class="meta-item">
+                <i class="fas fa-clock"></i>
+                {{ lesson.parts.count }} بخش
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="lesson-progress-card">
+            <div class="progress-header">
+              <span class="progress-label">پیشرفت درس</span>
+              <span class="progress-value">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="lesson-navigation">
+    <div class="container">
+      <div class="nav-tabs-container">
+        <div class="nav-tabs" id="lessonTabs" role="tablist">
+          {% for part in lesson.parts.all %}
+          <button class="nav-tab {% if forloop.first %}active{% endif %}"
+                  data-part-id="{{ part.id }}"
+                  data-part-type="{{ part.part_type }}"
+                  type="button"
+                  role="tab">
+            <i class="fas fa-{{ part.get_part_type_icon }}"></i>
+            {{ part.title }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="lesson-content">
+    <div class="container">
+      <div class="tab-content" id="lessonTabContent">
+        {% for part in lesson.parts.all %}
+        <div class="tab-pane {% if forloop.first %}active{% endif %}"
+             id="part-{{ part.id }}"
+             data-part-id="{{ part.id }}"
+             data-part-type="{{ part.part_type }}">
+
+          <!-- Part Header -->
+          <div class="part-header">
+            <h2 class="part-title">
+              <i class="fas fa-{{ part.get_part_type_icon }}"></i>
+              {{ part.title }}
+            </h2>
+            {% if part.description %}
+            <p class="part-description">{{ part.description }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Dynamic Content Loading -->
+          <div class="part-content" id="content-{{ part.id }}">
+            <div class="loading-content">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">در حال بارگذاری...</span>
+              </div>
+              <p>در حال بارگذاری محتوای بخش...</p>
+            </div>
+          </div>
+
+          <!-- Part Actions -->
+          <div class="part-actions">
+            <div class="action-buttons">
+              {% if not forloop.first %}
+              <button class="btn btn-outline-secondary prev-part" data-part-id="{{ part.id }}">
+                <i class="fas fa-arrow-right"></i>
+                بخش قبلی
+              </button>
+              {% endif %}
+
+              {% if not forloop.last %}
+              <button class="btn btn-primary next-part" data-part-id="{{ part.id }}">
+                بخش بعدی
+                <i class="fas fa-arrow-left"></i>
+              </button>
+              {% else %}
+              <button class="btn btn-success complete-lesson" data-part-id="{{ part.id }}">
+                <i class="fas fa-check"></i>
+                تکمیل درس
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section Templates (loaded dynamically) -->
+<script type="text/template" id="vocabulary-template">
+  {% include "lesson/sections/vocabulary_section.html" %}
+</script>
+
+<script type="text/template" id="grammar-template">
+  {% include "lesson/sections/grammar_section.html" %}
+</script>
+
+<script type="text/template" id="reading-template">
+  <!-- Reading section template will be loaded here -->
+  <div class="reading-section">
+    <p>قالب بخش خواندن در حال توسعه...</p>
+  </div>
+</script>
+
+<script type="text/template" id="listening-template">
+  <!-- Listening section template will be loaded here -->
+  <div class="listening-section">
+    <p>قالب بخش شنیداری در حال توسعه...</p>
+  </div>
+</script>
+
+<script type="text/template" id="conversation-template">
+  <!-- Conversation section template will be loaded here -->
+  <div class="conversation-section">
+    <p>قالب بخش مکالمه در حال توسعه...</p>
+  </div>
+</script>
+
+<script type="text/template" id="writing-template">
+  <!-- Writing section template will be loaded here -->
+  <div class="writing-section">
+    <p>قالب بخش نوشتاری در حال توسعه...</p>
+  </div>
+</script>
+
+<script type="text/template" id="questions-template">
+  <!-- Questions section template will be loaded here -->
+  <div class="questions-section">
+    <p>قالب بخش سؤالات در حال توسعه...</p>
+  </div>
+</script>
+
+{% endblock content %}
+
+{% block script %}
+<script>
+class UnifiedLessonManager {
+  constructor() {
+    this.currentPartId = null;
+    this.parts = {};
+    this.templates = {};
+    this.init();
+  }
+
+  init() {
+    this.loadTemplates();
+    this.setupEventListeners();
+    this.initializeParts();
+
+    // Load first part
+    const firstTab = document.querySelector('.nav-tab.active');
+    if (firstTab) {
+      this.loadPart(firstTab.dataset.partId);
+    }
+  }
+
+  loadTemplates() {
+    // Load all section templates
+    this.templates = {
+      vocabulary: document.getElementById('vocabulary-template').innerHTML,
+      grammar: document.getElementById('grammar-template').innerHTML,
+      reading: document.getElementById('reading-template').innerHTML,
+      listening: document.getElementById('listening-template').innerHTML,
+      conversation: document.getElementById('conversation-template').innerHTML,
+      writing: document.getElementById('writing-template').innerHTML,
+      questions: document.getElementById('questions-template').innerHTML
+    };
+  }
+
+  setupEventListeners() {
+    // Tab navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        this.switchToPart(e.target.dataset.partId);
+      });
+    });
+
+    // Part navigation buttons
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('next-part')) {
+        this.nextPart(e.target.dataset.partId);
+      } else if (e.target.classList.contains('prev-part')) {
+        this.prevPart(e.target.dataset.partId);
+      } else if (e.target.classList.contains('complete-lesson')) {
+        this.completeLesson(e.target.dataset.partId);
+      }
+    });
+  }
+
+  initializeParts() {
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+      const partId = pane.dataset.partId;
+      const partType = pane.dataset.partType;
+
+      this.parts[partId] = {
+        id: partId,
+        type: partType,
+        loaded: false,
+        content: null
+      };
+    });
+  }
+
+  async loadPart(partId) {
+    if (this.parts[partId].loaded) {
+      this.showPart(partId);
+      return;
+    }
+
+    const part = this.parts[partId];
+    const contentDiv = document.getElementById(`content-${partId}`);
+
+    try {
+      // Show loading
+      contentDiv.innerHTML = `
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">در حال بارگذاری...</span>
+          </div>
+          <p class="mt-3">در حال بارگذاری محتوای بخش...</p>
+        </div>
+      `;
+
+      // Load part data from API
+      const response = await fetch(`/assessments/api/parts/${partId}/`);
+      if (!response.ok) {
+        throw new Error('Failed to load part data');
+      }
+
+      const partData = await response.json();
+
+      // Render template with data
+      const template = this.templates[part.type];
+      const renderedContent = this.renderTemplate(template, partData);
+
+      contentDiv.innerHTML = renderedContent;
+
+      // Mark as loaded
+      part.loaded = true;
+      part.content = renderedContent;
+
+      this.showPart(partId);
+
+      // Initialize section-specific functionality
+      this.initializeSection(part.type, partId);
+
+    } catch (error) {
+      console.error('Error loading part:', error);
+      contentDiv.innerHTML = `
+        <div class="alert alert-danger">
+          <i class="fas fa-exclamation-triangle"></i>
+          خطا در بارگذاری محتوای بخش. لطفاً دوباره تلاش کنید.
+        </div>
+      `;
+    }
+  }
+
+  renderTemplate(template, data) {
+    // Simple template rendering (replace with proper templating if needed)
+    let rendered = template;
+
+    // Replace basic variables
+    Object.keys(data).forEach(key => {
+      const regex = new RegExp(`{{ ${key} }}`, 'g');
+      rendered = rendered.replace(regex, data[key]);
+    });
+
+    // Handle content_data specifically
+    if (data.content_data) {
+      Object.keys(data.content_data).forEach(key => {
+        const regex = new RegExp(`content_data\.${key}`, 'g');
+        rendered = rendered.replace(regex, data.content_data[key]);
+      });
+    }
+
+    return rendered;
+  }
+
+  showPart(partId) {
+    // Hide all tab panes
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+      pane.classList.remove('active');
+    });
+
+    // Show selected tab pane
+    const selectedPane = document.getElementById(`part-${partId}`);
+    if (selectedPane) {
+      selectedPane.classList.add('active');
+    }
+
+    // Update tab active state
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.classList.remove('active');
+    });
+
+    const selectedTab = document.querySelector(`[data-part-id="${partId}"]`);
+    if (selectedTab) {
+      selectedTab.classList.add('active');
+    }
+
+    this.currentPartId = partId;
+  }
+
+  switchToPart(partId) {
+    this.loadPart(partId);
+  }
+
+  nextPart(currentPartId) {
+    const currentIndex = Object.keys(this.parts).indexOf(currentPartId);
+    const nextPartId = Object.keys(this.parts)[currentIndex + 1];
+
+    if (nextPartId) {
+      this.switchToPart(nextPartId);
+    }
+  }
+
+  prevPart(currentPartId) {
+    const currentIndex = Object.keys(this.parts).indexOf(currentPartId);
+    const prevPartId = Object.keys(this.parts)[currentIndex - 1];
+
+    if (prevPartId) {
+      this.switchToPart(prevPartId);
+    }
+  }
+
+  async completeLesson(partId) {
+    try {
+      const response = await fetch(`/assessments/api/lessons/${partId}/complete/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': this.getCSRFToken()
+        }
+      });
+
+      if (response.ok) {
+        // Show completion message
+        const contentDiv = document.getElementById(`content-${partId}`);
+        contentDiv.innerHTML = `
+          <div class="text-center py-5">
+            <div class="alert alert-success">
+              <i class="fas fa-check-circle fa-3x text-success"></i>
+              <h3 class="mt-3">تبریک!</h3>
+              <p>درس با موفقیت تکمیل شد.</p>
+              <a href="{% url 'dashboard:student-dashboard' %}" class="btn btn-primary">
+                بازگشت به داشبورد
+              </a>
+            </div>
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.error('Error completing lesson:', error);
+    }
+  }
+
+  initializeSection(sectionType, partId) {
+    // Initialize section-specific functionality
+    switch (sectionType) {
+      case 'vocabulary':
+        this.initializeVocabularySection(partId);
+        break;
+      case 'grammar':
+        this.initializeGrammarSection(partId);
+        break;
+      // Add other section types as needed
+    }
+  }
+
+  initializeVocabularySection(partId) {
+    // Vocabulary-specific initialization
+    const contentDiv = document.getElementById(`content-${partId}`);
+
+    // Re-initialize vocabulary functionality
+    if (typeof VocabularyLearning !== 'undefined') {
+      // If vocabulary class exists, reinitialize
+    }
+  }
+
+  initializeGrammarSection(partId) {
+    // Grammar-specific initialization
+    const contentDiv = document.getElementById(`content-${partId}`);
+
+    // Re-initialize grammar functionality
+    // MCQ handling, Q&A, etc.
+  }
+
+  getCSRFToken() {
+    const name = 'csrftoken';
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  updateProgress() {
+    // Update overall lesson progress
+    const completedParts = Object.values(this.parts).filter(part => part.loaded).length;
+    const totalParts = Object.keys(this.parts).length;
+    const progress = totalParts > 0 ? (completedParts / totalParts) * 100 : 0;
+
+    const progressFill = document.querySelector('.progress-fill');
+    const progressValue = document.querySelector('.progress-value');
+
+    if (progressFill) {
+      progressFill.style.width = `${progress}%`;
+    }
+    if (progressValue) {
+      progressValue.textContent = `${Math.round(progress)}%`;
+    }
+  }
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', () => {
+  window.lessonManager = new UnifiedLessonManager();
+});
+</script>
+
+<style>
+.unified-lesson-container {
+  min-height: 100vh;
+  background: #f8f9fa;
+}
+
+.lesson-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 40px 0 30px;
+  margin-bottom: 0;
+}
+
+.lesson-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.lesson-description {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 15px;
+}
+
+.lesson-meta {
+  display: flex;
+  gap: 20px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9rem;
+}
+
+.lesson-progress-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  color: white;
+}
+
+.progress-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: white;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.lesson-navigation {
+  background: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-tabs-container {
+  overflow-x: auto;
+}
+
+.nav-tabs {
+  display: flex;
+  border-bottom: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  padding: 15px 25px;
+  color: #6c757d;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+
+.nav-tab:hover {
+  color: #007bff;
+  background: #f8f9fa;
+}
+
+.nav-tab.active {
+  color: #007bff;
+  border-bottom-color: #007bff;
+  background: #f8f9fa;
+}
+
+.lesson-content {
+  padding: 40px 0;
+}
+
+.tab-content {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.tab-pane {
+  display: none;
+  padding: 0;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+.part-header {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  padding: 30px;
+  margin-bottom: 0;
+}
+
+.part-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.part-description {
+  opacity: 0.9;
+  font-size: 1.1rem;
+}
+
+.part-content {
+  padding: 30px;
+  min-height: 400px;
+}
+
+.part-actions {
+  background: #f8f9fa;
+  padding: 20px 30px;
+  border-top: 1px solid #e9ecef;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.loading-content {
+  text-align: center;
+  padding: 50px;
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+
+@media (max-width: 768px) {
+  .lesson-title {
+    font-size: 2rem;
+  }
+
+  .nav-tabs {
+    padding: 0 10px;
+  }
+
+  .nav-tab {
+    padding: 12px 15px;
+    font-size: 0.9rem;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .part-content {
+    padding: 20px;
+  }
+}
+</style>
+{% endblock script %}

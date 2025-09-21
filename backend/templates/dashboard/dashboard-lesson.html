@@ -1,0 +1,181 @@
+{% extends '_base.html' %}
+{% load static %}
+{% load humanize %}
+{% load jalali_tags %}
+{% load dashboard_tags %}
+{% block header %}
+  {% include 'include/header_lesson.html' with current_course=course %}
+{% endblock %}
+{% block content %}
+  <!-- Page content START -->
+  <div class="page-content-wrapper border">
+    <!-- Card START -->
+    <div class="card bg-transparent">
+      <!-- Card body START -->
+      <div class="card-body px-0">
+        <div class="row g-4">
+          <!-- Course information START -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <!-- Card header -->
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">{{ course.title }}</h5>
+              </div>
+              <!-- Card body START -->
+              <div class="card-body">
+                <!-- Course image and info START -->
+                <div class="row g-4">
+                  <!-- Course image -->
+                  <div class="col-md-4">
+                    {% if course.poster %}
+                      <img src="{{ course.poster.url }}"
+                           alt="{{ course.title }}"
+                           class="img-fluid rounded" />
+                    {% else %}
+                      <img src="{% static 'images/default-course.jpg' %}"
+                           alt="course image"
+                           class="img-fluid rounded" />
+                    {% endif %}
+                  </div>
+                  <!-- Course info -->
+                  <div class="col-md-8">
+                    <!-- Info -->
+                    <p class="mb-3">{{ course.description|safe }}</p>
+                    <!-- Price -->
+                    <h5 class="mb-3">
+                      {% if course.is_free %}
+                        رایگان
+                      {% else %}
+                        {{ course.price|floatformat:0|intcomma }} تومان
+                      {% endif %}
+                    </h5>
+                  </div>
+                </div>
+                <!-- Course image and info END -->
+                <!-- Information START -->
+                <div class="row mt-3">
+                  <!-- Information item -->
+                  <div class="col-md-6">
+                    <ul class="list-group list-group-borderless">
+                      <li class="list-group-item">
+                        <span>تاریخ انتشار:</span>
+                        <span class="mb-0">{{ course.created_at|to_jalali:"%Y/%m/%d" }}</span>
+                      </li>
+                      <li class="list-group-item">
+                        <span>وضعیت:</span>
+                        <span class="mb-0">
+                          {% if course.status == 'published' %}
+                            <span class="badge bg-success">منتشر شده</span>
+                          {% elif course.status == 'draft' %}
+                            <span class="badge bg-warning">پیش‌نویس</span>
+                          {% else %}
+                            <span class="badge bg-secondary">بایگانی شده</span>
+                          {% endif %}
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                  <!-- Information item -->
+                  <div class="col-md-6">
+                    <ul class="list-group list-group-borderless">
+                      <li class="list-group-item">
+                        <span>تعداد درس‌ها:</span>
+                        <span class="mb-0">{{ lessons_with_progress|length }}</span>
+                      </li>
+                      <li class="list-group-item">
+                        <span>زبان:</span>
+                        <span class="mb-0">فارسی</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <!-- Information END -->
+              </div>
+              <!-- Card body END -->
+            </div>
+          </div>
+          <!-- Course information END -->
+
+          <!-- Lessons List START -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <!-- Card header -->
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">درس‌های دوره</h5>
+              </div>
+              <!-- Card body START -->
+              <div class="card-body">
+                <div class="row g-4">
+                  {% for lesson_data in lessons_with_progress %}
+                    {% with lesson=lesson_data.lesson %}
+                  <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                      <!-- Card body -->
+                      <div class="card-body d-flex flex-column">
+                        <!-- Lesson title -->
+                        <h6 class="card-title mb-2">
+                          <span class="badge bg-primary me-2">{{ lesson.order }}</span>
+                          {{ lesson.title }}
+                        </h6>
+
+                        <!-- Lesson type -->
+                        <div class="mb-2">
+                          <small class="text-muted">
+                            {% part_type_icon lesson.parts.first.type_part %}
+                            {{ lesson.parts.first.get_type_part_display }}
+                          </small>
+                        </div>
+
+                        <!-- Progress bar -->
+                        <div class="progress mb-3" style="height: 6px;">
+                          <div class="progress-bar bg-success" role="progressbar"
+                               style="width: {{ lesson_data.completion_rate }}%"
+                               aria-valuenow="{{ lesson_data.completion_rate }}"
+                               aria-valuemin="0" aria-valuemax="100">
+                          </div>
+                        </div>
+                        <small class="text-muted mb-3">{{ lesson_data.completion_rate }}% تکمیل شده</small>
+
+                        <!-- Action button -->
+                        <div class="mt-auto">
+                          <a href="{% url 'dashboard:dashboard-lesson' lesson.id %}"
+                             class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-play-circle me-1"></i>
+                            {% if lesson_data.completion_rate >= 80 %}
+                              مرور مجدد
+                            {% else %}
+                              شروع درس
+                            {% endif %}
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                    {% endwith %}
+                  {% empty %}
+                  <div class="col-12">
+                    <div class="text-center py-5">
+                      <i class="bi bi-book display-4 text-muted mb-3"></i>
+                      <h5 class="text-muted">هیچ درسی برای این دوره یافت نشد</h5>
+                      <p class="text-muted">در حال حاضر هیچ درسی برای این دوره ایجاد نشده است.</p>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              <!-- Card body END -->
+            </div>
+          </div>
+          <!-- Lessons List END -->
+
+        </div>
+        <!-- Row END -->
+      </div>
+      <!-- Card body END -->
+    </div>
+    <!-- Card END -->
+  </div>
+  <!-- Page main content END -->
+</div>
+<!-- Page content END -->
+{% endblock %}

@@ -1,0 +1,801 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <title>Reading Practice - تمرین خواندن</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}" />
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <style>
+    .reading-container {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+
+    .reading-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .reading-header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .passage-section {
+      padding: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+      background: #f8f9fa;
+    }
+
+    .passage-text {
+      font-size: 18px;
+      line-height: 1.8;
+      text-align: left;
+      direction: ltr;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .highlight-line {
+      background: linear-gradient(90deg, #fff3cd 0%, #ffeaa7 100%);
+      padding: 5px 10px;
+      border-radius: 5px;
+      border-left: 4px solid #ffc107;
+      animation: highlight-pulse 2s ease-in-out;
+    }
+
+    @keyframes highlight-pulse {
+      0%, 100% { background: linear-gradient(90deg, #fff3cd 0%, #ffeaa7 100%); }
+      50% { background: linear-gradient(90deg, #ffeaa7 0%, #fff3cd 100%); }
+    }
+
+    .reading-controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: white;
+      border-top: 1px solid #dee2e6;
+    }
+
+    .control-btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+    }
+
+    .record-btn {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      justify-content: center;
+    }
+
+    .record-btn.recording {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .questions-section {
+      padding: 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #dee2e6;
+    }
+
+    .question-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .question-text {
+      font-size: 16px;
+      margin-bottom: 15px;
+      text-align: left;
+      direction: ltr;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #dee2e6;
+      border-radius: 5px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .answer-input:focus {
+      border-color: #4facfe;
+      outline: none;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .feedback-section {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .feedback-correct {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+
+    .feedback-incorrect {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .settings-panel {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border-top: 1px solid #dee2e6;
+    }
+
+    .waveform {
+      height: 40px;
+      background: #f8f9fa;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      position: relative;
+    }
+
+    .waveform-bar {
+      width: 4px;
+      background: #4facfe;
+      margin: 0 1px;
+      border-radius: 2px;
+      animation: wave 1.5s ease-in-out infinite;
+    }
+
+    .waveform-bar:nth-child(2) { animation-delay: 0.1s; }
+    .waveform-bar:nth-child(3) { animation-delay: 0.2s; }
+    .waveform-bar:nth-child(4) { animation-delay: 0.3s; }
+    .waveform-bar:nth-child(5) { animation-delay: 0.4s; }
+
+    @keyframes wave {
+      0%, 100% { height: 10px; }
+      50% { height: 30px; }
+    }
+
+    .progress-section {
+      background: white;
+      padding: 20px;
+      border-top: 1px solid #dee2e6;
+      text-align: center;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 20px;
+      background: #e9ecef;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="reading-container">
+    <div class="container">
+      {% include 'include/header_lesson.html' %}
+
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="reading-card">
+
+            <!-- Header -->
+            <div class="reading-header">
+              <h2><i class="fas fa-book-open"></i> تمرین خواندن</h2>
+              <p>متن را گوش دهید، سپس خطوط مشخص شده را بخوانید</p>
+            </div>
+
+            <!-- Passage Section -->
+            <div class="passage-section">
+              <div class="passage-text" id="passage-text">
+                <!-- Passage content will be loaded here -->
+                Loading passage...
+              </div>
+            </div>
+
+            <!-- Reading Controls -->
+            <div class="reading-controls">
+              <button class="control-btn play-btn" id="play-passage">
+                <i class="fas fa-play"></i>
+                پخش متن کامل
+              </button>
+              <button class="control-btn" id="highlight-line">
+                <i class="fas fa-highlighter"></i>
+                برجسته کردن خط
+              </button>
+              <button class="control-btn record-btn" id="record-btn">
+                <i class="fas fa-microphone"></i>
+              </button>
+              <div class="control-text">
+                <span id="record-status">برای شروع ضبط کلیک کنید</span>
+              </div>
+            </div>
+
+            <!-- Waveform for recording -->
+            <div id="waveform-container" class="waveform" style="display: none;">
+              <div class="waveform-bar"></div>
+              <div class="waveform-bar"></div>
+              <div class="waveform-bar"></div>
+              <div class="waveform-bar"></div>
+              <div class="waveform-bar"></div>
+            </div>
+
+            <!-- Settings Panel -->
+            <div class="settings-panel">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label">سرعت پخش صدا</label>
+                  <select id="speed-select" class="form-select">
+                    <option value="0.5">آرام</option>
+                    <option value="1" selected>معمولی</option>
+                    <option value="1.5">تند</option>
+                    <option value="2">خیلی تند</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">نوع صدا</label>
+                  <select id="voice-select" class="form-select">
+                    <option value="female" selected>زنانه</option>
+                    <option value="male">مردانه</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Questions Section -->
+            <div class="questions-section" id="questions-section">
+              <h4 class="text-center mb-4">سوالات درک مطلب</h4>
+              <div id="questions-container">
+                <!-- Questions will be loaded here -->
+              </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="progress-section">
+              <h5>پیشرفت شما</h5>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+              <p id="progress-text">0 از 0 سوال پاسخ داده شده</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Back to top -->
+    <div class="back-top">
+      <i
+        class="bi bi-arrow-up-short position-absolute top-50 start-50 translate-middle"
+      ></i>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="{% static 'assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'assets/vendor/overlay-scrollbar/js/overlayscrollbars.min.js' %}"></script>
+
+    <!-- Reading Learning JavaScript -->
+    <script>
+      class ReadingLearning {
+        constructor() {
+          this.seasonId = {{ season_id|default:1 }};
+          this.passage = null;
+          this.questions = [];
+          this.currentLineIndex = 0;
+          this.mediaRecorder = null;
+          this.audioChunks = [];
+          this.isRecording = false;
+          this.settings = {
+            speed: 1,
+            voice: 'female'
+          };
+          this.answeredQuestions = 0;
+          this.totalQuestions = 0;
+        }
+
+        async init() {
+          this.setupEventListeners();
+          await this.loadPassage();
+          await this.loadQuestions();
+          this.displayPassage();
+          this.displayQuestions();
+        }
+
+        setupEventListeners() {
+          // Settings
+          document.getElementById('speed-select').addEventListener('change', (e) => {
+            this.settings.speed = parseFloat(e.target.value);
+          });
+
+          document.getElementById('voice-select').addEventListener('change', (e) => {
+            this.settings.voice = e.target.value;
+          });
+
+          // Controls
+          document.getElementById('play-passage').addEventListener('click', () => {
+            this.playFullPassage();
+          });
+
+          document.getElementById('highlight-line').addEventListener('click', () => {
+            this.highlightRandomLine();
+          });
+
+          document.getElementById('record-btn').addEventListener('click', () => {
+            if (this.isRecording) {
+              this.stopRecording();
+            } else {
+              this.startRecording();
+            }
+          });
+        }
+
+        async loadPassage() {
+          try {
+            const response = await fetch(`/assessments/api/reading/${this.seasonId}/exercises/`);
+            const data = await response.json();
+
+            if (data.ok && data.data.length > 0) {
+              const exercise = data.data[0]; // Get first exercise
+              this.passage = {
+                title: "Reading Exercise",
+                content: exercise.sentence || "No content available"
+              };
+            } else {
+              // Fallback to sample content
+              this.passage = {
+                title: "The Importance of Learning English",
+                content: `Learning English is becoming increasingly important in today's globalized world. English is the most widely spoken language on the planet, with over 1.5 billion speakers worldwide.`
+              };
+            }
+          } catch (error) {
+            console.error('Error loading passage:', error);
+            // Fallback to sample content
+            this.passage = {
+              title: "Sample Reading Passage",
+              content: "This is a sample reading passage for testing purposes."
+            };
+          }
+        }
+
+        async loadQuestions() {
+          try {
+            // Sample questions for the passage
+            this.questions = [
+              {
+                id: 1,
+                text: "What is the main topic of the passage?",
+                type: "mcq",
+                options: [
+                  "The history of the English language",
+                  "The importance of learning English",
+                  "English-speaking countries",
+                  "Learning methods for English"
+                ],
+                correct_answer: "The importance of learning English"
+              },
+              {
+                id: 2,
+                text: "According to the passage, why is English important for careers?",
+                type: "open",
+                correct_answer: "Many multinational companies require English skills"
+              },
+              {
+                id: 3,
+                text: "What does the passage say about scientific research?",
+                type: "mcq",
+                options: [
+                  "It is mostly done in local languages",
+                  "Most research is published in English",
+                  "Research is declining worldwide",
+                  "Only a few countries publish research"
+                ],
+                correct_answer: "Most research is published in English"
+              }
+            ];
+            this.totalQuestions = this.questions.length;
+          } catch (error) {
+            console.error('Error loading questions:', error);
+          }
+        }
+
+        displayPassage() {
+          if (!this.passage) return;
+
+          const container = document.getElementById('passage-text');
+          container.innerHTML = `
+            <h4 class="text-center mb-4">${this.passage.title}</h4>
+            <div class="passage-content">
+              ${this.passage.content.split('\n\n').map(paragraph =>
+                `<p>${paragraph.replace(/\n/g, ' ')}</p>`
+              ).join('')}
+            </div>
+          `;
+        }
+
+        displayQuestions() {
+          const container = document.getElementById('questions-container');
+
+          if (this.questions.length === 0) {
+            container.innerHTML = '<p>هیچ سوالی یافت نشد.</p>';
+            return;
+          }
+
+          let html = '';
+          this.questions.forEach((question, index) => {
+            html += `
+              <div class="question-card" data-question-id="${question.id}">
+                <div class="question-text">
+                  ${index + 1}. ${question.text}
+                </div>
+            `;
+
+            if (question.type === 'mcq' && question.options) {
+              question.options.forEach((option, optionIndex) => {
+                html += `
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="question-${question.id}" value="${option}" id="q${question.id}-o${optionIndex}">
+                    <label class="form-check-label" for="q${question.id}-o${optionIndex}">
+                      ${option}
+                    </label>
+                  </div>
+                `;
+              });
+            } else {
+              html += `<input type="text" class="answer-input" name="question-${question.id}" placeholder="پاسخ خود را وارد کنید">`;
+            }
+
+            html += `
+              <button class="submit-btn" onclick="readingLearning.submitAnswer(${question.id})">ارسال پاسخ</button>
+              <div class="feedback-section" id="feedback-${question.id}"></div>
+            </div>
+            `;
+          });
+
+          container.innerHTML = html;
+        }
+
+        async playFullPassage() {
+          if (!this.passage) return;
+
+          try {
+            const response = await fetch('/assessments/tts/', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCSRFToken()
+              },
+              body: JSON.stringify({
+                text: this.passage.content,
+                voice_type: this.settings.voice
+              })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+              const audio = new Audio(data.audio_data);
+              audio.playbackRate = this.settings.speed;
+              audio.play();
+            }
+          } catch (error) {
+            console.error('Error playing passage:', error);
+          }
+        }
+
+        highlightRandomLine() {
+          if (!this.passage) return;
+
+          // Remove previous highlights
+          document.querySelectorAll('.highlight-line').forEach(el => {
+            el.classList.remove('highlight-line');
+          });
+
+          // Get all paragraphs
+          const paragraphs = document.querySelectorAll('.passage-content p');
+          if (paragraphs.length === 0) return;
+
+          // Select random paragraph
+          const randomParagraph = paragraphs[Math.floor(Math.random() * paragraphs.length)];
+          randomParagraph.classList.add('highlight-line');
+
+          // Scroll to highlighted line
+          randomParagraph.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+          // Auto-play the highlighted text after a short delay
+          setTimeout(() => {
+            this.playHighlightedLine(randomParagraph.textContent);
+          }, 1000);
+        }
+
+        async playHighlightedLine(text) {
+          try {
+            const response = await fetch('/assessments/tts/', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCSRFToken()
+              },
+              body: JSON.stringify({
+                text: text,
+                voice_type: this.settings.voice
+              })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+              const audio = new Audio(data.audio_data);
+              audio.playbackRate = this.settings.speed;
+              audio.play();
+            }
+          } catch (error) {
+            console.error('Error playing highlighted line:', error);
+          }
+        }
+
+        async startRecording() {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            this.mediaRecorder = new MediaRecorder(stream);
+            this.audioChunks = [];
+
+            this.mediaRecorder.ondataavailable = (event) => {
+              this.audioChunks.push(event.data);
+            };
+
+            this.mediaRecorder.onstop = () => {
+              this.processRecording();
+            };
+
+            this.mediaRecorder.start();
+            this.isRecording = true;
+
+            // Update UI
+            const recordBtn = document.getElementById('record-btn');
+            const status = document.getElementById('record-status');
+            const waveform = document.getElementById('waveform-container');
+
+            recordBtn.classList.add('recording');
+            recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+            status.textContent = 'در حال ضبط...';
+            waveform.style.display = 'flex';
+
+          } catch (error) {
+            console.error('Error starting recording:', error);
+            this.showMessage('خطا در شروع ضبط صدا', 'error');
+          }
+        }
+
+        stopRecording() {
+          if (this.mediaRecorder && this.isRecording) {
+            this.mediaRecorder.stop();
+            this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            this.isRecording = false;
+
+            // Update UI
+            const recordBtn = document.getElementById('record-btn');
+            const status = document.getElementById('record-status');
+            const waveform = document.getElementById('waveform-container');
+
+            recordBtn.classList.remove('recording');
+            recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            status.textContent = 'در حال پردازش...';
+            waveform.style.display = 'none';
+          }
+        }
+
+        async processRecording() {
+          const audioBlob = new Blob(this.audioChunks, { type: 'audio/wav' });
+          const reader = new FileReader();
+
+          reader.onload = async () => {
+            const audioData = reader.result;
+            await this.evaluateReading(audioData);
+          };
+
+          reader.readAsDataURL(audioBlob);
+        }
+
+        async evaluateReading(audioData) {
+          try {
+            const status = document.getElementById('record-status');
+            status.textContent = 'در حال ارزیابی خواندن...';
+
+            // For now, simulate evaluation
+            // In production, this would call the API
+            setTimeout(() => {
+              const score = Math.random() * 0.5 + 0.5; // Random score between 0.5-1.0
+
+              if (score >= 0.7) {
+                status.textContent = 'خواندن شما عالی بود! ادامه دهید.';
+              } else {
+                status.textContent = 'خواندن شما نیاز به کمی تمرین دارد.';
+              }
+
+              setTimeout(() => {
+                status.textContent = 'برای شروع ضبط کلیک کنید';
+              }, 3000);
+            }, 2000);
+
+          } catch (error) {
+            console.error('Error evaluating reading:', error);
+            this.showMessage('خطا در ارزیابی خواندن', 'error');
+          }
+        }
+
+        submitAnswer(questionId) {
+          const question = this.questions.find(q => q.id === questionId);
+          if (!question) return;
+
+          const input = document.querySelector(`[name="question-${questionId}"]`);
+          if (!input) return;
+
+          let userAnswer = '';
+          if (input.type === 'radio') {
+            const checked = document.querySelector(`[name="question-${questionId}"]:checked`);
+            userAnswer = checked ? checked.value : '';
+          } else {
+            userAnswer = input.value.trim();
+          }
+
+          if (!userAnswer) {
+            this.showMessage('لطفاً ابتدا پاسخ خود را وارد کنید', 'warning');
+            return;
+          }
+
+          // Check answer
+          const isCorrect = this.checkAnswer(question, userAnswer);
+
+          // Show feedback
+          this.showFeedback(questionId, isCorrect, question.correct_answer);
+
+          // Update progress
+          if (!question.answered) {
+            question.answered = true;
+            this.answeredQuestions++;
+            this.updateProgress();
+          }
+        }
+
+        checkAnswer(question, userAnswer) {
+          if (question.type === 'mcq') {
+            return userAnswer === question.correct_answer;
+          } else {
+            // Simple text matching for open questions
+            const userLower = userAnswer.toLowerCase();
+            const correctLower = question.correct_answer.toLowerCase();
+            return userLower.includes(correctLower) || correctLower.includes(userLower);
+          }
+        }
+
+        showFeedback(questionId, isCorrect, correctAnswer) {
+          const feedbackDiv = document.getElementById(`feedback-${questionId}`);
+          const feedbackClass = isCorrect ? 'feedback-correct' : 'feedback-incorrect';
+          const feedbackText = isCorrect ?
+            'پاسخ صحیح! آفرین!' :
+            `پاسخ غلط. پاسخ صحیح: ${correctAnswer}`;
+
+          feedbackDiv.className = `feedback-section ${feedbackClass}`;
+          feedbackDiv.innerHTML = `<p>${feedbackText}</p>`;
+          feedbackDiv.style.display = 'block';
+        }
+
+        updateProgress() {
+          const progressPercent = (this.answeredQuestions / this.totalQuestions) * 100;
+          const progressFill = document.getElementById('progress-fill');
+          const progressText = document.getElementById('progress-text');
+
+          progressFill.style.width = `${progressPercent}%`;
+          progressText.textContent = `${this.answeredQuestions} از ${this.totalQuestions} سوال پاسخ داده شده`;
+        }
+
+        showMessage(message, type) {
+          // Simple alert for now
+          alert(message);
+        }
+
+        getCSRFToken() {
+          const name = 'csrftoken';
+          let cookieValue = null;
+          if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+              for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                  if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                  }
+              }
+          }
+          return cookieValue;
+        }
+      }
+
+      // Initialize
+      document.addEventListener('DOMContentLoaded', () => {
+        window.readingLearning = new ReadingLearning();
+        window.readingLearning.init();
+      });
+    </script>
+  </body>
+
+  <!-- Mirrored from eduport.webestica.com/rtl/admin-instructor-list.html by HTTrack Website Copier/3.x [XR&CO'2014], Mon, 27 Mar 2023 08:51:52 GMT -->
+
+  <!-- Mirrored from fixdevelopdemo.ir/theme/eduport/rtl/admin-instructor-list.html by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 09 Mar 2025 07:40:47 GMT -->
+</html>

@@ -1,0 +1,108 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block title %}پیشرفت درس{% endblock title %}
+
+{% block header %}
+  {% include "include/header_lesson.html" %}
+{% endblock header %}
+
+{% block content %}
+<div class="container my-4" dir="rtl">
+  <h4 class="mb-3"><i class="bi bi-graph-up-arrow me-2"></i> داشبورد پیشرفت</h4>
+  <div id="completion" class="alert alert-secondary" hidden></div>
+
+  <div class="row g-3" id="cards">
+    <!-- کارت‌ها با JS پر می‌شوند -->
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const SEASON_ID = parseInt(qs.get("season_id")||"0")||0;
+  if(!SEASON_ID){ alert("season_id در URL لازم است. مثل ?season_id=4"); return; }
+
+  const elCompletion = document.getElementById("completion");
+  const elCards = document.getElementById("cards");
+
+  function card(title, lines, progress){
+    return `
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header fw-bold">${title}</div>
+          <div class="card-body">
+            ${lines.map(l=>`<div class="d-flex justify-content-between small mb-1"><span>${l.k}</span><span>${l.v}</span></div>`).join("")}
+            ${progress!=null?`
+              <div class="progress mt-2" role="progressbar" aria-label="${title}">
+                <div class="progress-bar" style="width:${Math.max(0,Math.min(100,progress))}%">${Math.round(progress)}%</div>
+              </div>`:""}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  fetch(`/api/v1/progress/${SEASON_ID}/summary`, {credentials:"same-origin"})
+    .then(r=>r.json())
+    .then(js=>{
+      if(!js.ok) throw new Error(js.error||"خطا در بارگذاری");
+      const d = js.data;
+
+      elCompletion.hidden = false;
+      elCompletion.textContent = `درصد تکمیل کلی این درس: ${d.completion_percent}%`;
+
+      const cards = [];
+
+      // Vocab
+      cards.push(card("واژگان", [
+        {k:"تلاش‌ها", v:d.vocab.attempts||0},
+        {k:"صحیح‌ها", v:d.vocab.correct||0},
+        {k:"تعداد Mastered", v:d.vocab.mastered||0},
+      ], d.vocab.attempts? Math.min(100, (d.vocab.correct>0?100:(Math.min(d.vocab.attempts,3)/3*100))) : 0));
+
+      // Conversation
+      cards.push(card("مکالمه", [
+        {k:"تلاش‌ها", v:d.conversation.attempts||0},
+        {k:"میانگین امتیاز", v:d.conversation.avg_score!=null?Math.round(d.conversation.avg_score):"—"},
+        {k:"دقت", v:d.conversation.accuracy!=null?`${Math.round(d.conversation.accuracy)}%`:"—"},
+      ], d.conversation.accuracy||0));
+
+      // Reading
+      cards.push(card("Reading", [
+        {k:"قرائت (تعداد تلاش)", v:d.reading.speak_attempts||0},
+        {k:"میانگین امتیاز قرائت", v:d.reading.avg_speak_score!=null?Math.round(d.reading.avg_speak_score):"—"},
+        {k:"پاسخ‌های سوالی", v:d.reading.qa_total||0},
+        {k:"دقت پرسش‌ها", v:d.reading.qa_accuracy!=null?`${Math.round(d.reading.qa_accuracy)}%`:"—"},
+      ], d.reading.qa_accuracy||0));
+
+      // Listening
+      cards.push(card("Listening", [
+        {k:"پاسخ‌های سوالی", v:d.listening.qa_total||0},
+        {k:"دقت", v:d.listening.qa_accuracy!=null?`${Math.round(d.listening.qa_accuracy)}%`:"—"},
+        {k:"تعداد Play", v:d.listening.play_count||0},
+      ], d.listening.qa_accuracy||0));
+
+      // Writing
+      cards.push(card("Writing", [
+        {k:"تعداد ارسال", v:d.writing.submissions||0},
+        {k:"میانگین امتیاز", v:d.writing.avg_score!=null?Math.round(d.writing.avg_score):"—"},
+      ], d.writing.avg_score||0));
+
+      // Questions (General)
+      cards.push(card("سوالات عمومی", [
+        {k:"تعداد پاسخ‌ها", v:d.general.total||0},
+        {k:"دقت", v:d.general.accuracy!=null?`${Math.round(d.general.accuracy)}%`:"—"},
+      ], d.general.accuracy||0));
+
+      elCards.innerHTML = cards.join("");
+    })
+    .catch(err=>{
+      elCompletion.hidden = false;
+      elCompletion.className = "alert alert-danger";
+      elCompletion.textContent = err.message||String(err);
+    });
+})();
+</script>
+{% endblock extra_js %}

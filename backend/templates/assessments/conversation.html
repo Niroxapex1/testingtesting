@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">تعیین سطح زبان</h4>
+                </div>
+                <div class="card-body">
+                    <div id="conversation-container" class="mb-4" style="height: 400px; overflow-y: auto;">
+                        <div class="alert alert-info">
+                            لطفاً به انگلیسی با من صحبت کنید. من سطح زبان شما را ارزیابی خواهم کرد.
+                        </div>
+                    </div>
+                    
+                    <form id="message-form" class="d-flex">
+                        {% csrf_token %}
+                        <input type="text" id="user-message" class="form-control me-2" placeholder="پیام خود را به انگلیسی بنویسید...">
+                        <button type="submit" class="btn btn-primary">ارسال</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('message-form');
+    const input = document.getElementById('user-message');
+    const conversationContainer = document.getElementById('conversation-container');
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const message = input.value;
+        if (!message) return;
+
+        // نمایش پیام کاربر
+        appendMessage('شما', message, 'user');
+        input.value = '';
+{% comment %} 
+        try {
+            const response = await fetch('{% url "assessments:conversation" %}',{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: `message=${encodeURIComponent(message)}`
+            }); {% endcomment %}
+
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
+            // نمایش پاسخ AI
+            appendMessage('AI', data.message, 'ai');
+
+            // اگر ارزیابی کامل شده است
+            if (data.assessment_complete) {
+                const levelMessages = {
+                    'beginner': 'مبتدی',
+                    'intermediate': 'متوسط',
+                    'advanced': 'پیشرفته'
+                };
+                
+                {% comment %} const levelMessage = `
+                    <div class="alert alert-success mt-3">
+                        <h5>ارزیابی سطح شما کامل شد!</h5>
+                        <p>سطح زبان شما: ${levelMessages[data.level]}</p>
+                        <a href="{% url 'course:course_list' %}" class="btn btn-primary mt-2">مشاهده دوره‌های مناسب</a>
+                    </div>
+                `; {% endcomment %}
+                
+                conversationContainer.insertAdjacentHTML('beforeend', levelMessage);
+                form.style.display = 'none';
+            }
+
+        } catch (error) {
+            appendMessage('سیستم', 'متأسفانه خطایی رخ داد. لطفاً دوباره تلاش کنید.', 'error');
+            console.error(error);
+        }
+    });
+
+    function appendMessage(sender, message, type) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${type} mb-3`;
+        messageDiv.innerHTML = `
+            <div class="card ${type === 'user' ? 'bg-light' : type === 'ai' ? 'bg-info text-white' : 'bg-danger text-white'}">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 ${type === 'user' ? 'text-muted' : 'text-white'}">${sender}</h6>
+                    <p class="card-text">${message}</p>
+                </div>
+            </div>
+        `;
+        conversationContainer.appendChild(messageDiv);
+        conversationContainer.scrollTop = conversationContainer.scrollHeight;
+    }
+});
+</script>
+
+<style>
+.message.user .card {
+    margin-left: 20%;
+}
+
+.message.ai .card {
+    margin-right: 20%;
+}
+
+.message.error .card {
+    margin: 0 10%;
+}
+</style>
+{% endblock %}
+{% endblock %}

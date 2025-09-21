@@ -1,0 +1,82 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block title %}داشبورد درس‌ها{% endblock title %}
+
+{% block header %}
+  {% include "include/header_lesson.html" %}
+{% endblock header %}
+
+{% block content %}
+<div class="container my-4" dir="rtl">
+  <h4 class="mb-3"><i class="bi bi-easel2 me-2"></i> درس‌های من</h4>
+
+  <div id="grid" class="row g-3">
+    <div class="col-12 text-muted">در حال بارگذاری...</div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const elGrid = document.getElementById("grid");
+
+  function card(item){
+    const bar = `
+      <div class="progress mt-2" role="progressbar">
+        <div class="progress-bar" style="width:${item.completion_percent}%">${item.completion_percent}%</div>
+      </div>
+    `;
+
+    const lock = item.unlocked
+      ? `<span class="badge text-bg-success">باز</span>`
+      : `<span class="badge text-bg-secondary"><i class="bi bi-lock-fill"></i> قفل</span>`;
+
+    const menu = item.sections.map(s=>`
+      <a class="dropdown-item ${item.unlocked?'':'disabled'}" href="${item.unlocked?s.url:'#'}">${s.title}</a>
+    `).join("");
+
+    const startUrl = item.unlocked ? (item.sections[0]?.url || "#") : "#";
+
+    return `
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-bold">${item.course_title||'Course'} / ${item.season_title||'Lesson'}</span>
+            ${lock}
+          </div>
+          <div class="card-body d-flex flex-column">
+            ${bar}
+            <div class="mt-3 d-flex gap-2">
+              <a class="btn btn-primary ${item.unlocked?'':'disabled'}" href="${startUrl}">
+                <i class="bi bi-play-circle me-1"></i> شروع/ادامه
+              </a>
+              <div class="btn-group">
+                <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">سکشن‌ها</button>
+                <div class="dropdown-menu dropdown-menu-end">
+                  ${menu}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  fetch('/api/v1/dashboard/lessons',{credentials:'same-origin'})
+    .then(r=>r.json())
+    .then(js=>{
+      if(!js.ok) throw new Error(js.error||'خطا در بارگذاری');
+      const items = js.data||[];
+      if(!items.length){
+        elGrid.innerHTML = `<div class="col-12 alert alert-warning">درسی یافت نشد.</div>`;
+        return;
+      }
+      elGrid.innerHTML = items.map(card).join('');
+    })
+    .catch(e=>{
+      elGrid.innerHTML = `<div class="col-12 alert alert-danger">${e.message||e}</div>`;
+    });
+})();
+</script>
+{% endblock extra_js %}

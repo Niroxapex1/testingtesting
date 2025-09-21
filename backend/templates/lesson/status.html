@@ -1,0 +1,39 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block title %}وضعیت درس{% endblock title %}
+
+{% block header %}{% include "include/header_lesson.html" %}{% endblock header %}
+
+{% block content %}
+<div class="container my-4" dir="rtl">
+  <h4 class="mb-3"><i class="bi bi-flag me-2"></i> وضعیت درس</h4>
+  <div id="meta" class="alert alert-info" hidden></div>
+  <div id="sections" class="vstack gap-2"></div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const SID = parseInt(qs.get("season_id")||"0")||0;
+  if(!SID){ alert("season_id لازم است"); return; }
+
+  const elMeta = document.getElementById("meta");
+  const elSec = document.getElementById("sections");
+
+  fetch(`/api/v1/lesson/${SID}/status`,{credentials:"same-origin"})
+    .then(r=>r.json()).then(js=>{
+      if(!js.ok) throw new Error(js.error||"خطا");
+      const d = js.data;
+      elMeta.hidden=false;
+      elMeta.textContent = `Unlocked: ${d.unlocked ? "بله" : "خیر"} | تکمیل: ${d.completion_percent}%`;
+      elSec.innerHTML = (d.sections||[]).map(s=>`
+        <a class="btn btn-outline-primary ${d.unlocked?'':'disabled'}" href="${d.unlocked?s.url:'#'}">${s.title}</a>
+      `).join(" ");
+    }).catch(e=>{
+      elMeta.hidden=false; elMeta.className="alert alert-danger"; elMeta.textContent = e.message||e;
+    });
+})();
+</script>
+{% endblock extra_js %}

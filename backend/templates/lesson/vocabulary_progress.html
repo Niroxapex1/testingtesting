@@ -1,0 +1,149 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block header %}
+    {% include 'include/header_lesson.html' %}
+{% endblock %}
+{% block content %}
+    <!-- Page main content START -->
+    <div class="shade container-fluid" dir="rtl">
+        <!-- Card START -->
+        <div class="row align-items-center mt-3">
+            <div class="blackboard col-12">
+                <div class="form_blackboard row w-100">
+                    <div class="m-4 alert alert-success" role="alert" dir="rtl">
+                        <h5>🎉 تبریک! پیشرفت شما در یادگیری لغات</h5>
+                        <p>شما {{ mastered_words }} از {{ total_words }} لغت را با موفقیت یاد گرفته‌اید.</p>
+                    </div>
+                    <!-- Overall Progress Card -->
+                    <div class="col-12 mb-4">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h4>📊 پیشرفت کلی</h4>
+                                <div class="progress mb-3" style="height: 30px;">
+                                    <div class="progress-bar bg-success"
+                                         role="progressbar"
+                                         style="width: {{ overall_progress }}%"
+                                         aria-valuenow="{{ overall_progress }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">{{ overall_progress|floatformat:1 }}%</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="stat-item">
+                                            <h3 class="text-primary">{{ total_words }}</h3>
+                                            <p>کل لغات</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-item">
+                                            <h3 class="text-success">{{ mastered_words }}</h3>
+                                            <p>تسلط یافته</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-item">
+                                            <h3 class="text-warning">{{ total_words|add:"-"|add:mastered_words }}</h3>
+                                            <p>در حال یادگیری</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Individual Word Progress -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>📝 جزئیات پیشرفت لغات</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for progress in vocabulary_progress %}
+                                        <div class="col-md-6 col-lg-4 mb-3">
+                                            <div class="word-progress-card p-3 border rounded">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <h6 class="mb-0">{{ progress.vocabulary_lesson.word }}</h6>
+                                                    {% if progress.is_mastered %}
+                                                        <span class="badge bg-success">✅ تسلط یافته</span>
+                                                    {% elif progress.correct_pronunciation_count > 0 %}
+                                                        <span class="badge bg-warning">🔄 در حال یادگیری</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">⏳ شروع نشده</span>
+                                                    {% endif %}
+                                                </div>
+                                                <p class="text-muted small mb-2">{{ progress.vocabulary_lesson.translation }}</p>
+                                                <div class="progress mb-2" style="height: 8px;">
+                                                    <div class="progress-bar {% if progress.is_mastered %}bg-success{% elif progress.correct_pronunciation_count > 0 %}bg-warning{% else %}bg-secondary{% endif %}"
+                                                         role="progressbar"
+                                                         style="width: {{ progress.progress_percentage }}%"></div>
+                                                </div>
+                                                <div class="d-flex justify-content-between small text-muted">
+                                                    <span>{{ progress.correct_pronunciation_count }}/3 تلفظ صحیح</span>
+                                                    <span>{{ progress.attempts_count }} تلاش</span>
+                                                </div>
+                                                {% if progress.pronunciation_score > 0 %}
+                                                    <div class="mt-2">
+                                                        <small class="text-muted">بهترین امتیاز: {{ progress.pronunciation_score|floatformat:1 }}/1.0</small>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% empty %}
+                                        <div class="col-12 text-center">
+                                            <p class="text-muted">هیچ لغتی برای این درس یافت نشد.</p>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Action Buttons -->
+                    <div class="col-12 mt-4 text-center">
+                        <a href="{% url 'assessments:vocabulary-learning' season.id %}"
+                           class="btn btn-primary me-2">
+                            <i class="fas fa-redo"></i> ادامه یادگیری
+                        </a>
+                        <a href="{% url 'dashboard:student-course-resume' %}"
+                           class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> بازگشت به دوره
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Card END -->
+    </div>
+    <!-- Page main content END -->
+{% endblock %}
+{% block extra_css %}
+    <style>
+.stat-item {
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+}
+
+.stat-item h3 {
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.word-progress-card {
+  transition: transform 0.2s;
+  background-color: #fff;
+}
+
+.word-progress-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.progress {
+  border-radius: 10px;
+}
+
+.progress-bar {
+  border-radius: 10px;
+}
+    </style>
+{% endblock %}

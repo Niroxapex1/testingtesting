@@ -1,0 +1,641 @@
+{# templates/conversations/base.html #}
+{% extends "_base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root{
+    --ai-bg:#0b1020; --ai-card:#0f1a33; --ai-soft:#16264f; --ai-primary:#7ec3ff; --ai-text:#e8f1ff; --ai-muted:#a8b2c7;
+    --ai-radius:14px; --ai-shadow:0 10px 30px rgba(0,0,0,.35);
+    --header-h:72px;
+  }
+  body{background:var(--ai-bg); color:var(--ai-text)}
+  .ai-app{padding:16px; padding-top:24px}
+  .ai-shell{display:grid; grid-template-columns:300px 1fr; gap:16px; min-height:calc(100vh - var(--header-h) - 32px)}
+  @media (max-width:992px){ .ai-shell{grid-template-columns:1fr} }
+
+  .ai-panel{background:linear-gradient(180deg,#0e1936,#0c162e); border:1px solid #ffffff14; border-radius:var(--ai-radius); box-shadow:var(--ai-shadow)}
+  .ai-btn{border:1px solid #ffffff1a; background:linear-gradient(180deg,var(--ai-soft),#0f1a33); color:var(--ai-text); border-radius:12px; padding:9px 12px; cursor:pointer; box-shadow:var(--ai-shadow); font-size:14px}
+  .ai-btn.small{padding:5px 8px; font-size:12px; background:#ffffff10; border:1px solid #ffffff1a}
+  .ai-btn[disabled]{opacity:.6; cursor:not-allowed}
+
+  /* Sidebar */
+  .ai-side{padding:14px; display:flex; flex-direction:column; gap:12px; overflow:auto}
+  .ai-brand{display:flex; align-items:center; gap:10px}
+  .ai-logo{width:28px; height:28px; border-radius:9px; background:linear-gradient(135deg,#7ec3ff,#3b82f6)}
+
+  .ai-history{padding:10px}
+  .ai-hist-title{font-size:13px; opacity:.85; margin-bottom:6px}
+  .ai-hist-list{display:flex; flex-direction:column; gap:8px}
+  .ai-conv{display:flex; gap:8px; align-items:center; padding:10px; border-radius:12px; cursor:pointer; border:1px solid #ffffff10}
+  .ai-conv:hover{background:#ffffff08}
+  .ai-conv.active{border-color:#7ec3ff66; background:#ffffff0c}
+  .ai-conv-title{flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#deebff}
+  .ai-muted{color:var(--ai-muted)}
+
+  /* Voice settings */
+  .ai-voice{padding:10px}
+  .ai-voice label{display:block; font-size:13px; opacity:.9; margin-bottom:6px}
+  .ai-select{width:100%; background:#0b1326; color:var(--ai-text); border:1px solid #ffffff22; border-radius:10px; padding:8px}
+  #rateRange{accent-color:var(--ai-primary); width:100%}
+
+  /* Chat */
+  .ai-main{display:flex; flex-direction:column; gap:12px; min-height:0}
+  .ai-surface{flex:1; overflow:auto; padding:16px; border-radius:var(--ai-radius); border:1px solid #ffffff14; background:linear-gradient(180deg,#0f1a33e6,#0d1730d6)}
+  .ai-msgs{display:flex; flex-direction:column; gap:12px; padding-bottom:24px}
+  .ai-row{display:flex; gap:10px; max-width:900px}
+  .ai-row.user{align-self:flex-end; flex-direction:row-reverse}
+  .ai-avatar{width:30px; height:30px; border-radius:8px; background:#1a2650; display:grid; place-items:center; border:1px solid #ffffff18}
+  .ai-avatar.ai{background:linear-gradient(160deg,#58b2ff,#7ec3ff)}
+  .ai-bubble{flex:1; line-height:1.8; white-space:pre-wrap; border:1px solid #ffffff14; background:linear-gradient(180deg,#0f1d3f,#0c152c); padding:12px 14px; border-radius:12px}
+  .ai-meta{display:flex; gap:8px; margin-top:6px; align-items:center}
+
+  .ai-composer{display:flex; gap:10px; align-items:flex-end}
+  .ai-composer form{flex:1; display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; border:1px solid #ffffff20; background:linear-gradient(180deg,#0c152b,#0b1326)}
+  .ai-textarea{flex:1; resize:none; background:transparent; color:var(--ai-text); border:0; outline:none; min-height:46px; max-height:180px; line-height:1.7}
+
+  /* Play button with loading */
+  .play-btn{position:relative; border:1px solid #ffffff22; background:#ffffff10; padding:6px 12px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:8px}
+  .play-btn:hover{background:#ffffff18}
+  .play-btn .dot{width:6px; height:6px; border-radius:50%; background:#7ec3ff; box-shadow:0 0 10px #7ec3ffaa}
+  .play-btn.loading{pointer-events:none; opacity:.8}
+  .play-btn.loading .label{opacity:.6}
+  .spinner{width:16px; height:16px; border-radius:50%; border:2px solid #7ec3ff55; border-top-color:#7ec3ff; animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Mic */
+  .mic-wrap{display:flex; gap:8px; align-items:center}
+  .mic-btn{display:inline-flex; align-items:center; gap:8px; border:1px solid #ffffff22; background:#0b1326; padding:8px 12px; border-radius:12px; cursor:pointer}
+  .mic-btn.active{border-color:#7ec3ff77; box-shadow:0 0 0 6px #7ec3ff15 inset}
+  .pulse{position:relative; width:10px; height:10px; border-radius:50%; background:#ef4444}
+  .pulse::after{content:""; position:absolute; inset:-6px; border-radius:inherit; border:2px solid #ef444455; animation:pulse 1.2s ease-out infinite}
+  @keyframes pulse{from{transform:scale(.6); opacity:1} to{transform:scale(1.6); opacity:0}}
+
+  /* Toast */
+  .toast{position:fixed; left:16px; bottom:16px; background:#1a254880; color:#fff; border:1px solid #ffffff26; padding:10px 14px; border-radius:12px; backdrop-filter: blur(6px); display:none; z-index:40}
+  .toast.show{display:block; animation:fade .2s ease-out}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+</style>
+
+<div class="ai-app container-xxl">
+  <div class="ai-shell">
+    <!-- Sidebar -->
+    <aside class="ai-side ai-panel">
+      <div class="ai-brand">
+        <div class="ai-logo"></div>
+        <div style="font-weight:700">دستیار هوشمند</div>
+      </div>
+
+      <button id="newChat" type="button" class="ai-btn w-100">+ گفتگوی جدید</button>
+
+      <div class="ai-history ai-panel">
+        <div class="ai-hist-title">تاریخچه</div>
+        <div id="history" class="ai-hist-list"></div>
+      </div>
+
+      <div class="ai-voice ai-panel">
+        <label for="voiceSelect">صدای گوینده (en_vc)</label>
+        <select id="voiceSelect" class="ai-select">
+          <option value="24">en_24</option>
+          <option value="31">en_31</option>
+          <option value="35">en_35</option>
+          <option value="38">en_38</option>
+        </select>
+
+        <div style="margin-top:12px">
+          <label for="rateRange" style="display:block; font-size:13px; opacity:.9; margin-bottom:6px">
+            سرعت خواندن: <span id="rateVal">1.0×</span>
+          </label>
+          <input id="rateRange" type="range" min="0.5" max="1.8" step="0.1" value="1.0">
+          <div class="ai-muted" style="font-size:12px; margin-top:6px">
+            ۰٫۵× آهسته — ۱٫۰× عادی — ۱٫۸× تند
+          </div>
+        </div>
+
+        <div class="ai-muted" style="font-size:12px; margin-top:8px">
+          نکته: سرعت فقط روی پخش در مرورگر اعمال می‌شود.
+        </div>
+      </div>
+
+      <div style="margin-top:auto" class="ai-muted small">UI فقط فرانت‌اند است؛ داده‌ها از ‎/conversations/api/*</div>
+    </aside>
+
+    <!-- Main -->
+    <main class="ai-main">
+      <div id="surface" class="ai-surface ai-panel">
+        <div id="messages" class="ai-msgs"></div>
+      </div>
+
+      <div class="ai-composer">
+        <form id="form" autocomplete="off" style="flex:1">
+          <textarea id="input" class="ai-textarea" placeholder="سؤال خود را بنویسید… (Enter = ارسال، Shift+Enter = خط جدید)"></textarea>
+          <div class="mic-wrap">
+            <button id="micBtn" type="button" class="mic-btn" title="Voice to text (English only)">
+              <div class="pulse" style="display:none" id="micPulse"></div>
+              <span id="micLabel">شروع ضبط (EN)</span>
+            </button>
+            <button id="sendBtn" class="ai-btn" type="submit">ارسال</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const $ = s => document.querySelector(s);
+  const STORE_KEY = 'ai-chat-convs-v1';
+  const VOICE_KEY = 'ai-voice-vc';
+  const RATE_KEY  = 'ai-voice-rate';
+
+  // --- state bootstrap (robust)
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(STORE_KEY)||'null'); } catch {}
+  if (!stored || !Array.isArray(stored.conversations)) {
+    stored = { activeId:null, conversations:[] };
+  }
+  if (stored.conversations.length === 0) {
+    stored.conversations.push({
+      id: uid(), title:'گفتگوی جدید', createdAt:Date.now(), updatedAt:Date.now(),
+      messages:[{role:'assistant', content:'سلام! آماده‌ام کمکت کنم. ✨'}]
+    });
+  }
+  let state = stored;
+  let activeId = state.activeId || state.conversations[0].id;
+
+  let voiceVC = parseInt(localStorage.getItem(VOICE_KEY) || '24', 10);
+  let voiceRate = parseFloat(localStorage.getItem(RATE_KEY) || '1.0');
+
+  // --- elements
+  const elHistory = $('#history');
+  const elMessages = $('#messages');
+  const elForm = $('#form');
+  const elInput = $('#input');
+  const elSend = $('#sendBtn');
+  const elSurface = $('#surface');
+  const elVoice = $('#voiceSelect');
+  const elRate  = $('#rateRange');
+  const elRateVal = $('#rateVal');
+  const btnNew = $('#newChat');
+
+  // Mic UI
+  const micBtn = $('#micBtn');
+  const micPulse = $('#micPulse');
+  const micLabel = $('#micLabel');
+  const toast = $('#toast');
+
+  // --- guards & init
+  if (btnNew) btnNew.addEventListener('click', newChat);
+  if (elForm) elForm.addEventListener('submit', onSubmit);
+  if (elInput) elInput.addEventListener('keydown', e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); elSend.click();}});
+  if (elVoice){
+    elVoice.value = String(voiceVC);
+    elVoice.addEventListener('change', ()=>{
+      voiceVC = parseInt(elVoice.value, 10);
+      localStorage.setItem(VOICE_KEY, String(voiceVC));
+      renderMessages();
+    });
+  }
+  if (elRate && elRateVal){
+    elRate.value = String(voiceRate);
+    elRateVal.textContent = `${Number(voiceRate).toFixed(1)}×`;
+    elRate.addEventListener('input', ()=>{
+      voiceRate = parseFloat(elRate.value);
+      elRateVal.textContent = `${voiceRate.toFixed(1)}×`;
+      localStorage.setItem(RATE_KEY, String(voiceRate));
+    });
+  }
+  renderAll();
+
+  // ====== Voice-to-Text (English only) with no-duplicate strategy ======
+  let rec = null;
+  let isRec = false;
+  let micBaseText = '';   // متن قبل از شروع ضبط
+  let micFinalText = '';  // فقط final های انباشته
+  let toastLock = 0;
+
+  function supportsSpeech(){
+    return ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
+  }
+  function createRecognizer(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    const r = new SR();
+    r.lang = 'en-US';           // فقط انگلیسی
+    r.continuous = true;        // ضبط زنده
+    r.interimResults = true;    // نمایش حین صحبت
+    return r;
+  }
+  function startMic(){
+    if (!supportsSpeech()){
+      showToast('مرورگر شما از تشخیص گفتار پشتیبانی نمی‌کند. Chrome/Edge به‌روز را امتحان کنید.');
+      return;
+    }
+    if (isRec) return;
+    if (!rec) rec = createRecognizer();
+    if (!rec){ showToast('عدم دسترسی به SpeechRecognition'); return; }
+
+    micBaseText  = (elInput.value || '').trim();
+    micFinalText = '';
+
+    try{
+      rec.onresult = (e)=>{
+        // کل finalها را بازسازی کن؛ آخرین interim را هم جدا نگه دار
+        let fullFinal = '';
+        let lastInterim = '';
+
+        for (let i = 0; i < e.results.length; ++i) {
+          const seg = e.results[i][0]?.transcript || '';
+          if (!seg) continue;
+          if (e.results[i].isFinal) fullFinal += (seg + ' ');
+          else lastInterim = seg;
+        }
+
+        fullFinal = fullFinal.trim();
+        lastInterim = lastInterim.trim();
+
+        // فقط انگلیسی: اگر غیرلاتین، هشدار و صرف‌نظر
+        if (fullFinal && isMostlyNonLatin(fullFinal)) {
+          throttleToast('فقط انگلیسی صحبت کنید. (عبارت نهایی غیرلاتین بود)');
+          return;
+        }
+        if (lastInterim && isMostlyNonLatin(lastInterim)) {
+          throttleToast('فقط انگلیسی صحبت کنید.');
+          lastInterim = '';
+        }
+
+        micFinalText = fullFinal;
+        const composed = [micBaseText, fullFinal, lastInterim].filter(Boolean).join(' ').trim();
+        elInput.value = composed;
+        autoGrow(elInput);
+      };
+
+      rec.onerror = (e)=>{
+        showToast('خطای میکروفون: ' + (e.error || 'نامشخص'));
+        stopMic(true);
+      };
+      rec.onend = ()=>{
+        // اگر دستی متوقف نکردیم، دوباره شروع کند (برای وقفه‌های شبکه یا سکوت)
+        if (isRec) { try { rec.start(); } catch{} }
+      };
+
+      rec.start();
+      isRec = true;
+      micBtn.classList.add('active');
+      micPulse.style.display = 'inline-block';
+      micLabel.textContent = 'در حال گوش دادن… (EN)';
+    }catch(err){
+      showToast('اجازهٔ میکروفون رد شد یا خطای غیرمنتظره.');
+    }
+  }
+  function stopMic(force=false){
+    if (!isRec && !force) return;
+    try{ rec && rec.stop(); }catch{}
+    isRec = false;
+    micBtn.classList.remove('active');
+    micPulse.style.display = 'none';
+    micLabel.textContent = 'شروع ضبط (EN)';
+
+    // نهایی: فقط base + fullFinal (بدون interim)
+    const composed = [micBaseText, micFinalText].filter(Boolean).join(' ').trim();
+    if (composed) {
+      elInput.value = composed;
+      autoGrow(elInput);
+    }
+  }
+  if (micBtn){
+    micBtn.addEventListener('click', ()=>{
+      if (isRec) stopMic(); else startMic();
+    });
+  }
+
+  function throttleToast(msg){
+    const now = Date.now();
+    if (now - toastLock > 1200) {
+      toastLock = now;
+      showToast(msg);
+    }
+  }
+
+  // ===== Renderers =====
+  function renderAll(){ renderHistory(); renderMessages(); }
+  function renderHistory(){
+    elHistory.innerHTML = '';
+    getConversations().forEach(conv=>{
+      const row = document.createElement('div');
+      row.className = 'ai-conv' + (conv.id===activeId?' active':'');
+      const title = document.createElement('div'); title.className='ai-conv-title'; title.textContent = conv.title || 'گفتگوی جدید';
+      const time = document.createElement('small'); time.className='ai-muted'; time.textContent = timeAgo(conv.updatedAt);
+
+      const del = document.createElement('button');
+      del.className = 'ai-btn small';
+      del.type = 'button';
+      del.textContent = 'حذف';
+      del.addEventListener('click', async (e)=>{
+        e.preventDefault();
+        e.stopPropagation();              // ← جلوی انتخاب مکالمه را می‌گیرد
+        await deleteConversation(conv);
+      });
+
+      row.appendChild(title);
+      row.appendChild(time);
+      row.appendChild(del);
+
+      row.addEventListener('click', ()=>{ activeId = conv.id; persist(); renderAll(); });
+      elHistory.appendChild(row);
+    });
+  }
+  function renderMessages(){
+    const conv = getActive();
+    elMessages.innerHTML = '';
+    conv.messages.forEach(m=> elMessages.appendChild(renderMsg(m)));
+    scrollToBottom();
+  }
+  function renderMsg(m){
+    const row = document.createElement('div');
+    row.className = 'ai-row ' + (m.role==='user'?'user':'assistant');
+
+    const avatar = document.createElement('div');
+    avatar.className = 'ai-avatar ' + (m.role==='assistant'?'ai':'');
+    avatar.textContent = m.role==='assistant'?'🤖':'🙂';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'ai-bubble';
+    bubble.textContent = m.content;
+
+    row.appendChild(avatar);
+
+    const box = document.createElement('div');
+    box.style.display = 'flex';
+    box.style.flexDirection = 'column';
+    box.appendChild(bubble);
+
+    if (m.role==='assistant'){
+      const meta = document.createElement('div');
+      meta.className = 'ai-meta';
+
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'play-btn';
+      play.innerHTML = `
+        <span class="dot"></span>
+        <span class="label">پخش با en_${voiceVC} · ${Number(localStorage.getItem(RATE_KEY)||'1.0').toFixed(1)}×</span>
+        <span class="spinner" style="display:none"></span>
+      `;
+      play.addEventListener('click', ()=> ttsPlayWithLoading(play, m.content, voiceVC, 48000));
+
+      meta.appendChild(play);
+      box.appendChild(meta);
+    }
+
+    row.appendChild(box);
+    return row;
+  }
+
+  // ===== Events =====
+  async function onSubmit(e){
+    e.preventDefault();
+    const text = elInput.value.trim();
+    if (!text) return;
+
+    if (isMostlyNonLatin(text)){
+      showToast('توصیه: برای Voice/ TTS انگلیسی بهتره متن انگلیسی باشه.');
+    }
+
+    addMessage('user', text);
+    elInput.value = ''; autoGrow(elInput);
+    scrollToBottom(true);
+
+    const typing = typingRow();
+    elMessages.appendChild(typing); scrollToBottom();
+
+    try{
+      const reply = await sendToAI(text, getActive().messages);
+      elMessages.removeChild(typing);
+      await typeWriter('assistant', reply, 8);
+    }catch(err){
+      elMessages.removeChild(typing);
+      await typeWriter('assistant', 'خطا در پاسخ‌دهی. اتصال بک‌اند را بررسی کن.', 0);
+      console.error(err);
+    }
+  }
+
+  // ===== Chat Ops =====
+  function newChat(){
+    const id = uid();
+    state.conversations.unshift({
+      id,
+      title:'گفتگوی جدید',
+      createdAt:Date.now(),
+      updatedAt:Date.now(),
+      messages:[{role:'assistant', content:'سلام! مکالمه‌ی جدید شروع شد. 🗣️ (Voice-to-Text: EN only)'}]
+    });
+    activeId = id;
+    persist();
+    renderAll();
+    setTimeout(()=>{ elInput && elInput.focus(); }, 0);
+  }
+  function getConversations(){ return state.conversations }
+  function getActive(){
+    const found = state.conversations.find(c=> c.id===activeId);
+    if (found) return found;
+    activeId = state.conversations[0].id;
+    persist();
+    return state.conversations[0];
+  }
+  function addMessage(role, content){
+    const conv = getActive();
+    const msg = {role, content, ts: Date.now()};
+    conv.messages.push(msg);
+    conv.updatedAt = Date.now();
+    if (role==='user' && (!conv.title || conv.title==='گفتگوی جدید')){
+      conv.title = content.length>28 ? content.slice(0,28)+'…' : content;
+    }
+    persist();
+    elMessages.appendChild(renderMsg(msg));
+  }
+
+  // ===== Backend =====
+  async function sendToAI(prompt, history){
+    const payload = {
+      messages: [
+        ...history.map(m=>({role:m.role, content:m.content})),
+        {role:'user', content: prompt}
+      ],
+      conversation_id: getActive().backendId || null
+    };
+    const resp = await fetch('/conversations/api/chat/', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')||''},
+      credentials:'same-origin',
+      body: JSON.stringify(payload)
+    });
+    if(!resp.ok) throw new Error(await resp.text());
+    const data = await resp.json();
+
+    if (data.conversation_id) {
+      const conv = getActive();
+      if (!conv.backendId) {
+        conv.backendId = data.conversation_id;
+        persist(); renderHistory();
+      }
+    }
+    return data.reply ?? '';
+  }
+
+  // ===== Delete conversation (FIXED) =====
+  async function deleteConversation(conv){
+    const convId = conv.id;
+    const backendId = conv.backendId;
+
+    try{
+      if (backendId){
+        await fetch(`/conversations/api/conversations/${backendId}/`, {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') || '' },
+          credentials: 'same-origin'
+        });
+      }
+    }catch(e){
+      console.warn('server delete failed:', e);
+    }finally{
+      const idx = state.conversations.findIndex(c => c.id === convId);
+      if (idx !== -1){ state.conversations.splice(idx, 1); }
+
+      if (state.conversations.length === 0){
+        state.conversations.push({
+          id: uid(),
+          title:'گفتگوی جدید',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          messages:[{role:'assistant', content:'سلام! آماده‌ام کمکت کنم. ✨'}]
+        });
+      }
+      if (!state.conversations.find(c => c.id === activeId)){
+        activeId = state.conversations[0].id;
+      }
+      persist();
+      renderAll();
+    }
+  }
+
+  // ===== TTS with loading animation =====
+  async function ttsPlayWithLoading(btn, text, vc, sr){
+    const label = btn.querySelector('.label');
+    const spin  = btn.querySelector('.spinner');
+    btn.classList.add('loading');
+    if (spin) spin.style.display = 'inline-block';
+    const orig = label ? label.textContent : '';
+    if (label) label.textContent = 'در حال آماده‌سازی صدا...';
+
+    try{
+      await ttsPlay(text, vc, sr);
+    }finally{
+      if (label) label.textContent = orig || `پخش با en_${vc}`;
+      if (spin)  spin.style.display = 'none';
+      btn.classList.remove('loading');
+    }
+  }
+
+  async function ttsPlay(text, vc=voiceVC, sr=48000){
+    const resp = await fetch('/conversations/api/tts/', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')||''},
+      credentials:'same-origin',
+      body: JSON.stringify({ text, vc, sr })
+    });
+    if(!resp.ok){
+      let msg = `TTS failed (HTTP ${resp.status}).`;
+      try { const j = await resp.json(); if (j.error) msg += `\n${j.error}`; } catch {}
+      showToast(msg);
+      return;
+    }
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    try{
+      const r = parseFloat(localStorage.getItem(RATE_KEY) || '1.0');
+      audio.playbackRate = (isFinite(r) && r>0) ? r : 1.0;
+      if ('preservesPitch' in audio) audio.preservesPitch = true;
+      if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = true;
+      if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+    }catch(e){}
+    audio.play();
+    audio.onended = ()=> URL.revokeObjectURL(url);
+  }
+
+  // ===== Typing & Scroll =====
+  function typingRow(){
+    const r = document.createElement('div'); r.className='ai-row';
+    const a = document.createElement('div'); a.className='ai-avatar ai'; a.textContent='🤖';
+    const b = document.createElement('div'); b.className='ai-bubble'; b.textContent='...';
+    r.appendChild(a); r.appendChild(b); return r;
+  }
+  async function typeWriter(role, text, speed=10){
+    const conv = getActive();
+    const msg = {role, content:'', ts: Date.now()};
+    conv.messages.push(msg); persist();
+
+    const row = renderMsg(msg);
+    const bubble = row.querySelector('.ai-bubble');
+    elMessages.appendChild(row);
+    scrollToBottom();
+
+    if (!speed){ bubble.textContent = text; msg.content = text; persist(); scrollToBottom(true); return; }
+    for(let i=0;i<=text.length;i++){
+      bubble.textContent = text.slice(0,i);
+      await new Promise(r=>setTimeout(r, speed));
+      if (i%4===0) scrollToBottom();
+    }
+    msg.content = text; persist(); scrollToBottom(true);
+  }
+  function scrollToBottom(smooth=false){
+    const el = elSurface;
+    const go = ()=> el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth':'auto' });
+    requestAnimationFrame(()=>{ go(); setTimeout(go, 0); });
+  }
+
+  // ===== Utils =====
+  function uid(){ return Math.random().toString(36).slice(2,10) }
+  function persist(){ state.activeId = activeId; localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  function timeAgo(ts){
+    const s = Math.floor((Date.now()-ts)/1000);
+    if (s<60) return 'الآن';
+    const m=Math.floor(s/60); if(m<60) return m+' دقیقه پیش';
+    const h=Math.floor(m/60); if(h<24) return h+' ساعت پیش';
+    const d=Math.floor(h/24); return d+' روز پیش';
+  }
+  function getCookie(name){
+    const value = `; ${document.cookie}`; const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  function autoGrow(t){ t.style.height='0px'; t.style.height = Math.min(180, Math.max(46, t.scrollHeight)) + 'px'; }
+
+  function isMostlyNonLatin(s){
+    // اگر کمتر از 30% حروف لاتین باشد، غیرلاتین فرض می‌کنیم
+    let latin=0, letters=0;
+    for (const ch of s){
+      const code = ch.charCodeAt(0);
+      const isLetter = /\p{L}/u.test(ch);
+      if (isLetter) letters++;
+      if ((code>=65&&code<=90) || (code>=97&&code<=122)) latin++;
+      if (code>=0x0600 && code<=0x06FF) letters++; // محدوده فارسی/عربی برای تخمین
+    }
+    if (letters===0) return false;
+    return (latin/letters) < 0.3;
+  }
+
+  let toastTimer=null;
+  function showToast(msg){
+    if (!toast) return alert(msg);
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toast.classList.remove('show'), 3000);
+  }
+});
+</script>
+{% endblock content %}

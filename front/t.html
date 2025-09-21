@@ -1,0 +1,131 @@
+<!DOCTYPE html>  
+<html lang="fa">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>کلاس آنلاین کدنویسی</title>  
+    <link rel="stylesheet" href="styles.css">  
+    <style>
+        body {  
+    font-family: Arial, sans-serif;  
+    direction: rtl;  
+    background-color: #f0f0f0;  
+    padding: 20px;  
+}  
+
+.container {  
+    max-width: 800px;  
+    margin: auto;  
+    background: white;  
+    padding: 20px;  
+    border-radius: 10px;  
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);  
+}  
+
+header {  
+    text-align: center;  
+}  
+
+.blackboard {  
+    background-color: #e2e2e2;  
+    padding: 20px;  
+    border: 1px solid #d0d0d0;  
+    margin: 20px 0;  
+    min-height: 100px;  
+}  
+
+.interaction, .questions-section {  
+    margin: 20px 0;  
+}  
+
+textarea {  
+    width: 100%;  
+    height: 60px;  
+    margin-bottom: 10px;  
+}  
+
+button {  
+    padding: 10px 20px;  
+    cursor: pointer;  
+}  
+
+.resources {  
+    margin-top: 30px;  
+}  
+    </style>
+</head>  
+<body>  
+    <div class="container">  
+        <header>  
+            <h1>کلاس آنلاین کدنویسی</h1>  
+            <div class="character-selection">  
+                <label for="character">انتخاب معلم:</label>  
+                <select id="character">  
+                    <option value="teacher1">معلم ۱</option>  
+                    <option value="teacher2">معلم ۲</option>  
+                </select>  
+            </div>  
+            <div class="settings">  
+                <label for="accent">لهجه:</label>  
+                <select id="accent">  
+                    <option value="default">پیش‌فرض</option>  
+                    <option value="local">محلی</option>  
+                </select>  
+                <label for="speed">سرعت مکالمات:</label>  
+                <input type="range" id="speed" min="1" max="10" value="5">  
+            </div>  
+        </header>  
+
+        <main>  
+            <div class="blackboard" id="blackboard">  
+                <p>گفتار معلم در اینجا نمایش داده می‌شود.</p>  
+            </div>  
+            <div class="interaction">  
+                <textarea id="userInput" placeholder="پاسخ خود را بنویسید..."></textarea>  
+                <button id="submit">ارسال</button>  
+            </div>  
+            <div class="questions-section">  
+                <h2>سوالات شما:</h2>  
+                <textarea id="userQuestion" placeholder="سوال خود را بنویسید..."></textarea>  
+                <button id="askQuestion">پرسش</button>  
+            </div>  
+            <div class="resources">  
+                <h2>منابع کمک آموزشی</h2>  
+                <audio id="audioResource" controls>  
+                    <source src="lesson_audio.mp3" type="audio/mpeg">  
+                    مرورگر شما از پخش.audio پشتیبانی نمی‌کند.  
+                </audio>  
+                <p>ویدیو آموزشی:</p>  
+                <video controls>  
+                    <source src="lesson_video.mp4" type="video/mp4">  
+                    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.  
+                </video>  
+            </div>  
+        </main>  
+    </div>  
+    <script>
+        document.getElementById('submit').addEventListener('click', function() {  
+    const userInput = document.getElementById('userInput').value;  
+    const blackboard = document.getElementById('blackboard');  
+
+    // اینجا می‌توانید منطق بررسی پاسخ کاربر را اضافه کنید  
+    if (userInput) {  
+        blackboard.innerHTML += `<p>شما: ${userInput}</p>`;  
+        // عملیات بررسی پاسخ کاربر و بازخورد  
+        // مثلاً: blackboard.innerHTML += `<p>معلم: پاسخ شما صحیح نیست، پاسخ درست ... است.</p>`;  
+        document.getElementById('userInput').value = ''; // پاک کردن جعبه متن  
+    }  
+});  
+
+document.getElementById('askQuestion').addEventListener('click', function() {  
+    const userQuestion = document.getElementById('userQuestion').value;  
+
+    if (userQuestion) {  
+        // منطق پاسخ‌دهی به سوالات کاربر به کمک هوش مصنوعی  
+        alert("پرسش شما دریافت شد: " + userQuestion);  
+        document.getElementById('userQuestion').value = ''; // پاک کردن جعبه متن  
+    }  
+});  
+    </script>  
+</body>  
+</html>  

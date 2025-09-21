@@ -1,0 +1,153 @@
+{% extends '_base.html' %}
+{% load static %}
+{% load humanize %}
+{% load jalali_tags %}
+{% load dashboard_tags %}
+{% block header %}
+  {% include 'include/header_lesson.html' with current_course=lesson.course %}
+{% endblock %}
+{% block content %}
+  <!-- Page content START -->
+  <div class="page-content-wrapper border">
+    <!-- Card START -->
+    <div class="card bg-transparent">
+      <!-- Card body START -->
+      <div class="card-body px-0">
+        <div class="row g-4">
+          <!-- Lesson information START -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <!-- Card header -->
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">{{ lesson.title }}</h5>
+              </div>
+              <!-- Card body START -->
+              <div class="card-body">
+                <!-- Lesson info START -->
+                <div class="row g-4">
+                  <!-- Lesson info -->
+                  <div class="col-md-8">
+                    <!-- Info -->
+                    <p class="mb-3">درس {{ lesson.order }} از دوره {{ lesson.course.title }}</p>
+                    <!-- Parts count -->
+                    <h6 class="mb-3">این درس شامل {{ parts_with_progress|length }} بخش تمرینی است</h6>
+                  </div>
+                  <!-- Course info -->
+                  <div class="col-md-4">
+                    <div class="text-center">
+                      {% if lesson.course.poster %}
+                        <img src="{{ lesson.course.poster.url }}"
+                             alt="{{ lesson.course.title }}"
+                             class="img-fluid rounded mb-3"
+                             style="max-height: 150px;" />
+                      {% else %}
+                        <img src="{% static 'images/default-course.jpg' %}"
+                             alt="course image"
+                             class="img-fluid rounded mb-3"
+                             style="max-height: 150px;" />
+                      {% endif %}
+                      <h6>{{ lesson.course.title }}</h6>
+                    </div>
+                  </div>
+                </div>
+                <!-- Lesson info END -->
+              </div>
+              <!-- Card body END -->
+            </div>
+          </div>
+          <!-- Lesson information END -->
+
+          <!-- Parts List START -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <!-- Card header -->
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">بخش‌های تمرینی درس</h5>
+              </div>
+              <!-- Card body START -->
+              <div class="card-body">
+                <div class="row g-4">
+                  {% for part_data in parts_with_progress %}
+                    {% with part=part_data.part %}
+                  <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                      <!-- Card body -->
+                      <div class="card-body d-flex flex-column">
+                        <!-- Part title -->
+                        <h6 class="card-title mb-2">
+                          <span class="badge bg-primary me-2">{{ part.order }}</span>
+                          {{ part.title }}
+                        </h6>
+
+                        <!-- Part type -->
+                        <div class="mb-2">
+                          <small class="text-muted">
+                            <i class="{% part_type_icon part.type_part %} me-1"></i>
+                            {{ part.get_type_part_display }}
+                          </small>
+                        </div>
+
+                        <!-- Progress bar -->
+                        {% if part_data.progress %}
+                        <div class="progress mb-3" style="height: 6px;">
+                          <div class="progress-bar bg-success" role="progressbar"
+                               style="width: {{ part_data.progress.score }}%"
+                               aria-valuenow="{{ part_data.progress.score }}"
+                               aria-valuemin="0" aria-valuemax="100">
+                          </div>
+                        </div>
+                        <small class="text-muted mb-3">
+                          امتیاز: {{ part_data.progress.score }}% |
+                          {% if part_data.progress.completed %}
+                            <span class="text-success">تکمیل شده</span>
+                          {% else %}
+                            <span class="text-warning">در حال انجام</span>
+                          {% endif %}
+                        </small>
+                        {% else %}
+                        <small class="text-muted mb-3">شروع نشده</small>
+                        {% endif %}
+
+                        <!-- Action button -->
+                        <div class="mt-auto">
+                          <a href="{% get_part_url part %}"
+                             class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-play-circle me-1"></i>
+                            {% if part_data.progress and part_data.progress.completed %}
+                              تمرین مجدد
+                            {% else %}
+                              شروع تمرین
+                            {% endif %}
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                    {% endwith %}
+                  {% empty %}
+                  <div class="col-12">
+                    <div class="text-center py-5">
+                      <i class="bi bi-book display-4 text-muted mb-3"></i>
+                      <h5 class="text-muted">هیچ بخشی برای این درس یافت نشد</h5>
+                      <p class="text-muted">در حال حاضر هیچ بخشی برای این درس ایجاد نشده است.</p>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              <!-- Card body END -->
+            </div>
+          </div>
+          <!-- Parts List END -->
+
+        </div>
+        <!-- Row END -->
+      </div>
+      <!-- Card body END -->
+    </div>
+    <!-- Card END -->
+  </div>
+  <!-- Page main content END -->
+</div>
+<!-- Page content END -->
+{% endblock %}

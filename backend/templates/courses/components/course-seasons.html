@@ -1,0 +1,15 @@
+{% for season in course.seasons.all %}
+<div class="d-flex justify-content-between px-4 py-2 shadow rounded-2 align-items-center align-content-center border">
+  <div class="position-relative d-flex align-items-center">
+    <i class="fas fa-play me-0"></i>
+    <span class="d-inline-block text-truncate ms-2 mb-0 h6 fw-light w-100px w-sm-200px w-md-400px">{{ season.title }}</span>
+  </div>
+  {% comment %} disable the button if user didn't buy the course {% endcomment %}
+  <button class="btn btn-primary" {% if not user.is_authenticated or not user_has_course %}disabled{% endif %}>
+    نمایش
+  </button>
+</div> <!-- d-flex justify-content-between align-items-center-->
+{% if not forloop.last %}
+  <hr>
+{% endif %}
+{% endfor %}

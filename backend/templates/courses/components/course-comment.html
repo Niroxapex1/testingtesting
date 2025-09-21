@@ -1,0 +1,48 @@
+{% load static %}
+{% load humanize %}
+{% if comments %}
+{% for comment in comments %}
+<!-- Review item START -->
+<div class="d-md-flex my-4">
+  <!-- Avatar -->
+  <div class="avatar avatar-xl me-4 flex-shrink-0">
+    <img
+      class="avatar-img rounded-circle"
+      src="{% static 'assets/images/avatar/01.jpg' %}"
+      alt="avatar"
+    />
+  </div>
+  <!-- Text -->
+  <div>
+    <div class="d-sm-flex mt-1 mt-md-0 align-items-center">
+      <h5 class="me-3 mb-0 fw-normal">
+        {{ comment.user.get_full_name|default:comment.user.first_name }}
+      </h5>
+      <!-- Review star -->
+      <ul class="list-inline mb-0">
+        {% for i in "12345" %} {% if forloop.counter <= comment.rating %}
+        <li class="list-inline-item me-0">
+          <i class="fas fa-star text-warning"></i>
+        </li>
+        {% else %}
+        <li class="list-inline-item me-0">
+          <i class="far fa-star text-warning"></i>
+        </li>
+        {% endif %} {% endfor %}
+      </ul>
+    </div>
+    <!-- Info -->
+    <p class="small mb-2">{{ comment.created_at|timesince }} پیش</p>
+    <p class="mb-2">{{ comment.comment }}</p>
+  </div>
+</div>
+<!-- Review item END -->
+{% if not forloop.last %}
+<!-- Divider -->
+<hr />
+{% endif %} {% endfor %}
+{% else %}
+<div class="text-center py-4">
+  <p class="text-muted">هنوز نظری برای این دوره ثبت نشده است.</p>
+</div>
+{% endif %}

@@ -1,0 +1,274 @@
+{% extends '_base.html' %}
+{% load static %}
+{% block head %}
+<link rel="stylesheet" type="text/css" href="{% static 'vendor/choices/css/choices.min.css' %}">
+{% endblock %}
+{% block content %}
+
+
+<!-- **************** MAIN CONTENT START **************** -->
+<main>
+
+    <!-- =======================
+    Page Banner START -->
+    <section class="bg-dark align-items-center d-flex" style="background:url(images/pattern/04.png) no-repeat center center; background-size:cover;">
+        <!-- Main banner background image -->
+        <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- Title -->
+                        <h1 class="text-white fs-2">دوره های آموزشی</h1>
+                        <!-- Breadcrumb -->
+                        <div class="d-flex">
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb breadcrumb-dark breadcrumb-dots mb-0">
+                                    <li class="breadcrumb-item"><a href="#">صفحه اصلی</a></li>
+                                    <li class="breadcrumb-item active" aria-current="page">دوره های آموزشی</li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </section>
+    <!-- =======================
+    Page Banner END -->
+    
+    <!-- =======================
+    Page content START -->
+    <section class="pt-5">
+        <div class="container">
+            <!-- Default filter notification -->
+            {% if is_default_filter %}
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>پیشنهاد بر اساس آزمون:</strong> دوره‌ها بر اساس نتایج آزمون تعیین سطح شما فیلتر شده‌اند.
+                        <a href="{% url 'course:course_list' %}?show_all=1" class="btn btn-sm btn-outline-primary ms-2">مشاهده همه دوره‌ها</a>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Search option START -->
+            <div class="row mb-4 align-items-center">
+                <!-- Search bar -->
+                <div class="col-sm-6 col-xl-4">
+                    <form class="border rounded p-2" method="get">
+                        <div class="input-group input-borderless">
+                            <input class="form-control me-1" type="search" name="search" placeholder="جستجوی دوره" value="{{ search_query|default:'' }}">
+                            <button type="submit" class="btn btn-primary mb-0 rounded"><i class="fas fa-search"></i></button>
+                        </div>
+                        <!-- Preserve current filters -->
+                        {% if selected_age_group %}
+                            <input type="hidden" name="age_group" value="{{ selected_age_group }}">
+                        {% endif %}
+                        {% if selected_level %}
+                            <input type="hidden" name="level" value="{{ selected_level }}">
+                        {% endif %}
+                    </form>
+                </div>
+    
+                <!-- Select option -->
+                <div class="col-sm-6 col-xl-3 mt-3 mt-lg-0">
+                    <form class="border rounded p-2 input-borderless" method="get">
+                        <select class="form-select form-select-sm js-choice" name="age_group" aria-label=".form-select-sm" onchange="this.form.submit()">
+                            <option value="">دسته بندی</option>
+                            {% for value, label in age_groups %}
+                            <option value="{{ value }}" {% if value == selected_age_group %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <!-- Preserve search query and level filter -->
+                        {% if search_query %}
+                            <input type="hidden" name="search" value="{{ search_query }}">
+                        {% endif %}
+                        {% if selected_level %}
+                            <input type="hidden" name="level" value="{{ selected_level }}">
+                        {% endif %}
+                    </form>
+                </div>
+    
+                <!-- Select option -->
+                <div class="col-sm-6 col-xl-3 mt-3 mt-xl-0">
+                    <form class="border rounded p-2 input-borderless" method="get">
+                        <select class="form-select form-select-sm js-choice" name="level" aria-label=".form-select-sm" onchange="this.form.submit()">
+                            <option value="">تعیین سطح</option>
+                            {% for value, label in levels %}
+                            <option value="{{ value }}" {% if value == selected_level %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <!-- Preserve search query and age_group filter -->
+                        {% if search_query %}
+                            <input type="hidden" name="search" value="{{ search_query }}">
+                        {% endif %}
+                        {% if selected_age_group %}
+                            <input type="hidden" name="age_group" value="{{ selected_age_group }}">
+                        {% endif %}
+                    </form>
+                </div>
+    
+                <!-- Button -->
+                <div class="col-sm-6 col-xl-2 mt-3 mt-xl-0 d-grid">
+                    <a href="{% url 'course:course_list' %}" class="btn btn-lg btn-primary mb-0">حذف فیلترها</a>
+                </div>
+            </div>
+            <!-- Search option END -->
+    
+            <!-- Course list START -->
+            <div class="row g-4 justify-content-center">
+
+            {% for course in courses %}
+            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+                <div class="card course-card h-100 border-0 shadow-sm hover-lift transition-all">
+                    <!-- Course Image -->
+                    <div class="position-relative overflow-hidden">
+                        {% if course.poster %}
+                            <img src="{{ course.poster.url }}" alt="{{ course.title }}" class="card-img-top course-image">
+                        {% else %}
+                            <img src="{% static 'assets/images/default-course.jpg' %}" alt="course image" class="card-img-top course-image">
+                        {% endif %}
+                        <!-- Overlay with play button -->
+                        <div class="course-overlay d-flex align-items-center justify-content-center">
+                            <div class="play-button">
+                                <i class="fas fa-play"></i>
+                            </div>
+                        </div>
+                        <!-- Level badge -->
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-primary">{{ course.get_level_display }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Card body -->
+                    <div class="card-body d-flex flex-column">
+                        <!-- Course title -->
+                        <h6 class="card-title mb-2">
+                            {% if has_taken_level_test %}
+                                <a href="{% url 'courses:course-detail' course.pk %}" class="text-decoration-none text-dark hover-primary">{{ course.title }}</a>
+                            {% else %}
+                                <a href="{% url 'assessments:determine_level' %}" class="text-decoration-none text-dark hover-primary">{{ course.title }}</a>
+                            {% endif %}
+                        </h6>
+
+                        <!-- Course info in single line -->
+                        <div class="course-info d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="far fa-clock text-danger me-1"></i>
+                                <small class="text-muted">{{ course.time_duration }}ساعت</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-video text-orange me-1"></i>
+                                <small class="text-muted">{{ course.lesson_count }}ویدیو</small>
+                            </div>
+                        </div>
+
+                        <!-- Progress bar placeholder -->
+                        <div class="progress mb-2" style="height: 4px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <small class="text-muted">0% تکمیل شده</small>
+                    </div>
+
+                    <!-- Card footer -->
+                    <div class="card-footer bg-transparent border-0 pt-0">
+                        <div class="d-grid">
+                            {% if has_taken_level_test %}
+                                <a href="{% url 'courses:course-detail' course.pk %}" class="btn btn-outline-primary btn-sm">مشاهده دوره</a>
+                            {% else %}
+                                <a href="{% url 'assessments:determine_level' %}" class="btn btn-outline-primary btn-sm">تعیین سطح</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            </div>
+
+            <!-- Course list END -->
+
+                
+    
+            <!-- Pagination START -->
+            {% if courses.has_other_pages %}
+            <div class="col-12">
+                <nav class="mt-4 d-flex justify-content-center" aria-label="navigation">
+                    <ul class="pagination pagination-primary-soft d-inline-block d-md-flex rounded mb-0">
+                        <!-- Previous page -->
+                        {% if courses.has_previous %}
+                            <li class="page-item mb-0">
+                                <a class="page-link" href="?page={{ courses.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_age_group %}&age_group={{ selected_age_group }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}" tabindex="-1">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item mb-0 disabled">
+                                <span class="page-link"><i class="fas fa-angle-double-right"></i></span>
+                            </li>
+                        {% endif %}
+
+                        <!-- Page numbers -->
+                        {% for num in courses.paginator.page_range %}
+                            {% if courses.number == num %}
+                                <li class="page-item mb-0 active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > courses.number|add:'-3' and num < courses.number|add:'3' %}
+                                <li class="page-item mb-0">
+                                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_age_group %}&age_group={{ selected_age_group }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Next page -->
+                        {% if courses.has_next %}
+                            <li class="page-item mb-0">
+                                <a class="page-link" href="?page={{ courses.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_age_group %}&age_group={{ selected_age_group }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}">
+                                    <i class="fas fa-angle-double-left"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item mb-0 disabled">
+                                <span class="page-link"><i class="fas fa-angle-double-left"></i></span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+            <!-- Pagination END -->
+    
+        </div>
+    </section>
+    <!-- =======================
+    Page content END -->
+    
+    <!-- =======================
+    Action box START -->
+    <section class="pt-0">
+        <div class="container position-relative">
+            <!-- SVG -->
+            <figure class="position-absolute top-50 start-50 translate-middle ms-3">
+                <svg>
+                    <path d="m496 22.999c0 10.493-8.506 18.999-18.999 18.999s-19-8.506-19-18.999 8.507-18.999 19-18.999 18.999 8.506 18.999 18.999z" fill="#fff" fill-rule="evenodd" opacity=".502"/>
+                    <path d="m775 102.5c0 5.799-4.701 10.5-10.5 10.5-5.798 0-10.499-4.701-10.499-10.5 0-5.798 4.701-10.499 10.499-10.499 5.799 0 10.5 4.701 10.5 10.499z" fill="#fff" fill-rule="evenodd" opacity=".102"/>
+                    <path d="m192 102c0 6.626-5.373 11.999-12 11.999s-11.999-5.373-11.999-11.999c0-6.628 5.372-12 11.999-12s12 5.372 12 12z" fill="#fff" fill-rule="evenodd" opacity=".2"/>
+                    <path d="m20.499 10.25c0 5.66-4.589 10.249-10.25 10.249-5.66 0-10.249-4.589-10.249-10.249-0-5.661 4.589-10.25 10.249-10.25 5.661-0 10.25 4.589 10.25 10.25z" fill="#fff" fill-rule="evenodd" opacity=".2"/>
+                </svg>
+            </figure>
+            
+           
+        </div>
+    </section>
+    <!-- =======================
+    Action box END -->
+    
+    </main>
+    <!-- **************** MAIN CONTENT END **************** -->
+    
+
+
+
+
+{% endblock %}

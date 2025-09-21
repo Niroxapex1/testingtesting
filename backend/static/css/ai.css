@@ -1,0 +1,210 @@
+.dialog-container {
+  max-width: 800px;
+  width: 100%;
+  height: 400px;
+  margin: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+}
+
+.dialog-title {
+  text-align: center;
+  color: #4a90e2;
+}
+
+.dialog-question {
+  background-color: #eaf6fe;
+  border: 1px solid #4a90e2;
+  border-radius: 5px;
+  padding: 15px;
+  font-size: 1.2em;
+  margin-bottom: 20px;
+  text-align: right; /* سوال به سمت راست چیده می‌شود */
+  direction: rtl; /* متن راست به چپ */
+  transition: background-color 0.3s ease;
+}
+
+.dialog-question:hover {
+  background-color: #d1e3f8;
+}
+
+.dialog-button {
+  margin: auto;
+  margin-top: 60px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 20px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  display: block;
+  /* margin: 20px auto 20px;   */
+}
+
+.dialog-button:hover {
+  background-color: #357abd;
+}
+
+.dialog-progress-container {
+  width: 100%;
+  margin: 20px 0;
+  text-align: center; /* متن نوار پیشرفت در وسط قرار دارد */
+}
+
+progress {
+  width: 100%;
+  height: 20px;
+  margin-top: 60px;
+  border-radius: 10px;
+  background-color: #eaeaea; /* رنگ پس‌زمینه نوار پیشرفت */
+}
+
+.dialog-progress-container progress::-webkit-progress-value {
+  background: linear-gradient(
+    90deg,
+    #4a90e2,
+    #5bb2f6
+  ); /* رنگ پر شده نوار پیشرفت */
+  border-radius: 10px;
+}
+
+.dialog-progress-container progress::-webkit-progress-bar {
+  background: #eaeaea; /* رنگ پس‌زمینه نوار پیشرفت */
+}
+
+.dialog-responses {
+  margin-top: 10px;
+  font-size: 1.1em;
+  color: #e94e77;
+}
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px; /* فضای بین کنترل‌ها و سوال */
+}
+
+.accent-select {
+  background-color: #ffffff;
+  border: 1px solid #4a90e2;
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 1em;
+  width: 48%; /* تنظیم عرض به 48% */
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.accent-select:focus {
+  border-color: #357abd; /* تغییر رنگ حاشیه در حالت فوکس */
+  outline: none; /* حذف حاشیه معمول */
+}
+
+/* رسانه‌های پرسش برای اندازه‌های مختلف */
+@media (max-width: 500px) {
+  .dialog-title {
+    font-size: 1.5em; /* کاهش اندازه فونت عنوان برای نمایشگرهای کوچک */
+  }
+
+  .dialog-question {
+    font-size: 1.1em; /* کاهش اندازه فونت سوال */
+  }
+
+  .dialog-button {
+    padding: 8px 15px; /* کاهش padding دکمه */
+    font-size: 0.9em; /* کاهش اندازه فونت دکمه */
+  }
+
+  .dialog-responses {
+    font-size: 1em; /* کاهش اندازه فونت پاسخ‌ها */
+  }
+}
+
+.course-card {
+  transition: all 0.3s ease;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.course-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+.course-image {
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.course-card:hover .course-image {
+  transform: scale(1.05);
+}
+
+.course-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.course-card:hover .course-overlay {
+  opacity: 1;
+}
+
+.play-button {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0d6efd;
+  font-size: 20px;
+  transition: all 0.3s ease;
+}
+
+.course-card:hover .play-button {
+  background: #0d6efd;
+  color: white;
+  transform: scale(1.1);
+}
+
+.hover-primary:hover {
+  color: #0d6efd !important;
+}
+
+.transition-all {
+  transition: all 0.3s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .course-image {
+    height: 180px;
+  }
+}
+
+@media (max-width: 576px) {
+  .course-image {
+    height: 160px;
+  }
+}
+.choices {
+    margin-bottom: 0 !important;
+}
+.choices[data-type*=select-one]::after{
+    margin-top: 0 !important;
+}
+[dir=rtl] .choices__list--single{
+    margin-right: 10px;
+}

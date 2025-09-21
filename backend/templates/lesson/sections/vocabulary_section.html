@@ -1,0 +1,385 @@
+{% load static %}
+<!-- Vocabulary Section Template -->
+<div class="vocabulary-section">
+  <!-- Section Introduction -->
+  {% if content_data.introduction %}
+  <div class="section-intro">
+    <div class="intro-content">
+      {% if content_data.introduction.hook %}
+      <div class="hook-question">
+        <i class="fas fa-lightbulb text-warning"></i>
+        {{ content_data.introduction.hook }}
+      </div>
+      {% endif %}
+
+      {% if content_data.introduction.learning_objective %}
+      <div class="learning-objective">
+        <strong>هدف یادگیری:</strong> {{ content_data.introduction.learning_objective }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Vocabulary Words Grid -->
+  {% if content_data.words %}
+  <div class="vocabulary-grid">
+    <h4><i class="fas fa-book"></i> لغات کلیدی</h4>
+    <div class="words-container">
+      {% for word in content_data.words %}
+      <div class="word-card" data-word-id="{{ forloop.counter }}">
+        <div class="word-header">
+          <h5 class="word-text">{{ word.word }}</h5>
+          {% if word.part_of_speech %}
+          <span class="part-of-speech">{{ word.part_of_speech }}</span>
+          {% endif %}
+        </div>
+
+        <div class="word-details">
+          {% if word.phonetic %}
+          <div class="phonetic">/{{ word.phonetic }}/</div>
+          {% endif %}
+
+          <div class="translation">
+            <strong>{{ word.translation }}</strong>
+          </div>
+
+          {% if word.example %}
+          <div class="example">
+            <i class="fas fa-quote-left text-muted"></i>
+            {{ word.example }}
+          </div>
+          {% endif %}
+
+          {% if word.difficulty %}
+          <div class="difficulty">
+            {% for i in "12345"|make_list %}
+            <i class="fas fa-star{% if forloop.counter > word.difficulty %} text-muted{% endif %}"></i>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="word-actions">
+          <button class="btn btn-sm btn-outline-primary play-word" data-word="{{ word.word }}">
+            <i class="fas fa-volume-up"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-info show-details">
+            <i class="fas fa-info-circle"></i>
+          </button>
+        </div>
+
+        <!-- Extended Details (hidden by default) -->
+        <div class="extended-details" style="display: none;">
+          {% if word.synonyms %}
+          <div class="synonyms">
+            <strong>هم‌معنی‌ها:</strong> {{ word.synonyms|join:", " }}
+          </div>
+          {% endif %}
+
+          {% if word.antonyms %}
+          <div class="antonyms">
+            <strong>متضادها:</strong> {{ word.antonyms|join:", " }}
+          </div>
+          {% endif %}
+
+          {% if word.collocations %}
+          <div class="collocations">
+            <strong>ترکیب‌ها:</strong> {{ word.collocations|join:", " }}
+          </div>
+          {% endif %}
+
+          {% if word.context %}
+          <div class="context">
+            <strong>زمینه استفاده:</strong> {{ word.context }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Teaching Approach -->
+  {% if content_data.teaching_approach %}
+  <div class="teaching-approach">
+    <h4><i class="fas fa-graduation-cap"></i> روش تدریس</h4>
+    <div class="approach-details">
+      <p><strong>روش:</strong> {{ content_data.teaching_approach.method }}</p>
+      <p><strong>مراحل:</strong></p>
+      <ol>
+        {% for step in content_data.teaching_approach.steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+      <p><strong>مدت زمان:</strong> {{ content_data.teaching_approach.duration_minutes }} دقیقه</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Practice Exercises -->
+  {% if content_data.practice_exercises %}
+  <div class="practice-exercises">
+    <h4><i class="fas fa-tasks"></i> تمرین‌های عملی</h4>
+    {% for exercise in content_data.practice_exercises %}
+    <div class="exercise-card">
+      <h5>{{ exercise.title }}</h5>
+      <p>{{ exercise.instruction }}</p>
+      <div class="exercise-content">
+        <!-- Exercise content will be dynamically loaded -->
+        <div class="exercise-placeholder" data-exercise-type="{{ exercise.type }}">
+          تمرین {{ exercise.type }} در حال بارگذاری...
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Settings -->
+  {% if content_data.settings %}
+  <div class="vocabulary-settings">
+    <h4><i class="fas fa-cog"></i> تنظیمات یادگیری</h4>
+    <div class="settings-grid">
+      <div class="setting-item">
+        <label>حداکثر تلاش: {{ content_data.settings.max_attempts }}</label>
+      </div>
+      <div class="setting-item">
+        <label>پرش پس از شکست: {% if content_data.settings.skip_after_fail %}بله{% else %}خیر{% endif %}</label>
+      </div>
+      <div class="setting-item">
+        <label>نمایش ترجمه با کلیک: {% if content_data.settings.show_translation_on_click %}بله{% else %}خیر{% endif %}</label>
+      </div>
+      <div class="setting-item">
+        <label>تمرین صوتی: {% if content_data.settings.enable_audio_practice %}فعال{% else %}غیرفعال{% endif %}</label>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Assessment -->
+  {% if content_data.assessment %}
+  <div class="assessment-info">
+    <h4><i class="fas fa-chart-line"></i> ارزیابی</h4>
+    <div class="assessment-details">
+      <p><strong>نمره قبولی:</strong> {{ content_data.assessment.passing_score }}%</p>
+      <p><strong>تعداد سؤالات:</strong> {{ content_data.assessment.questions_count }}</p>
+      <p><strong>امکان تکرار:</strong> {% if content_data.assessment.retake_allowed %}بله{% else %}خیر{% endif %}</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.vocabulary-section {
+  padding: 20px;
+}
+
+.section-intro {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+}
+
+.hook-question {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.learning-objective {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.vocabulary-grid {
+  margin-bottom: 30px;
+}
+
+.words-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.word-card {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+
+.word-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.word-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.word-text {
+  margin: 0;
+  color: #2c3e50;
+}
+
+.part-of-speech {
+  background: #007bff;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.phonetic {
+  font-family: monospace;
+  color: #6c757d;
+  margin-bottom: 10px;
+}
+
+.translation {
+  margin-bottom: 10px;
+}
+
+.example {
+  font-style: italic;
+  color: #495057;
+  margin-bottom: 10px;
+}
+
+.difficulty {
+  margin-bottom: 15px;
+}
+
+.word-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.extended-details {
+  border-top: 1px solid #e9ecef;
+  padding-top: 15px;
+  margin-top: 15px;
+}
+
+.synonyms, .antonyms, .collocations, .context {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.teaching-approach, .practice-exercises, .vocabulary-settings, .assessment-info {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+}
+
+.approach-details ol {
+  padding-right: 20px;
+}
+
+.exercise-card {
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.setting-item {
+  background: #f8f9fa;
+  padding: 10px;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.assessment-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Play word audio
+  document.querySelectorAll('.play-word').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const word = this.dataset.word;
+      const voiceType = 'female'; // Can be made configurable
+
+      try {
+        const response = await fetch('/conversations/tts/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+          },
+          body: JSON.stringify({
+            text: word,
+            speaker: voiceType === 'female' ? '24' : '31',
+            sample_rate: 48000
+          })
+        });
+
+        if (response.ok) {
+          const audioBlob = await response.blob();
+          const audioUrl = URL.createObjectURL(audioBlob);
+          const audio = new Audio(audioUrl);
+          audio.play();
+          audio.onended = () => URL.revokeObjectURL(audioUrl);
+        }
+      } catch (error) {
+        console.error('Error playing word audio:', error);
+      }
+    });
+  });
+
+  // Toggle extended details
+  document.querySelectorAll('.show-details').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const card = this.closest('.word-card');
+      const details = card.querySelector('.extended-details');
+      const isVisible = details.style.display !== 'none';
+
+      details.style.display = isVisible ? 'none' : 'block';
+      this.innerHTML = isVisible ?
+        '<i class="fas fa-info-circle"></i>' :
+        '<i class="fas fa-times-circle"></i>';
+    });
+  });
+
+  function getCSRFToken() {
+    const name = 'csrftoken';
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+});
+</script>

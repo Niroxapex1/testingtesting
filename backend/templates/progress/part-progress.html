@@ -1,0 +1,227 @@
+{% extends '_base.html' %}
+{% load static %}
+{% load humanize %}
+{% load jalali_tags %}
+{% load dashboard_tags %}
+{% block header %}
+  {% include 'include/header_lesson.html' %}
+{% endblock %}
+{% block content %}
+  <!-- Page content START -->
+  <div class="page-content-wrapper border">
+    <!-- Card START -->
+    <div class="card bg-transparent">
+      <!-- Card body START -->
+      <div class="card-body px-0">
+        <div class="row g-4">
+          <!-- Part Information -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">{{ part.title }}</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-4">
+                  <div class="col-md-8">
+                    <p class="mb-3">
+                      <strong>نوع تمرین:</strong> {{ part.get_type_part_display }}
+                    </p>
+                    <p class="mb-3">
+                      <strong>درس:</strong> {{ part.lesson.title }}
+                    </p>
+                    <p class="mb-3">
+                      <strong>دوره:</strong> {{ part.lesson.course.title }}
+                    </p>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="text-center">
+                      <i class="{% part_type_icon part.type_part %} fa-3x text-primary mb-3"></i>
+                      <h6>{{ part.get_type_part_display }}</h6>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Statistics -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">آمار پیشرفت</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-4">
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h3 class="text-primary mb-2">{{ history.assessments|length }}</h3>
+                      <p class="text-muted mb-0">تعداد تلاش‌ها</p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h3 class="text-success mb-2">
+                        {% if history.assessments %}
+                          {{ history.assessments|first.score }}%
+                        {% else %}
+                          -
+                        {% endif %}
+                      </h3>
+                      <p class="text-muted mb-0">بهترین امتیاز</p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h3 class="text-info mb-2">
+                        {% if history.assessments %}
+                          {{ history.assessments|length|times:100|floatformat:1 }}%
+                        {% else %}
+                          -
+                        {% endif %}
+                      </h3>
+                      <p class="text-muted mb-0">میانگین امتیاز</p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h3 class="text-warning mb-2">
+                        {% if history.assessments %}
+                          {{ history.assessments.last.created_at|timesince }}
+                        {% else %}
+                          -
+                        {% endif %}
+                      </h3>
+                      <p class="text-muted mb-0">آخرین فعالیت</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assessment History -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">تاریخچه تلاش‌ها</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-4">
+                  {% for assessment in history.assessments %}
+                  <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                      <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                          <h6 class="card-title mb-0">تلاش {{ forloop.counter }}</h6>
+                          <span class="badge {% score_badge assessment.score %}">
+                            {{ assessment.score }}%
+                          </span>
+                        </div>
+
+                        <div class="mb-3">
+                          <small class="text-muted">
+                            {{ assessment.created_at|to_jalali:"%Y/%m/%d - %H:%M" }}
+                          </small>
+                        </div>
+
+                        {% if assessment.feedback %}
+                        <div class="mb-3">
+                          <small class="text-muted">بازخورد:</small>
+                          <p class="small mb-0">{{ assessment.feedback }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if assessment.improvement_suggestions %}
+                        <div class="mb-3">
+                          <small class="text-muted">پیشنهادات بهبود:</small>
+                          <p class="small mb-0">{{ assessment.improvement_suggestions }}</p>
+                        </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                  {% empty %}
+                  <div class="col-12">
+                    <div class="text-center py-5">
+                      <i class="bi bi-clipboard-data display-4 text-muted mb-3"></i>
+                      <h5 class="text-muted">هیچ تلاشی یافت نشد</h5>
+                      <p class="text-muted">شما هنوز این بخش را امتحان نکرده‌اید.</p>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pronunciation Attempts (if applicable) -->
+          {% if part.type_part == 'Vocabulary' and history.pronunciation_attempts %}
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <div class="card-header border-bottom">
+                <h5 class="card-header-title">تلاش‌های تلفظ</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-4">
+                  {% for attempt in history.pronunciation_attempts %}
+                  <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                      <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                          <h6 class="card-title mb-0">{{ attempt.word }}</h6>
+                          <span class="badge {% score_badge attempt.pronunciation_score %}">
+                            {{ attempt.pronunciation_score }}%
+                          </span>
+                        </div>
+
+                        <div class="mb-3">
+                          <small class="text-muted">
+                            {{ attempt.created_at|to_jalali:"%Y/%m/%d - %H:%M" }}
+                          </small>
+                        </div>
+
+                        {% if attempt.accent_feedback %}
+                        <div class="mb-3">
+                          <small class="text-muted">بازخورد لهجه:</small>
+                          <p class="small mb-0">{{ attempt.accent_feedback }}</p>
+                        </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Action Buttons -->
+          <div class="col-12">
+            <div class="card border rounded-3">
+              <div class="card-body text-center">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <a href="{% get_part_url part %}"
+                       class="btn btn-primary btn-lg w-100">
+                      <i class="bi bi-play-circle me-2"></i>
+                      شروع تمرین مجدد
+                    </a>
+                  </div>
+                  <div class="col-md-6">
+                    <a href="{% url 'dashboard:dashboard-lesson' part.lesson.id %}"
+                       class="btn btn-outline-secondary btn-lg w-100">
+                      <i class="bi bi-arrow-left me-2"></i>
+                      بازگشت به درس
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

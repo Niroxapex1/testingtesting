@@ -1,0 +1,727 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <title>Conversation Practice - یادگیری مکالمه</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}" />
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <style>
+    .conversation-container {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+
+    .conversation-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .conversation-header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .dialogue-section {
+      padding: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .dialogue-line {
+      display: flex;
+      margin-bottom: 15px;
+      align-items: center;
+    }
+
+    .speaker-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-left: 10px;
+      border: 2px solid #ddd;
+    }
+
+    .speaker-a { background: #4facfe; }
+    .speaker-b { background: #00f2fe; }
+
+    .line-content {
+      flex: 1;
+      padding: 10px 15px;
+      border-radius: 10px;
+      position: relative;
+    }
+
+    .speaker-a .line-content {
+      background: #f0f8ff;
+      margin-right: 20px;
+    }
+
+    .speaker-b .line-content {
+      background: #fff0f5;
+      margin-left: 20px;
+    }
+
+    .line-text {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .line-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .play-btn {
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    .play-btn:hover {
+      color: #333;
+    }
+
+    .role-play-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-top: 1px solid #dee2e6;
+    }
+
+    .character-selection {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .character-card {
+      padding: 15px;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .character-card.selected {
+      border-color: #4facfe;
+      background: #f0f8ff;
+    }
+
+    .character-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin-bottom: 10px;
+    }
+
+    .recording-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .recording-controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .record-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: #dc3545;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .record-btn.recording {
+      background: #28a745;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .waveform {
+      height: 40px;
+      background: #f8f9fa;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      position: relative;
+    }
+
+    .waveform-bar {
+      width: 4px;
+      background: #4facfe;
+      margin: 0 1px;
+      border-radius: 2px;
+      animation: wave 1.5s ease-in-out infinite;
+    }
+
+    .waveform-bar:nth-child(2) { animation-delay: 0.1s; }
+    .waveform-bar:nth-child(3) { animation-delay: 0.2s; }
+    .waveform-bar:nth-child(4) { animation-delay: 0.3s; }
+    .waveform-bar:nth-child(5) { animation-delay: 0.4s; }
+
+    @keyframes wave {
+      0%, 100% { height: 10px; }
+      50% { height: 30px; }
+    }
+
+    .correction-panel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 300px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      padding: 20px;
+      z-index: 1000;
+      display: none;
+    }
+
+    .correction-panel.show {
+      display: block;
+    }
+
+    .correction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .correction-content {
+      margin-bottom: 15px;
+    }
+
+    .got-it-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .settings-panel {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="conversation-container">
+    <div class="container">
+      {% include 'include/header_lesson.html' %}
+
+      <!-- Correction Panel -->
+      <div id="correction-panel" class="correction-panel">
+        <div class="correction-header">
+          <h5><i class="fas fa-exclamation-triangle text-warning"></i> تصحیح تلفظ</h5>
+          <button class="btn btn-sm btn-outline-secondary" onclick="closeCorrectionPanel()">&times;</button>
+        </div>
+        <div class="correction-content">
+          <p id="correction-text"></p>
+          <small class="text-muted">برای ادامه روی "فهمیدم" کلیک کنید</small>
+        </div>
+        <button class="got-it-btn" onclick="closeCorrectionPanel()">فهمیدم</button>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="conversation-card">
+
+            <!-- Header -->
+            <div class="conversation-header">
+              <h2><i class="fas fa-comments"></i> تمرین مکالمه</h2>
+              <p>گوش دهید و سپس نقش خود را ایفا کنید</p>
+            </div>
+
+            <!-- Dialogue Section -->
+            <div class="dialogue-section" id="dialogue-section">
+              <!-- Dialogue lines will be loaded here -->
+            </div>
+
+            <!-- Role Play Section -->
+            <div class="role-play-section">
+              <h4 class="text-center mb-4">نقش خود را انتخاب کنید</h4>
+
+              <!-- Character Selection -->
+              <div class="character-selection">
+                <div class="character-card" data-role="A" onclick="selectRole('A')">
+                  <div class="character-avatar speaker-a"></div>
+                  <div>شخصیت A</div>
+                </div>
+                <div class="character-card" data-role="B" onclick="selectRole('B')">
+                  <div class="character-avatar speaker-b"></div>
+                  <div>شخصیت B</div>
+                </div>
+              </div>
+
+              <!-- Recording Section -->
+              <div class="recording-section" id="recording-section" style="display: none;">
+                <div class="recording-controls">
+                  <button id="record-btn" class="record-btn">
+                    <i class="fas fa-microphone"></i>
+                  </button>
+                  <div class="controls-text">
+                    <span id="record-status">برای شروع ضبط کلیک کنید</span>
+                  </div>
+                </div>
+
+                <div id="waveform-container" class="waveform" style="display: none;">
+                  <div class="waveform-bar"></div>
+                  <div class="waveform-bar"></div>
+                  <div class="waveform-bar"></div>
+                  <div class="waveform-bar"></div>
+                  <div class="waveform-bar"></div>
+                </div>
+
+                <div class="text-center mt-3">
+                  <button id="next-line-btn" class="btn btn-primary" style="display: none;">
+                    خط بعدی <i class="fas fa-arrow-left"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Settings Panel -->
+            <div class="settings-panel">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label">سرعت پخش صدا</label>
+                  <select id="speed-select" class="form-select">
+                    <option value="0.5">آرام</option>
+                    <option value="1" selected>معمولی</option>
+                    <option value="1.5">تند</option>
+                    <option value="2">خیلی تند</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">نوع صدا</label>
+                  <select id="voice-select" class="form-select">
+                    <option value="female" selected>زنانه</option>
+                    <option value="male">مردانه</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Back to top -->
+    <div class="back-top">
+      <i
+        class="bi bi-arrow-up-short position-absolute top-50 start-50 translate-middle"
+      ></i>
+    </div>
+    <!-- افزودن کیت jsPDF و جاوااسکریپت -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf/dist/jspdf.umd.min.js"></script>
+    <script>
+      function populateVoiceList() {
+        // بارگذاری تمامی صداهای موجود و چاپ آنها
+        voices.length = 0;
+        Array.prototype.push.apply(voices, speechSynthesis.getVoices());
+        console.log("Available voices:", voices);
+      }
+    </script>
+    <!-- Conversation Learning JavaScript -->
+    <script>
+      class ConversationLearning {
+        constructor() {
+          this.seasonId = {{ season_id|default:1 }};
+          this.conversation = null;
+          this.selectedRole = null;
+          this.currentLineIndex = 0;
+          this.mediaRecorder = null;
+          this.audioChunks = [];
+          this.isRecording = false;
+          this.settings = {
+            speed: 1,
+            voice: 'female'
+          };
+        }
+
+        async init() {
+          this.setupEventListeners();
+          await this.loadConversation();
+          this.displayConversation();
+        }
+
+        setupEventListeners() {
+          // Settings
+          document.getElementById('speed-select').addEventListener('change', (e) => {
+            this.settings.speed = parseFloat(e.target.value);
+          });
+
+          document.getElementById('voice-select').addEventListener('change', (e) => {
+            this.settings.voice = e.target.value;
+          });
+
+          // Recording
+          document.getElementById('record-btn').addEventListener('click', () => {
+            if (this.isRecording) {
+              this.stopRecording();
+            } else {
+              this.startRecording();
+            }
+          });
+
+          // Next line
+          document.getElementById('next-line-btn').addEventListener('click', () => {
+            this.nextLine();
+          });
+        }
+
+        async loadConversation() {
+          try {
+            const response = await fetch(`/assessments/api/conversation/${this.seasonId}/prompts/`);
+            const data = await response.json();
+
+            if (data.ok && data.data.length > 0) {
+              const prompt = data.data[0]; // Get first prompt
+              // For now, using sample conversation since we don't have structured conversation data
+              this.conversation = {
+                title: "Conversation Practice",
+                lines: [
+                  { speaker: "A", text: "Hello! How are you?" },
+                  { speaker: "B", text: "Hi! I'm fine, thank you. How about you?" },
+                  { speaker: "A", text: "I'm good too. Would you like to go to the cinema?" },
+                  { speaker: "B", text: "Yes, that sounds great! What would you like to see?" },
+                  { speaker: "A", text: "I suggest the new Marvel movie." },
+                  { speaker: "B", text: "Great! What time should we go?" }
+                ]
+              };
+            } else {
+              // Fallback to sample conversation
+              this.conversation = {
+                title: "Sample Conversation",
+                lines: [
+                  { speaker: "A", text: "Hello! How are you?" },
+                  { speaker: "B", text: "Hi! I'm fine, thank you." }
+                ]
+              };
+            }
+          } catch (error) {
+            console.error('Error loading conversation:', error);
+            // Fallback to sample conversation
+            this.conversation = {
+              title: "Sample Conversation",
+              lines: [
+                { speaker: "A", text: "Hello!" },
+                { speaker: "B", text: "Hi there!" }
+              ]
+            };
+          }
+        }
+
+        displayConversation() {
+          if (!this.conversation) return;
+
+          const container = document.getElementById('dialogue-section');
+          let html = `<h4 class="text-center mb-4">${this.conversation.title}</h4>`;
+
+          this.conversation.lines.forEach((line, index) => {
+            const isUserLine = this.selectedRole && line.speaker === this.selectedRole;
+            html += `
+              <div class="dialogue-line ${line.speaker === 'A' ? 'justify-content-end' : ''}" data-index="${index}">
+                <div class="line-content">
+                  <div class="speaker-avatar ${line.speaker === 'A' ? 'speaker-a' : 'speaker-b'}"></div>
+                  <p class="line-text">${line.text}</p>
+                  <div class="line-actions">
+                    <button class="play-btn" onclick="conversationLearning.playLine(${index})">
+                      <i class="fas fa-volume-up"></i>
+                    </button>
+                    ${isUserLine ? '<span class="badge bg-primary">نقش شما</span>' : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          container.innerHTML = html;
+        }
+
+        async playLine(index) {
+          if (!this.conversation || !this.conversation.lines[index]) return;
+
+          const line = this.conversation.lines[index];
+          const text = line.text;
+
+          try {
+            const response = await fetch('/assessments/tts/', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCSRFToken()
+              },
+              body: JSON.stringify({
+                text: text,
+                voice_type: this.settings.voice
+              })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+              const audio = new Audio(data.audio_data);
+              audio.playbackRate = this.settings.speed;
+              audio.play();
+            }
+          } catch (error) {
+            console.error('Error playing line:', error);
+          }
+        }
+
+        selectRole(role) {
+          this.selectedRole = role;
+
+          // Update UI
+          document.querySelectorAll('.character-card').forEach(card => {
+            card.classList.remove('selected');
+          });
+          document.querySelector(`[data-role="${role}"]`).classList.add('selected');
+
+          // Show recording section
+          document.getElementById('recording-section').style.display = 'block';
+
+          // Update conversation display
+          this.displayConversation();
+
+          // Start with first user line
+          this.findNextUserLine();
+        }
+
+        findNextUserLine() {
+          if (!this.selectedRole) return;
+
+          for (let i = 0; i < this.conversation.lines.length; i++) {
+            if (this.conversation.lines[i].speaker === this.selectedRole) {
+              this.currentLineIndex = i;
+              this.highlightCurrentLine();
+              break;
+            }
+          }
+        }
+
+        highlightCurrentLine() {
+          // Remove previous highlights
+          document.querySelectorAll('.dialogue-line').forEach(line => {
+            line.classList.remove('current-line');
+          });
+
+          // Highlight current line
+          const currentLine = document.querySelector(`[data-index="${this.currentLineIndex}"]`);
+          if (currentLine) {
+            currentLine.classList.add('current-line');
+            currentLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+
+        async startRecording() {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            this.mediaRecorder = new MediaRecorder(stream);
+            this.audioChunks = [];
+
+            this.mediaRecorder.ondataavailable = (event) => {
+              this.audioChunks.push(event.data);
+            };
+
+            this.mediaRecorder.onstop = () => {
+              this.processRecording();
+            };
+
+            this.mediaRecorder.start();
+            this.isRecording = true;
+
+            // Update UI
+            const recordBtn = document.getElementById('record-btn');
+            const status = document.getElementById('record-status');
+            const waveform = document.getElementById('waveform-container');
+
+            recordBtn.classList.add('recording');
+            recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+            status.textContent = 'در حال ضبط...';
+            waveform.style.display = 'flex';
+
+          } catch (error) {
+            console.error('Error starting recording:', error);
+            this.showMessage('خطا در شروع ضبط صدا', 'error');
+          }
+        }
+
+        stopRecording() {
+          if (this.mediaRecorder && this.isRecording) {
+            this.mediaRecorder.stop();
+            this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            this.isRecording = false;
+
+            // Update UI
+            const recordBtn = document.getElementById('record-btn');
+            const status = document.getElementById('record-status');
+            const waveform = document.getElementById('waveform-container');
+
+            recordBtn.classList.remove('recording');
+            recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            status.textContent = 'در حال پردازش...';
+            waveform.style.display = 'none';
+          }
+        }
+
+        async processRecording() {
+          const audioBlob = new Blob(this.audioChunks, { type: 'audio/wav' });
+          const reader = new FileReader();
+
+          reader.onload = async () => {
+            const audioData = reader.result;
+            await this.evaluatePronunciation(audioData);
+          };
+
+          reader.readAsDataURL(audioBlob);
+        }
+
+        async evaluatePronunciation(audioData) {
+          try {
+            const status = document.getElementById('record-status');
+            status.textContent = 'در حال ارزیابی تلفظ...';
+
+            // For now, simulate evaluation
+            // In production, this would call the API
+            setTimeout(() => {
+              const score = Math.random() * 0.5 + 0.5; // Random score between 0.5-1.0
+
+              if (score >= 0.7) {
+                this.showCorrection('تلفظ شما عالی بود! ادامه دهید.');
+                this.showNextButton();
+              } else {
+                this.showCorrection('تلفظ شما نیاز به کمی بهبود دارد. دوباره تلاش کنید.');
+              }
+
+              status.textContent = 'برای شروع ضبط کلیک کنید';
+            }, 2000);
+
+          } catch (error) {
+            console.error('Error evaluating pronunciation:', error);
+            this.showMessage('خطا در ارزیابی تلفظ', 'error');
+          }
+        }
+
+        showCorrection(message) {
+          const panel = document.getElementById('correction-panel');
+          const text = document.getElementById('correction-text');
+
+          text.textContent = message;
+          panel.classList.add('show');
+        }
+
+        showNextButton() {
+          document.getElementById('next-line-btn').style.display = 'inline-block';
+        }
+
+        nextLine() {
+          // Find next user line
+          for (let i = this.currentLineIndex + 1; i < this.conversation.lines.length; i++) {
+            if (this.conversation.lines[i].speaker === this.selectedRole) {
+              this.currentLineIndex = i;
+              this.highlightCurrentLine();
+              document.getElementById('next-line-btn').style.display = 'none';
+              break;
+            }
+          }
+        }
+
+        showMessage(message, type) {
+          // Simple alert for now
+          alert(message);
+        }
+
+        getCSRFToken() {
+          const name = 'csrftoken';
+          let cookieValue = null;
+          if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+              for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                  if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                  }
+              }
+          }
+          return cookieValue;
+        }
+      }
+
+      // Global function for onclick handlers
+      function selectRole(role) {
+        window.conversationLearning.selectRole(role);
+      }
+
+      function closeCorrectionPanel() {
+        document.getElementById('correction-panel').classList.remove('show');
+      }
+
+      // Initialize
+      document.addEventListener('DOMContentLoaded', () => {
+        window.conversationLearning = new ConversationLearning();
+        window.conversationLearning.init();
+      });
+    </script>
+    <!-- Bootstrap JS -->
+    <script src="{% static 'assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'assets/vendor/overlay-scrollbar/js/overlayscrollbars.min.js' %}"></script>
+
+    <!-- Template Functions -->
+    <script src="{% static 'assets/js/functions.js' %}"></script>
+    <script src="{% static 'assets/js/class.js' %}"></script>
+  </body>
+
+  <!-- Mirrored from eduport.webestica.com/rtl/admin-instructor-list.html by HTTrack Website Copier/3.x [XR&CO'2014], Mon, 27 Mar 2023 08:51:52 GMT -->
+
+  <!-- Mirrored from fixdevelopdemo.ir/theme/eduport/rtl/admin-instructor-list.html by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 09 Mar 2025 07:40:47 GMT -->
+</html>
+
+
