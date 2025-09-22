@@ -7,9 +7,9 @@ from apps.course.models import (
 
 @admin.register(CoursesModel)
 class CoursesAdmin(admin.ModelAdmin):
-    list_display = ('title', 'user', 'created_at', 'updated_at')
+    list_display = ('title', 'level', 'age_group', 'status', 'created_at')
     search_fields = ('title', 'description')
-    list_filter = ('created_at', 'updated_at')
+    list_filter = ('level', 'age_group', 'status', 'created_at')
     
 
 @admin.register(CourseEnrollment)

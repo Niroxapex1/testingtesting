@@ -23,8 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('account/', include('apps.account.urls')),
     path('course/', include('apps.course.urls')),
-    path('ai/', include('apps.ai.urls')),
-    path('api/', include('apps.ai.urls')),  # API endpoints also available under /api/
+    path('api/', include('apps.ai.urls')),  # API endpoints available under /api/
     path('assessment/', include('apps.assessment.urls')),
     path('conversations/', include('apps.conversations.urls')),
     path('dashboard/', include('apps.dashboard.urls')),

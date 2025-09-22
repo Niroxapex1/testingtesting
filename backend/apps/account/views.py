@@ -11,11 +11,12 @@ from apps.account.models import CustomUser
 class SignUpView(FormView):
     template_name = 'accounts/sign-up.html'
     form_class = SignUpForm
-    success_url = reverse_lazy('home')
+    success_url = reverse_lazy('home:home')
 
     def form_valid(self, form):
         try:
             user = form.save(commit=False)
+
             # Set age group based on age
             if user.age < 13:
                 user.age_group = 'child'
@@ -23,12 +24,16 @@ class SignUpView(FormView):
                 user.age_group = 'teen'
             else:
                 user.age_group = 'adult'
-            
+
             # Set a default level for new users
             user.level = 'beginner'
-            
+
             user.save()
-            
+
+            # Create SignupModel entry
+            from apps.account.models import SignupModel
+            SignupModel.objects.create(user=user)
+
             # Log the user in immediately after signup
             login(self.request, user)
             messages.success(self.request, 'حساب کاربری با موفقیت ایجاد شد!')
@@ -46,12 +51,12 @@ class SignUpView(FormView):
 class SignInView(FormView):
     template_name = 'accounts/sign-in.html'
     form_class = SignInForm
-    success_url = reverse_lazy('home')
+    success_url = reverse_lazy('home:home')
 
     def form_valid(self, form):
         identifier = form.cleaned_data['identifier']
         password = form.cleaned_data['password']
-        
+
         # Try to find user by identifier
         user = None
         if '@' in identifier:
@@ -66,8 +71,11 @@ class SignInView(FormView):
                 user_obj = CustomUser.objects.get(phone_number=identifier)
                 user = authenticate(username=user_obj.username, password=password)
             except CustomUser.DoesNotExist:
-                user = authenticate(username=identifier, password=password)
-        
+                try:
+                    user = authenticate(username=identifier, password=password)
+                except CustomUser.DoesNotExist:
+                    pass
+
         if user is not None:
             login(self.request, user)
             messages.success(self.request, 'ورود موفقیت آمیز!')
@@ -75,6 +83,12 @@ class SignInView(FormView):
         else:
             messages.error(self.request, 'نام کاربری/ایمیل/شماره تلفن یا رمز عبور نامعتبر است.')
             return self.form_invalid(form)
+
+    def form_invalid(self, form):
+        for field, errors in form.errors.items():
+            for error in errors:
+                messages.error(self.request, f'{field}: {error}')
+        return super().form_invalid(form)
 
 
 class LogoutView(View):
@@ -84,4 +98,4 @@ class LogoutView(View):
         """Logout user and redirect to home"""
         logout(request)
         messages.success(request, 'با موفقیت خارج شدید.')
-        return redirect('home')
+        return redirect('home:home')

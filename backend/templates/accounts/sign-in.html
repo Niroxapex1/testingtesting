@@ -59,15 +59,18 @@
 								<!-- Form START -->
 								<form method="POST" action="{% url 'accounts:login' %}">
 									{% csrf_token %}
-									<!-- Email -->
+									<!-- Identifier (Email/Phone/Username) -->
 									<div class="mb-4">
-										<label for="exampleInputEmail1" class="form-label">ایمیل *</label>
+										<label for="identifier" class="form-label">ایمیل، شماره تلفن یا نام کاربری *</label>
 										<div class="input-group input-group-lg">
 											<span
 												class="input-group-text bg-light rounded-start border-0 text-secondary px-3"><i
-													class="bi bi-envelope-fill"></i></span>
-											<input type="email" class="form-control border-0 bg-light rounded-end ps-1"
-												placeholder="***@gmail.com" id="exampleInputEmail1" name="email">
+													class="bi bi-person-circle"></i></span>
+											<input type="text" class="form-control border-0 bg-light rounded-end ps-1"
+												placeholder="ایمیل، شماره تلفن یا نام کاربری" id="identifier" name="identifier">
+										</div>
+										<div class="form-text">
+											می‌توانید با ایمیل، شماره تلفن یا نام کاربری وارد شوید
 										</div>
 									</div>
 									<!-- Password -->

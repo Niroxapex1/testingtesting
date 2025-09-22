@@ -11,10 +11,26 @@ class CoursesModel(models.Model):
         ('archived', 'Archived'),
     )
 
-    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    LEVEL_CHOICES = (
+        ('beginner', 'Beginner'),
+        ('intermediate', 'Intermediate'),
+        ('advanced', 'Advanced'),
+    )
+
+    AGE_GROUP_CHOICES = (
+        ('children', 'Children'),
+        ('teenagers', 'Teenagers'),
+        ('adults', 'Adults'),
+    )
+
+    # Removed user field - only admins can create courses now
     title = models.CharField(max_length=100)
     description = models.TextField()
     poster = models.ImageField(upload_to='courses/posters/')
+
+    # Course categorization
+    level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default='beginner')
+    age_group = models.CharField(max_length=20, choices=AGE_GROUP_CHOICES, default='adults')
 
     # Purchase/Pricing fields
     is_free = models.BooleanField(default=False)

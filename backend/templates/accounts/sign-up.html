@@ -55,17 +55,18 @@
 							<!-- Form START -->
 							<form method="POST" action="{% url 'accounts:signup' %}" class="row">
 								{% csrf_token %}
-							
-								<!-- Email -->
+
+								<!-- Username -->
 								<div class="mb-4">
-									<label class="form-label">ایمیل</label>
+									<label class="form-label">نام کاربری</label>
 									<div class="input-group input-group-lg">
 										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
-											<i class="bi bi-envelope-fill"></i>
+											<i class="bi bi-person"></i>
 										</span>
-										<input type="email" class="form-control border-0 bg-light rounded-end ps-1" name="email" placeholder="***@gmail.com" value="{{ data.email|default:'' }}">
+										<input type="text" class="form-control border-0 bg-light rounded-end ps-1" name="username" placeholder="نام کاربری" value="{{ data.username|default:'' }}">
 									</div>
 								</div>
+
 								<!-- First Name -->
 								<div class="mb-4">
 									<label class="form-label">نام</label>
@@ -87,6 +88,18 @@
 										<input type="text" class="form-control border-0 bg-light rounded-end ps-1" name="last_name" placeholder="نام خانوادگی" value="{{ data.last_name|default:'' }}">
 									</div>
 								</div>
+
+								<!-- Email -->
+								<div class="mb-4">
+									<label class="form-label">ایمیل</label>
+									<div class="input-group input-group-lg">
+										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
+											<i class="bi bi-envelope-fill"></i>
+										</span>
+										<input type="email" class="form-control border-0 bg-light rounded-end ps-1" name="email" placeholder="***@gmail.com" value="{{ data.email|default:'' }}">
+									</div>
+								</div>
+
 								<!-- Phone -->
 								<div class="mb-4">
 									<label class="form-label">شماره تلفن</label>
@@ -94,19 +107,21 @@
 										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
 											<i class="bi bi-phone"></i>
 										</span>
-										<input type="text" class="form-control border-0 bg-light rounded-end ps-1" name="phone" placeholder="09" value="{{ data.phone|default:'' }}">
+										<input type="text" class="form-control border-0 bg-light rounded-end ps-1" name="phone_number" placeholder="09" value="{{ data.phone_number|default:'' }}">
 									</div>
 								</div>
-							
+
 								<!-- Age -->
-								<label class="form-label">سن</label>
-								<div class="input-group input-group-lg">
-									<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
-										<i class="bi bi-calendar"></i>
-									</span>
-									<input type="number" class="form-control border-0 bg-light rounded-end ps-1" name="age" placeholder="سن" value="{{ data.age|default:'' }}">
+								<div class="mb-4">
+									<label class="form-label">سن</label>
+									<div class="input-group input-group-lg">
+										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
+											<i class="bi bi-calendar"></i>
+										</span>
+										<input type="number" class="form-control border-0 bg-light rounded-end ps-1" name="age" placeholder="سن" value="{{ data.age|default:'' }}">
+									</div>
 								</div>
-							
+
 								<!-- Password -->
 								<div class="mb-4">
 									<label class="form-label">رمز عبور *</label>
@@ -114,10 +129,10 @@
 										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
 											<i class="fas fa-lock"></i>
 										</span>
-										<input type="password" class="form-control border-0 bg-light rounded-end ps-1" name="password" placeholder="*********">
+										<input type="password" class="form-control border-0 bg-light rounded-end ps-1" name="password1" placeholder="*********">
 									</div>
 								</div>
-							
+
 								<!-- Confirm Password -->
 								<div class="mb-4">
 									<label class="form-label">تایید رمز عبور *</label>
@@ -125,7 +140,7 @@
 										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3">
 											<i class="fas fa-lock"></i>
 										</span>
-										<input type="password" class="form-control border-0 bg-light rounded-end ps-1" name="confirm_password" placeholder="*********">
+										<input type="password" class="form-control border-0 bg-light rounded-end ps-1" name="password2" placeholder="*********">
 									</div>
 								</div>
 							

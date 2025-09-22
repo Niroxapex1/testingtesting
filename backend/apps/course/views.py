@@ -20,11 +20,16 @@ class LessonPDFDownloadView(LoginRequiredMixin, View):
     """Generate and download PDF lesson notes for a lesson"""
 
     def get(self, request, lesson_id):
-        lesson = get_object_or_404(LessonsModel, id=lesson_id, course__user=request.user)
+        lesson = get_object_or_404(LessonsModel, id=lesson_id)
 
-        # Check if user has access to this lesson
-        if lesson.course.user != request.user:
-            return HttpResponse("Unauthorized", status=403)
+        # Check if user is enrolled in the course (courses are now admin-created)
+        from apps.course.models import CourseEnrollment
+        if not CourseEnrollment.objects.filter(
+            student=request.user,
+            course=lesson.course,
+            status='active'
+        ).exists():
+            return HttpResponse("Unauthorized - Please enroll in the course first", status=403)
 
         # Generate PDF
         try:
@@ -483,9 +488,15 @@ class StudentProgressView(LoginRequiredMixin, View):
             course = get_object_or_404(CoursesModel, id=course_id)
             lessons = LessonsModel.objects.filter(course=course).order_by('order')
         else:
-            # Progress for all courses user has access to
+            # Progress for all courses user is enrolled in
+            from apps.course.models import CourseEnrollment
+            enrolled_course_ids = CourseEnrollment.objects.filter(
+                student=request.user,
+                status='active'
+            ).values_list('course_id', flat=True)
+
             lessons = LessonsModel.objects.filter(
-                course__user=request.user
+                course_id__in=enrolled_course_ids
             ).order_by('course', 'order')
 
         progress_data = []
@@ -814,8 +825,16 @@ class StudentDashboardView(LoginRequiredMixin, View):
 
     def get(self, request):
         """Render student dashboard template"""
-        # Get all courses user has access to
-        courses = CoursesModel.objects.filter(user=request.user).order_by('-created_at')
+        # Get all courses user is enrolled in (courses are now admin-created)
+        from apps.course.models import CourseEnrollment
+        enrolled_course_ids = CourseEnrollment.objects.filter(
+            student=request.user,
+            status='active'
+        ).values_list('course_id', flat=True)
+
+        courses = CoursesModel.objects.filter(
+            id__in=enrolled_course_ids
+        ).order_by('-created_at')
 
         # Calculate overall statistics
         total_parts = ProgressTracker.objects.filter(user=request.user).count()
@@ -846,9 +865,14 @@ class DashboardLessonView(LoginRequiredMixin, View):
         """Render dashboard lesson template"""
         lesson = get_object_or_404(LessonsModel, id=lesson_id)
 
-        # Check if user has access to this lesson
-        if lesson.course.user != request.user:
-            return HttpResponse("Unauthorized", status=403)
+        # Check if user is enrolled in the course (courses are now admin-created)
+        from apps.course.models import CourseEnrollment
+        if not CourseEnrollment.objects.filter(
+            student=request.user,
+            course=lesson.course,
+            status='active'
+        ).exists():
+            return HttpResponse("Unauthorized - Please enroll in the course first", status=403)
 
         # Get parts for this lesson
         parts = PartsModel.objects.filter(lesson=lesson).order_by('order')
@@ -953,9 +977,14 @@ class DashboardCourseView(LoginRequiredMixin, View):
         """Render dashboard course template"""
         course = get_object_or_404(CoursesModel, id=course_id)
 
-        # Check if user has access to this course
-        if course.user != request.user:
-            return HttpResponse("Unauthorized", status=403)
+        # Check if user is enrolled in the course (courses are now admin-created)
+        from apps.course.models import CourseEnrollment
+        if not CourseEnrollment.objects.filter(
+            student=request.user,
+            course=course,
+            status='active'
+        ).exists():
+            return HttpResponse("Unauthorized - Please enroll in the course first", status=403)
 
         # Get lessons for this course
         lessons = LessonsModel.objects.filter(course=course).order_by('order')
@@ -996,9 +1025,8 @@ class CourseListView(LoginRequiredMixin, View):
         """Display course listing page"""
         from apps.course.models import CoursesModel, CourseEnrollment
 
-        # Get all courses (for now, we'll show all courses)
-        # In production, this would be filtered based on user level, etc.
-        courses = CoursesModel.objects.all().order_by('-created_at')
+        # Get all published courses (only admins can create courses)
+        courses = CoursesModel.objects.filter(status='published').order_by('-created_at')
 
         # Get user's enrolled courses
         enrolled_course_ids = CourseEnrollment.objects.filter(
