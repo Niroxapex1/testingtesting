@@ -106,12 +106,20 @@ class LevelAssessment(models.Model):
 class AssessmentQuestion(models.Model):
     """Questions for level determination assessment"""
 
+    AGE_GROUPS = (
+        ('child', 'کودک'),
+        ('teen', 'نوجوان'),
+        ('adult', 'بزرگسال'),
+        ('all', 'همه گروه‌های سنی'),
+    )
+
     QUESTION_TYPES = (
         ('multiple_choice', 'Multiple Choice'),
         ('true_false', 'True/False'),
         ('fill_blank', 'Fill in the Blank'),
         ('listening', 'Listening Comprehension'),
         ('reading', 'Reading Comprehension'),
+        ('audio', 'Audio Response'),  # New type for audio-based questions
     )
 
     SKILL_CATEGORIES = (
@@ -134,16 +142,12 @@ class AssessmentQuestion(models.Model):
     question_type = models.CharField(max_length=20, choices=QUESTION_TYPES, default='multiple_choice')
     skill_category = models.CharField(max_length=20, choices=SKILL_CATEGORIES, default='mixed')
     target_level = models.CharField(max_length=20, choices=LEVEL_TARGET, default='all')
+    age_group = models.CharField(max_length=10, choices=AGE_GROUPS, default='all', help_text="Which age group this question is targeted for")
 
     # Answer options and correct answer
     options = models.JSONField(null=True, blank=True, help_text="List of options for multiple choice")
     correct_answer = models.TextField(help_text="Correct answer or explanation")
     explanation = models.TextField(blank=True, help_text="Explanation shown after answering")
-
-    # Media files
-    image = models.ImageField(upload_to='assessment/questions/images/', null=True, blank=True)
-    audio = models.FileField(upload_to='assessment/questions/audio/', null=True, blank=True)
-    video = models.FileField(upload_to='assessment/questions/video/', null=True, blank=True)
 
     # Question metadata
     difficulty = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(5)])
@@ -196,6 +200,35 @@ class AssessmentQuestion(models.Model):
 
     class Meta:
         ordering = ['difficulty', 'created_at']
+
+
+class AssessmentQuestionMedia(models.Model):
+    """Media files associated with assessment questions (supports multiple media per question)"""
+
+    MEDIA_TYPES = (
+        ('image', 'Image'),
+        ('audio', 'Audio'),
+        ('video', 'Video'),
+        ('document', 'Document'),
+    )
+
+    question = models.ForeignKey(AssessmentQuestion, on_delete=models.CASCADE, related_name='media_files')
+    media_type = models.CharField(max_length=20, choices=MEDIA_TYPES)
+    file = models.FileField(upload_to='assessment/questions/media/')
+    title = models.CharField(max_length=200, blank=True, help_text="Optional title for the media")
+    description = models.TextField(blank=True, help_text="Optional description")
+    display_order = models.PositiveIntegerField(default=0, help_text="Order for displaying media (0 = first)")
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.question.question_text[:30]}... - {self.media_type}: {self.title or self.file.name}"
+
+    class Meta:
+        ordering = ['question', 'display_order', 'created_at']
+        unique_together = ['question', 'file']  # Prevent duplicate files for same question
 
 
 class AssessmentResponse(models.Model):

@@ -9,6 +9,7 @@ urlpatterns = [
 
     # Assessment management
     path('start/', views.StartAssessmentView.as_view(), name='start_assessment'),
+    path('clear/', views.ClearAssessmentView.as_view(), name='clear_assessment'),
     path('<int:assessment_id>/questions/', views.GetAssessmentQuestionsView.as_view(), name='get_questions'),
     path('<int:assessment_id>/answer/', views.SubmitAssessmentAnswerView.as_view(), name='submit_answer'),
     path('<int:assessment_id>/complete/', views.CompleteAssessmentView.as_view(), name='complete_assessment'),

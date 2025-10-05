@@ -2,302 +2,1073 @@
 {% load static %}
 {% block head %}
   <style>
+  /* Modern Assessment Container */
+  .assessment-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 40px 0;
+  }
+
+  /* Assessment Header */
+  .assessment-header {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+
+  .assessment-title {
+    color: white;
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .assessment-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 0;
+  }
+
+  /* Main Content Card */
+  .assessment-content {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  /* Left Sidebar Styling */
+  .assessment-sidebar {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 30px;
+  }
+
+  .sidebar-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .sidebar-title {
+    color: white;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .instructor-avatar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .instructor-avatar img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    transition: transform 0.3s ease;
+  }
+
+  .instructor-avatar img:hover {
+    transform: scale(1.1);
+  }
+
+  .assessment-info {
+    margin-top: 15px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
+  }
+
+  .info-item i {
+    width: 20px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .info-item strong {
+    color: white;
+  }
+
+  /* Voice Selection */
+  .voice-selection-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .voice-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+  }
+
+  .voice-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  .voice-option:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(126, 195, 255, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .voice-option.active {
+    background: rgba(126, 195, 255, 0.2);
+    border-color: #7ec3ff;
+    box-shadow: 0 0 0 1px rgba(126, 195, 255, 0.3);
+  }
+
+  .voice-option img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-bottom: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .voice-option.active img {
+    border-color: #7ec3ff;
+    box-shadow: 0 0 0 2px rgba(126, 195, 255, 0.3);
+  }
+
+  .voice-option span {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+  }
+
+  .voice-option.active span {
+    color: #7ec3ff;
+  }
+
+  /* Voice indicator */
+  .voice-indicator {
+    background: rgba(126, 195, 255, 0.1);
+    border: 1px solid rgba(126, 195, 255, 0.3);
+    border-radius: 20px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+
+  .voice-indicator.active {
+    background: rgba(126, 195, 255, 0.2);
+    border-color: #7ec3ff;
+  }
+
+  .voice-indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7ec3ff;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* Main Assessment Area */
+  .assessment-main {
+    padding: 40px;
+  }
+
+  .dialog-container {
+    height: auto;
+  }
+
+  .dialog-title {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #333;
+    font-weight: bold;
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .question-card {
+    background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-right: 5px solid #007bff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .question-text {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #2c3e50;
+    margin-bottom: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Media Display Styles */
+  .question-media {
+    margin: 20px 0;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 15px;
+    border: 2px solid rgba(0, 123, 255, 0.1);
+  }
+
+  .media-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+  }
+
+  .media-item {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: transform 0.3s ease;
+  }
+
+  .media-item:hover {
+    transform: translateY(-2px);
+  }
+
+  .media-item.image {
+    border-top: 4px solid #28a745;
+  }
+
+  .media-item.audio {
+    border-top: 4px solid #ffc107;
+  }
+
+  .media-item.video {
+    border-top: 4px solid #dc3545;
+  }
+
+  .media-item.document {
+    border-top: 4px solid #6f42c1;
+  }
+
+  .media-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #495057;
+  }
+
+  .media-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .media-audio, .media-video {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .media-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+  }
+
+  .media-description {
+    color: #6c757d;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .media-controls {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .media-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .media-btn.play {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+  }
+
+  .media-btn.play:hover {
+    transform: scale(1.05);
+  }
+
+  .media-btn.download {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+  }
+
+  .media-btn.download:hover {
+    transform: scale(1.05);
+  }
+
+  /* Enhanced TTS Button */
+  .tts-button-container {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    z-index: 2;
+  }
+
+  .tts-button {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .tts-button:hover {
+    transform: scale(1.05) translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .tts-button:active {
+    transform: scale(0.95) translateY(0px);
+  }
+
+  .tts-button.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* TTS Button Default State */
+  .tts-button-default {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+  }
+
+  .tts-button-default:hover {
+    background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+  }
+
+  .tts-button-default i {
+    color: white;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+  }
+
+  /* TTS Button Loading State */
+  .tts-button-loading {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    animation: pulse-orange 1.5s ease-in-out infinite;
+  }
+
+  .tts-button-loading i {
+    color: white;
+    font-size: 1rem;
+    animation: spin 1s linear infinite;
+  }
+
+  /* TTS Button Playing State */
+  .tts-button-playing {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    animation: glow-green 2s ease-in-out infinite alternate;
+  }
+
+  .tts-button-playing i {
+    color: white;
+    font-size: 1.1rem;
+    transform: scale(1.1);
+  }
+
+  /* TTS Button Error State */
+  .tts-button-error {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    animation: shake 0.5s ease-in-out;
+  }
+
+  .tts-button-error i {
+    color: white;
+    font-size: 1.1rem;
+  }
+
+  @keyframes pulse-orange {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes glow-green {
+    from { box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+    to { box-shadow: 0 6px 25px rgba(16, 185, 129, 0.6); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* TTS Tooltip */
+  .tts-tooltip {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .tts-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(0, 0, 0, 0.8);
+  }
+
+  .tts-button:hover + .tts-tooltip {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .tts-tooltip.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Recording Controls */
   .recording-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 20px 0;
+    gap: 12px;
+    margin: 30px 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
   }
-  
+
   .recording-controls button {
     flex: 1;
-    min-width: 120px;
+    min-width: 140px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
   }
-  
+
+  .recording-controls button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .recording-controls button:hover::before {
+    left: 100%;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+  }
+
+  .btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+  }
+
+  .btn-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+  }
+
+  .btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+  }
+
+  .btn-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+  }
+
+  .btn-info:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(23, 162, 184, 0.4);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+  }
+
+  .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+  }
+
+  /* Loading state for buttons */
+  .btn.loading {
+    position: relative;
+    color: transparent;
+  }
+
+  .btn.loading .button-text {
+    color: white;
+    z-index: 2;
+    position: relative;
+  }
+
+  .btn.loading .loading-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+  }
+
+  .btn.loading .loading-spinner svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Recording Animation */
+  #recordingAnimation {
+    margin: 30px auto;
+    text-align: center;
+    padding: 25px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+    box-shadow: 0 8px 25px rgba(220, 53, 69, 0.2);
+    max-width: 250px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #recordingAnimation::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+    100% { transform: scale(0.8); opacity: 0.5; }
+  }
+
+  /* Progress Section */
+  .progress-section {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin: 25px 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e9ecef;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    color: #495057;
+  }
+
+  #dialogProgressBar {
+    height: 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #e9ecef 0%, #dee2e6 100%);
+    margin-bottom: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  #dialogProgressBar::-webkit-progress-value {
+    background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+  }
+
+  #dialogProgressBar::-moz-progress-bar {
+    background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+    border-radius: 10px;
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #6c757d;
+    font-weight: 500;
+  }
+
+  /* Answer Status */
   .answer-status {
-    margin: 20px 0;
-    padding: 15px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    background-color: #f9f9f9;
+    margin: 25px 0;
+    padding: 25px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   }
-  
+
   .answer-status h5 {
     margin-top: 0;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
     text-align: center;
+    color: #495057;
+    font-weight: 600;
+    font-size: 1.1rem;
   }
-  
+
   .answer-status-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
   }
-  
+
   .answer-status-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    flex: 1;
-    min-width: 100px;
-    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    background: white;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
   }
-  
+
+  .answer-status-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .question-number {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
   .status-indicator {
-    margin-top: 5px;
-    padding: 3px 8px;
-    border-radius: 3px;
-    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 80px;
+    transition: all 0.3s ease;
   }
-  
+
   .status-indicator.not-answered {
-    background-color: #f8d7da;
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
     color: #721c24;
+    border: 1px solid #f5c6cb;
   }
-  
+
   .status-indicator.current {
-    background-color: #fff3cd;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
     color: #856404;
+    border: 1px solid #ffeaa7;
   }
-  
+
   .status-indicator.answered {
-    background-color: #d4edda;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
     color: #155724;
+    border: 1px solid #c3e6cb;
   }
-  
-  /* Recording animation enhancements */
-  #recordingAnimation {
-    margin: 30px auto;
-    text-align: center;
-    padding: 15px;
-    border-radius: 8px;
-    background-color: rgba(255, 235, 235, 0.3);
-    box-shadow: 0 0 10px rgba(255, 0, 0, 0.1);
-    max-width: 200px;
-  }
-  
-  /* Dialog container improvements */
-  .dialog-container {
-    padding: 20px;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  }
-  
-  .dialog-title {
-    text-align: center;
-    margin-bottom: 25px;
-    color: #333;
-    font-weight: bold;
-  }
-  
-  .dialog-question {
-    background-color: #f8f9fa;
-    padding: 15px;
-    border-radius: 5px;
-    margin-bottom: 20px;
-    font-size: 18px;
-    line-height: 1.5;
-    border-right: 4px solid #007bff;
-  }
-  
-  /* Ensure HTML content is properly styled */
-  .dialog-question p {
-    margin: 0 0 10px 0;
-    display: block;
-  }
-  
-  .dialog-question strong {
-    font-weight: bold;
-    display: inline;
-  }
-  
-  .dialog-question em {
-    font-style: italic;
-    display: inline;
-  }
-  
-  .dialog-question ul, .dialog-question ol {
-    margin: 10px 0;
-    padding-left: 20px;
-    display: block;
-  }
-  
-  .dialog-question li {
-    margin: 5px 0;
-    display: list-item;
-  }
-  
-  /* Ensure the dialog question container allows HTML rendering */
-  .dialog-question {
-    white-space: normal;
-    word-wrap: break-word;
-  }
-  
-  /* Progress bar improvements */
-  .dialog-progress-container {
-    margin: 25px 0;
-  }
-  
-  #dialogProgressBar {
-    height: 10px;
-    border-radius: 5px;
-    background-color: #e9ecef;
-    margin-bottom: 5px;
-  }
-  
-  #dialogProgressBar::-webkit-progress-value {
-    background-color: #007bff;
-    border-radius: 5px;
-  }
-  
-  #dialogProgressBar::-moz-progress-bar {
-    background-color: #007bff;
-    border-radius: 5px;
-  }
-  
-  /* Audio player styling */
+
+  /* Audio Player */
   #audioPreview {
     width: 100%;
-    margin: 15px 0;
-    border-radius: 30px;
-    height: 40px;
+    margin: 20px 0;
+    border-radius: 15px;
+    height: 50px;
+    border: 2px solid #e9ecef;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Final Result */
+  #finalResult {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border: 1px solid #c3e6cb;
+    border-radius: 15px;
+    padding: 25px;
+    margin: 25px 0;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+
+  #finalResult h5 {
+    color: #155724;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .assessment-container {
+      padding: 20px 0;
+    }
+
+    .assessment-title {
+      font-size: 2rem;
+    }
+
+    .assessment-main {
+      padding: 20px;
+    }
+
+    .recording-controls {
+      flex-direction: column;
+    }
+
+    .recording-controls button {
+      min-width: auto;
+    }
+
+    .answer-status-items {
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+    }
+
+    .instructor-avatar img {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  /* Loading Animation */
+  .loading-pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  /* Hover Effects */
+  .btn-hover-effect {
+    transition: all 0.3s ease;
+  }
+
+  .btn-hover-effect:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
   }
   </style>
 {% endblock %}
 {% block content %}
-  <!-- **************** MAIN CONTENT START **************** -->
-  <section class="pt-5 pb-0">
+  <!-- Modern Assessment Container -->
+  <div class="assessment-container">
     <div class="container">
+      <!-- Assessment Header -->
+      <div class="assessment-header">
+        <h1 class="assessment-title">آزمون تعیین سطح زبان انگلیسی</h1>
+        <p class="assessment-subtitle">ارزیابی مهارت‌های زبانی شما با استفاده از هوش مصنوعی پیشرفته</p>
+      </div>
+
       <div class="row g-0 g-lg-5">
-        <!-- Left sidebar START -->
+        <!-- Left Sidebar -->
         <div class="col-lg-4">
-          <div class="row">
-            <div class="col-md-6 col-lg-12">
-              <!-- Instructor image START -->
-              <div class="card shadow p-2 mb-4 text-center">
-                <div class="rounded-3">
-                  <!-- Image -->
-                  <img src="{% static 'images/instructor/07.jpg' %}"
-                       class="card-img"
-                       alt="course image" />
+          <div class="assessment-sidebar">
+            <!-- Instructor Selection Card -->
+            <div class="sidebar-card">
+              <h5 class="sidebar-title">
+                <i class="fas fa-chalkboard-teacher"></i>
+                انتخاب معلم
+              </h5>
+              <div class="instructor-avatar">
+                <img src="{% static 'images/avatar/01.jpg' %}" alt="معلم ۱" title="معلم ۱">
+                <img src="{% static 'images/avatar/02.jpg' %}" alt="معلم ۲" title="معلم ۲">
+                <img src="{% static 'images/avatar/03.jpg' %}" alt="معلم ۳" title="معلم ۳">
+                <img src="{% static 'images/avatar/09.jpg' %}" alt="معلم ۴" title="معلم ۴">
+              </div>
+            </div>
+
+            <!-- Assessment Info Card -->
+            <div class="sidebar-card">
+              <h5 class="sidebar-title">
+                <i class="fas fa-info-circle"></i>
+                اطلاعات آزمون
+              </h5>
+              <div class="assessment-info">
+                <div class="info-item">
+                  <i class="fas fa-question-circle"></i>
+                  <span>تعداد سوالات: <strong id="totalQuestionsDisplay">۲۰</strong></span>
                 </div>
-                <!-- Card body -->
-                <div class="card-body px-3">
-                  <!-- Rating -->
-                  <ul class="list-inline">
-                    <li class="list-inline-item ms-2 h6 fw-light mb-0">انتخاب معلم</li>
-                  </ul>
-                  <!-- Social media button -->
-                  <div class="avatar">
-                    <img class="avatar-img rounded-circle"
-                         src="{% static 'images/avatar/01.jpg' %}"
-                         alt="avatar" />
-                  </div>
-                  <div class="avatar">
-                    <img class="avatar-img rounded-circle"
-                         src="{% static 'images/avatar/02.jpg' %}"
-                         alt="avatar" />
-                  </div>
-                  <div class="avatar">
-                    <img class="avatar-img rounded-circle"
-                         src="{% static 'images/avatar/03.jpg' %}"
-                         alt="avatar" />
-                  </div>
-                  <div class="avatar">
-                    <img class="avatar-img rounded-circle"
-                         src="{% static 'images/avatar/09.jpg' %}"
-                         alt="avatar" />
-                  </div>
+                <div class="info-item">
+                  <i class="fas fa-clock"></i>
+                  <span>مدت زمان تقریبی: <strong>۱۵ دقیقه</strong></span>
+                </div>
+                <div class="info-item">
+                  <i class="fas fa-microphone"></i>
+                  <span>پاسخ‌های صوتی</span>
                 </div>
               </div>
-              <!-- Instructor image END -->
+            </div>
+
+            <!-- Voice Selection Card -->
+            <div class="sidebar-card voice-selection-card">
+              <h5 class="sidebar-title">
+                <i class="fas fa-microphone"></i>
+                انتخاب صدای گوینده
+              </h5>
+              <div class="voice-options">
+                <div class="voice-option" data-voice="alloy" data-name="British Woman">
+                  <img src="{% static 'images/avatar/01.jpg' %}" alt="British Woman">
+                  <span>معلم ۱</span>
+                </div>
+                <div class="voice-option" data-voice="onyx" data-name="British Man">
+                  <img src="{% static 'images/avatar/02.jpg' %}" alt="British Man">
+                  <span>معلم ۲</span>
+                </div>
+                <div class="voice-option" data-voice="brook" data-name="American Woman">
+                  <img src="{% static 'images/avatar/03.jpg' %}" alt="American Woman">
+                  <span>معلم ۳</span>
+                </div>
+                <div class="voice-option" data-voice="dan" data-name="American Man">
+                  <img src="{% static 'images/avatar/09.jpg' %}" alt="American Man">
+                  <span>معلم ۴</span>
+                </div>
+              </div>
+              <div class="voice-indicator">
+                <span class="voice-indicator-dot"></span>
+                <span id="currentVoiceDisplay">صدای فعلی: British Woman</span>
+              </div>
             </div>
           </div>
-          <!-- Row End -->
         </div>
-        <!-- Left sidebar END -->
-        <!-- Main content START -->
+
+        <!-- Main Assessment Content -->
         <div class="col-lg-8">
-          <div class="dialog-container" style="height: auto;">
-            <h1 class="dialog-title">آزمون تعیین سطح زبان انگلیسی</h1>
-            <div class="d-flex align-items-center justify-content-between mb-3">
-              <div id="dialogQuestion" class="dialog-question flex-grow-1 me-3">برای شروع آزمون تعیین سطح، روی دکمه «شروع آزمون» کلیک کنید</div>
-              <button id="playTTSButton"
-                      class="btn btn-outline-primary"
-                      style="min-width: 60px"
-                      disabled>
-                <i class="fas fa-play"></i>
-              </button>
-            </div>
-            <div class="recording-controls">
-              <button id="startDialogButton" class="btn btn-primary">شروع آزمون</button>
-              <button id="startRecordingButton" class="btn btn-danger" disabled>شروع ضبط</button>
-              <button id="stopRecordingButton" class="btn btn-warning" disabled>توقف ضبط</button>
-              <button id="nextQuestionButton" class="btn btn-info" disabled>سوال بعدی</button>
-              <button id="submitAllAnswersButton" class="btn btn-success" disabled>ثبت و پایان آزمون</button>
-            </div>
-            <!-- Recording Animation -->
-            <div id="recordingAnimation"
-                 style="display: none;
-                        text-align: center;
-                        margin: 20px 0">
-              <svg width="60" height="60" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="50" fill="none" stroke="#d9534f" stroke-width="5">
-                <animate attributeName="r" from="30" to="50" dur="1.5s" begin="0s" repeatCount="indefinite" />
-                <animate attributeName="opacity" from="1" to="0" dur="1.5s" begin="0s" repeatCount="indefinite" />
-                </circle>
-                <circle cx="60" cy="60" r="40" fill="#d9534f">
-                <animate attributeName="opacity" from="0.8" to="1" dur="0.5s" begin="0s" repeatCount="indefinite" />
-                </circle>
-              </svg>
-              <p style="color: #d9534f; font-weight: bold;">در حال ضبط...</p>
-            </div>
-            <p id="dialogProgressText">...</p>
-            <audio id="audioPreview"
-                   controls
-                   style="display: none;
-                          width: 100%;
-                          margin: 15px 0"></audio>
-            <div id="audioPlayback"></div>
-            <div class="dialog-progress-container" style="margin: 20px 0;">
-              <progress id="dialogProgressBar"
-                        value="0"
-                        max="100"
-                        style="width: 100%;
-                               height: 20px"></progress>
-              <div style="display: flex;
-                          justify-content: space-between;
-                          margin-top: 5px">
-                <span>شروع</span>
-                <span id="progressTextDisplay">سوال 0 از 0</span>
-                <span>پایان</span>
+          <div class="assessment-content">
+            <div class="assessment-main">
+              <!-- Dialog Title -->
+              <h2 class="dialog-title">
+                <i class="fas fa-graduation-cap"></i>
+                آزمون تعیین سطح
+              </h2>
+
+              <!-- Question Card -->
+              <div class="question-card">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div id="dialogQuestion" class="question-text flex-grow-1 me-3">
+                    برای شروع آزمون تعیین سطح، روی دکمه «شروع آزمون» کلیک کنید
+                  </div>
+                </div>
+
+                <!-- Enhanced TTS Button -->
+                <div class="tts-button-container">
+                  <button id="playTTSButton"
+                          class="tts-button tts-button-default"
+                          disabled>
+                    <i class="fas fa-play"></i>
+                  </button>
+                  <div class="tts-tooltip">Question Voice</div>
+                </div>
               </div>
-            </div>
-            <!-- Answer Collection Status -->
-            <div id="answerStatus" class="answer-status">
-              <h5>وضعیت پاسخ‌ها</h5>
-              <div id="answerStatusItems" class="answer-status-items">
-                <!-- Answer status items will be added here dynamically -->
+
+              <!-- Recording Controls -->
+              <div class="recording-controls">
+                <button id="startDialogButton" class="btn btn-primary btn-hover-effect">
+                  <i class="fas fa-play-circle"></i>
+                  شروع آزمون
+                </button>
+                <button id="startRecordingButton" class="btn btn-danger btn-hover-effect" disabled>
+                  <i class="fas fa-microphone"></i>
+                  شروع ضبط
+                </button>
+                <button id="stopRecordingButton" class="btn btn-warning btn-hover-effect" disabled>
+                  <i class="fas fa-stop"></i>
+                  توقف ضبط
+                </button>
+                <button id="nextQuestionButton" class="btn btn-info btn-hover-effect" disabled>
+                  <i class="fas fa-arrow-left"></i>
+                  سوال بعدی
+                </button>
+                <button id="submitAllAnswersButton" class="btn btn-success btn-hover-effect" disabled>
+                  <i class="fas fa-check-circle"></i>
+                  ثبت و پایان آزمون
+                </button>
               </div>
-            </div>
-            <div id="dialogResponses" class="dialog-responses"></div>
-            <div id="finalResult" style="display: none" class="alert alert-success">
-              <h5>نتیجه تعیین سطح</h5>
-              <p>
-                سطح شما: <span id="determinedLevel">-</span>
-              </p>
+
+              <!-- Recording Animation -->
+              <div id="recordingAnimation" style="display: none;">
+                <svg width="80" height="80" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#dc3545" stroke-width="4">
+                    <animate attributeName="r" from="30" to="50" dur="1.5s" begin="0s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="1" to="0" dur="1.5s" begin="0s" repeatCount="indefinite" />
+                  </circle>
+                  <circle cx="60" cy="60" r="40" fill="#dc3545">
+                    <animate attributeName="opacity" from="0.8" to="1" dur="0.5s" begin="0s" repeatCount="indefinite" />
+                  </circle>
+                </svg>
+                <p style="color: #dc3545; font-weight: bold; margin-top: 10px;">در حال ضبط...</p>
+              </div>
+
+              <!-- Progress Section -->
+              <div class="progress-section">
+                <div class="progress-header">
+                  <span>پیشرفت آزمون</span>
+                  <span id="progressTextDisplay">سوال ۰ از ۰</span>
+                </div>
+                <progress id="dialogProgressBar" value="0" max="100"></progress>
+                <div class="progress-labels">
+                  <span>شروع</span>
+                  <span>پایان</span>
+                </div>
+              </div>
+
+              <!-- Answer Status -->
+              <div id="answerStatus" class="answer-status">
+                <h5>
+                  <i class="fas fa-tasks"></i>
+                  وضعیت پاسخ‌ها
+                </h5>
+                <div id="answerStatusItems" class="answer-status-items">
+                  <!-- Answer status items will be added here dynamically -->
+                </div>
+              </div>
+
+              <!-- Audio Preview -->
+              <audio id="audioPreview" controls style="display: none;"></audio>
+
+              <!-- Final Result -->
+              <div id="finalResult" style="display: none;">
+                <i class="fas fa-trophy fa-2x text-success mb-3"></i>
+                <h5>نتیجه تعیین سطح</h5>
+                <div class="result-details">
+                  <p class="mb-2">
+                    <strong>سطح شما:</strong>
+                    <span id="determinedLevel" class="badge bg-success fs-6">-</span>
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <!-- Main content END -->
       </div>
     </div>
-  </section>
-  <!-- **************** MAIN CONTENT END **************** -->
+  </div>
 {% endblock %}
 {% block script %}
   <script>
@@ -313,9 +1084,20 @@
   // Store all answers to send at the end
   let collectedAnswers = []
 
+  // Voice selection variables
+  let currentVoice = 'alloy' // Default voice
+  const voiceNames = {
+    'alloy': 'British Woman',
+    'onyx': 'British Man',
+    'brook': 'American Woman',
+    'dan': 'American Man'
+  }
+
   // شروع آزمون جدید
   async function startAssessment() {
     try {
+      console.log('Starting assessment...')
+
       const response = await fetch('/assessment/start/', {
         method: 'POST',
         headers: {
@@ -324,18 +1106,48 @@
         }
       })
 
+      console.log('Response status:', response.status)
+      const responseText = await response.text()
+      console.log('Response text:', responseText)
+
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'خطا در شروع آزمون')
+        throw new Error(`HTTP ${response.status}: ${responseText}`)
       }
 
-      const data = await response.json()
+      const data = JSON.parse(responseText)
+      console.log('Parsed response data:', data)
+
       if (!data.success) {
+        // Handle existing assessment case
+        if (data.error && data.error.includes('already in progress')) {
+          const resume = confirm('آزمونی در حال انجام دارید. آیا می‌خواهید ارزیابی را ادامه دهید؟')
+          if (resume) {
+            document.getElementById('startDialogButton').disabled = false
+            document.getElementById('startDialogButton').textContent = 'بارگذاری مجدد آزمون'
+            // The loadAssessmentState function will handle existing assessment on page load
+            window.location.reload()
+            return
+          } else {
+            // Optionally offer to clear the assessment
+            const clear = confirm('آزمون موجود پاک شود؟')
+            if (clear) {
+              await clearExistingAssessment()
+              // Retry starting assessment
+              return startAssessment()
+            }
+          }
+          throw new Error(data.error)
+        }
         throw new Error(data.error || 'خطا در شروع آزمون')
       }
 
       currentAssessmentId = data.assessment_id
       assessmentStarted = true
+
+      console.log('Assessment started with ID:', currentAssessmentId)
+
+      // Save assessment state
+      saveAssessmentState()
 
       // Initialize answer status display
       initializeAnswerStatus()
@@ -343,14 +1155,17 @@
       // Get first batch of questions
       await fetchQuestions()
 
+      // Enable TTS button since we have questions now
+      document.getElementById('playTTSButton').disabled = false
+
     } catch (error) {
       console.error('Error starting assessment:', error)
-      alert(error.message || 'خطا در شروع آزمون')
+      alert('خطا در شروع آزمون: ' + error.message)
       document.getElementById('startDialogButton').disabled = false
     }
   }
 
-  // دریافت سوالات از سرور (Progressive)
+  // دریافت سوالات از سرور (Load all questions at once)
   async function fetchQuestions() {
     if (!currentAssessmentId) {
       throw new Error('ابتدا آزمون را شروع کنید')
@@ -368,8 +1183,11 @@
       }
 
       questions = data.questions
-      totalQuestions = data.total_questions
+      totalQuestions = questions.length  // Use actual questions length
       currentQuestionIndex = data.current_index
+
+      // Update total questions display in sidebar
+      document.getElementById('totalQuestionsDisplay').textContent = totalQuestions
 
       // Display first question
       displayQuestion()
@@ -440,15 +1258,18 @@
       console.log('Raw question text:', currentQuestion.text)  // Debug log
       console.log('Question text type:', typeof currentQuestion.text)  // Debug log
       console.log('Question text length:', currentQuestion.text.length)  // Debug log
-      
+
       const dialogElement = document.getElementById('dialogQuestion')
       dialogElement.innerHTML = currentQuestion.text
-      
+
       // Additional debug to see what was actually set
       console.log('Element innerHTML after setting:', dialogElement.innerHTML)
       console.log('Element textContent after setting:', dialogElement.textContent)
-      
+
       document.getElementById('progressTextDisplay').textContent = `سوال ${currentQuestionIndex + 1} از ${totalQuestions}`
+
+      // Display media files if they exist
+      displayQuestionMedia(currentQuestion)
 
       // Update answer status to show current question
       for (let i = 0; i < questions.length; i++) {
@@ -471,6 +1292,125 @@
       document.getElementById('playTTSButton').disabled = true
       updateProgress()
     }
+  }
+
+  // Display media files for the current question
+  function displayQuestionMedia(question) {
+    // Remove existing media display
+    const existingMedia = document.querySelector('.question-media')
+    if (existingMedia) {
+      existingMedia.remove()
+    }
+
+    // Check if question has media files
+    if (question.media && question.media.length > 0) {
+      const questionCard = document.querySelector('.question-card')
+      const mediaContainer = document.createElement('div')
+      mediaContainer.className = 'question-media'
+
+      // Create media gallery
+      const mediaGallery = document.createElement('div')
+      mediaGallery.className = 'media-gallery'
+
+      question.media.forEach(media => {
+        const mediaItem = document.createElement('div')
+        mediaItem.className = `media-item ${media.type}`
+
+        let mediaContent = ''
+
+        switch (media.type) {
+          case 'image':
+            mediaContent = `
+              <img src="${media.file_url}" alt="${media.title || 'Question Image'}" class="media-image" />
+              ${media.title ? `<div class="media-title">${media.title}</div>` : ''}
+              ${media.description ? `<div class="media-description">${media.description}</div>` : ''}
+            `
+            break
+
+          case 'audio':
+            mediaContent = `
+              <div class="media-icon">
+                <i class="fas fa-music"></i>
+              </div>
+              <audio controls class="media-audio">
+                <source src="${media.file_url}" type="audio/mpeg">
+                <source src="${media.file_url}" type="audio/wav">
+                مرورگر شما از پخش صدا پشتیبانی نمی‌کند.
+              </audio>
+              ${media.title ? `<div class="media-title">${media.title}</div>` : ''}
+              ${media.description ? `<div class="media-description">${media.description}</div>` : ''}
+              <div class="media-controls">
+                <button class="media-btn play" onclick="playMedia('${media.file_url}')">
+                  <i class="fas fa-play"></i> پخش
+                </button>
+                <a href="${media.file_url}" download class="media-btn download">
+                  <i class="fas fa-download"></i> دانلود
+                </a>
+              </div>
+            `
+            break
+
+          case 'video':
+            mediaContent = `
+              <div class="media-icon">
+                <i class="fas fa-video"></i>
+              </div>
+              <video controls class="media-video">
+                <source src="${media.file_url}" type="video/mp4">
+                <source src="${media.file_url}" type="video/webm">
+                مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+              </video>
+              ${media.title ? `<div class="media-title">${media.title}</div>` : ''}
+              ${media.description ? `<div class="media-description">${media.description}</div>` : ''}
+              <div class="media-controls">
+                <button class="media-btn play" onclick="playMedia('${media.file_url}')">
+                  <i class="fas fa-play"></i> پخش
+                </button>
+                <a href="${media.file_url}" download class="media-btn download">
+                  <i class="fas fa-download"></i> دانلود
+                </a>
+              </div>
+            `
+            break
+
+          case 'document':
+            mediaContent = `
+              <div class="media-icon">
+                <i class="fas fa-file-pdf"></i>
+              </div>
+              ${media.title ? `<div class="media-title">${media.title}</div>` : ''}
+              ${media.description ? `<div class="media-description">${media.description}</div>` : ''}
+              <div class="media-controls">
+                <a href="${media.file_url}" target="_blank" class="media-btn download">
+                  <i class="fas fa-eye"></i> مشاهده
+                </a>
+                <a href="${media.file_url}" download class="media-btn download">
+                  <i class="fas fa-download"></i> دانلود
+                </a>
+              </div>
+            `
+            break
+        }
+
+        mediaItem.innerHTML = mediaContent
+        mediaGallery.appendChild(mediaItem)
+      })
+
+      mediaContainer.appendChild(mediaGallery)
+
+      // Insert media after the question text but before the TTS button
+      const ttsButton = questionCard.querySelector('.tts-button-container')
+      questionCard.insertBefore(mediaContainer, ttsButton)
+    }
+  }
+
+  // Play media file
+  function playMedia(mediaUrl) {
+    const media = new Audio(mediaUrl)
+    media.play().catch(error => {
+      console.error('Error playing media:', error)
+      alert('خطا در پخش رسانه')
+    })
   }
   
   // به‌روزرسانی نوار پیشرفت
@@ -548,7 +1488,10 @@
   
       // Update status
       updateAnswerStatus(currentQuestionIndex, 'answered')
-  
+
+      // Save assessment state after recording answer
+      saveAssessmentState()
+
       console.log(`Answer for question ${currentQuestionIndex + 1} saved. Total answers: ${collectedAnswers.length}`)
   
       // Enable submit all button if all questions are answered
@@ -558,23 +1501,39 @@
     }
   }
   
-  // Move to next question
-  function nextQuestion() {
+  // Move to next question - Trigger evaluation when next button is clicked
+  async function nextQuestion() {
+    const nextButton = document.getElementById('nextQuestionButton')
+
     // Check if the current question has been answered
     const currentQuestionId = questions[currentQuestionIndex].id
     const hasCurrentQuestionBeenAnswered = collectedAnswers.some((answer) => answer.questionId === currentQuestionId)
-  
+
     if (!hasCurrentQuestionBeenAnswered) {
       // Show warning if question hasn't been answered
       const confirmMove = confirm('شما هنوز به این سوال پاسخ نداده‌اید. آیا مطمئن هستید که می‌خواهید به سوال بعدی بروید؟')
       if (!confirmMove) {
         return
       }
+    } else {
+      // If question has been answered, submit it for evaluation
+      try {
+        // Show loading state on next button
+        showNextButtonLoading(true)
+
+        await submitAnswer()
+      } catch (error) {
+        console.error('Error submitting answer:', error)
+        // Continue to next question even if submission fails
+      } finally {
+        // Hide loading state
+        showNextButtonLoading(false)
+      }
     }
-  
+
     // Increment the current question index
     currentQuestionIndex++
-  
+
     // Check if we've reached the end
     if (currentQuestionIndex >= questions.length) {
       document.getElementById('dialogQuestion').textContent = 'همه سوالات پاسخ داده شدند. آیا میخواهید نتایج را ارسال کنید؟'
@@ -584,11 +1543,57 @@
       updateProgress()
       return
     }
-  
+
     // Display the next question
     displayQuestion()
     document.getElementById('audioPreview').style.display = 'none'
     toggleButtons('ready')
+
+    // Save assessment state after moving to next question
+    saveAssessmentState()
+  }
+
+  // Show/hide loading state for next button
+  function showNextButtonLoading(show) {
+    const nextButton = document.getElementById('nextQuestionButton')
+    const buttonText = nextButton.querySelector('.button-text')
+    const loadingSpinner = nextButton.querySelector('.loading-spinner')
+
+    if (show) {
+      // Show loading state
+      nextButton.disabled = true
+      nextButton.classList.add('loading')
+
+      if (!buttonText) {
+        const textSpan = document.createElement('span')
+        textSpan.className = 'button-text'
+        textSpan.textContent = nextButton.textContent
+        nextButton.innerHTML = ''
+        nextButton.appendChild(textSpan)
+      }
+
+      if (!loadingSpinner) {
+        const spinner = document.createElement('span')
+        spinner.className = 'loading-spinner'
+        spinner.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-dasharray="8 8"/>
+            <animateTransform attributeName="transform" attributeType="XML" type="rotate" dur="1s" from="0 12 12" to="360 12 12" repeatCount="indefinite"/>
+          </svg>
+        `
+        nextButton.appendChild(spinner)
+      }
+
+      // Update text to show loading
+      if (buttonText) buttonText.textContent = 'در حال ارزیابی...'
+    } else {
+      // Hide loading state
+      nextButton.disabled = false
+      nextButton.classList.remove('loading')
+
+      if (buttonText) buttonText.textContent = 'سوال بعدی'
+      if (loadingSpinner) loadingSpinner.remove()
+    }
   }
   
   // ارسال همه پاسخ‌ها به سرور
@@ -659,7 +1664,7 @@
     }
   }
   
-  // Submit individual answer (new workflow)
+  // Submit individual answer (new workflow) - Evaluate when next button is clicked
   async function submitAnswer() {
     if (!audioBlob || !currentAssessmentId || currentQuestionIndex >= questions.length) {
       return
@@ -669,17 +1674,22 @@
       const currentQuestion = questions[currentQuestionIndex]
       const startTime = new Date()
 
+      // Create form data to send audio file
+      const formData = new FormData()
+      formData.append('question_id', currentQuestion.id)
+      formData.append('answer', 'Audio response recorded')
+      formData.append('time_taken_seconds', Math.floor((new Date() - startTime) / 1000))
+
+      // Create a file from the audio blob
+      const audioFile = new File([audioBlob], `answer_${currentQuestion.id}_${Date.now()}.wav`, { type: 'audio/wav' })
+      formData.append('audio_file', audioFile)
+
       const response = await fetch(`/assessment/${currentAssessmentId}/answer/`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'X-CSRFToken': getCSRFToken()
         },
-        body: JSON.stringify({
-          question_id: currentQuestion.id,
-          answer: 'Audio response recorded', // The actual evaluation is done via audio
-          time_taken_seconds: Math.floor((new Date() - startTime) / 1000)
-        })
+        body: formData
       })
 
       if (!response.ok) {
@@ -692,22 +1702,9 @@
         throw new Error(data.error || 'خطا در ارسال پاسخ')
       }
 
-      // Show feedback
+      // Show immediate feedback for this question
       if (data.is_correct !== undefined) {
-        const feedback = document.createElement('div')
-        feedback.className = `alert ${data.is_correct ? 'alert-success' : 'alert-info'}`
-        feedback.innerHTML = `
-          <strong>${data.is_correct ? 'پاسخ صحیح!' : 'پاسخ ثبت شد'}</strong>
-          ${data.explanation ? `<br><small>${data.explanation}</small>` : ''}
-        `
-        document.getElementById('dialogQuestion').appendChild(feedback)
-
-        // Remove feedback after 3 seconds
-        setTimeout(() => {
-          if (feedback.parentNode) {
-            feedback.parentNode.removeChild(feedback)
-          }
-        }, 3000)
+        showQuestionFeedback(data, currentQuestion)
       }
 
       // Update progress
@@ -719,6 +1716,31 @@
       alert('خطا در ارسال پاسخ: ' + error.message)
       throw error
     }
+  }
+
+  // Show feedback for individual question
+  function showQuestionFeedback(data, question) {
+    const feedback = document.createElement('div')
+    feedback.className = `alert ${data.is_correct ? 'alert-success' : 'alert-info'}`
+    feedback.id = `feedback-${question.id}`
+    feedback.innerHTML = `
+      <div class="question-feedback">
+        <strong>${data.is_correct ? '✅ پاسخ عالی!' : '📝 پاسخ ثبت شد'}</strong>
+        ${data.explanation ? `<br><small>${data.explanation}</small>` : ''}
+        ${data.evaluation_details ? `<br><small>امتیاز: ${data.evaluation_details.score || 'نامشخص'}</small>` : ''}
+      </div>
+    `
+
+    // Insert feedback after the question card
+    const questionCard = document.querySelector('.question-card')
+    questionCard.appendChild(feedback)
+
+    // Remove feedback after 5 seconds
+    setTimeout(() => {
+      if (feedback.parentNode) {
+        feedback.parentNode.removeChild(feedback)
+      }
+    }, 5000)
   }
 
   // Complete assessment (new workflow)
@@ -746,6 +1768,9 @@
         throw new Error(data.error || 'خطا در تکمیل آزمون')
       }
 
+      // Show comprehensive evaluation results (similar to vocabulary app)
+      showComprehensiveEvaluation(data)
+
       // Display final result
       document.getElementById('determinedLevel').textContent = data.final_level
       document.getElementById('finalResult').style.display = 'block'
@@ -757,30 +1782,11 @@
         </div>
       `
 
-      // Show detailed results
-      const resultsDiv = document.createElement('div')
-      resultsDiv.className = 'alert alert-info'
-      resultsDiv.innerHTML = `
-        <h5>جزئیات نمرات:</h5>
-        <ul>
-          <li>گرامر: ${data.scores.grammar_score}%</li>
-          <li>واژگان: ${data.scores.vocabulary_score}%</li>
-          <li>شنیداری: ${data.scores.listening_score}%</li>
-          <li>خوانداری: ${data.scores.reading_score}%</li>
-        </ul>
-        <h5>نقاط قوت:</h5>
-        <ul>
-          ${data.user_level.strengths.map(strength => `<li>${strength}</li>`).join('')}
-        </ul>
-        <h5>زمینه‌های بهبود:</h5>
-        <ul>
-          ${data.user_level.areas_for_improvement.map(area => `<li>${area}</li>`).join('')}
-        </ul>
-      `
-      document.getElementById('dialogQuestion').appendChild(resultsDiv)
-
       // Scroll to results
       document.getElementById('determinedLevel').scrollIntoView({ behavior: 'smooth' })
+
+      // Clear assessment state after completion
+      clearAssessmentState()
 
       // Redirect to dashboard after showing results
       setTimeout(() => {
@@ -822,7 +1828,345 @@
       document.getElementById('submitAllAnswersButton').disabled = false
     }
   }
+
+  // Show comprehensive evaluation results (similar to vocabulary app)
+  function showComprehensiveEvaluation(data) {
+    const evaluationDiv = document.createElement('div')
+    evaluationDiv.className = 'comprehensive-evaluation'
+    evaluationDiv.innerHTML = `
+      <div class="evaluation-header">
+        <h4>📊 نتیجه کامل ارزیابی</h4>
+        <div class="overall-score">
+          <span class="score-badge score-${data.scores.overall_score >= 80 ? 'excellent' : data.scores.overall_score >= 60 ? 'good' : 'needs-improvement'}">
+            ${data.scores.overall_score}%
+          </span>
+          <span class="score-label">نمره کلی</span>
+        </div>
+      </div>
+
+      <div class="detailed-scores">
+        <div class="score-item">
+          <span class="score-title">گرامر</span>
+          <div class="score-bar">
+            <div class="score-fill grammar" style="width: ${data.scores.grammar_score}%"></div>
+          </div>
+          <span class="score-value">${data.scores.grammar_score}%</span>
+        </div>
+        <div class="score-item">
+          <span class="score-title">واژگان</span>
+          <div class="score-bar">
+            <div class="score-fill vocabulary" style="width: ${data.scores.vocabulary_score}%"></div>
+          </div>
+          <span class="score-value">${data.scores.vocabulary_score}%</span>
+        </div>
+        <div class="score-item">
+          <span class="score-title">شنیداری</span>
+          <div class="score-bar">
+            <div class="score-fill listening" style="width: ${data.scores.listening_score}%"></div>
+          </div>
+          <span class="score-value">${data.scores.listening_score}%</span>
+        </div>
+        <div class="score-item">
+          <span class="score-title">خوانداری</span>
+          <div class="score-bar">
+            <div class="score-fill reading" style="width: ${data.scores.reading_score}%"></div>
+          </div>
+          <span class="score-value">${data.scores.reading_score}%</span>
+        </div>
+      </div>
+
+      <div class="strengths-areas">
+        <div class="strengths">
+          <h5>✅ نقاط قوت</h5>
+          <ul>
+            ${data.user_level.strengths.map(strength => `<li>${strength}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="improvement-areas">
+          <h5>🎯 زمینه‌های بهبود</h5>
+          <ul>
+            ${data.user_level.areas_for_improvement.map(area => `<li>${area}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <div class="level-determination">
+        <h5>🏆 سطح تعیین شده</h5>
+        <div class="level-badge level-${data.final_level}">
+          ${data.final_level.toUpperCase()}
+        </div>
+        <p class="level-description">
+          ${getLevelDescription(data.final_level)}
+        </p>
+      </div>
+
+      <div class="recommendations">
+        <h5>📚 پیشنهادات دوره</h5>
+        <div class="course-recommendations">
+          ${data.user_level.recommended_courses.map(course => `
+            <span class="course-tag">${course}</span>
+          `).join('')}
+        </div>
+      </div>
+    `
+
+    // Add styles for the evaluation display
+    addEvaluationStyles()
+
+    // Insert before the final result section
+    const finalResult = document.getElementById('finalResult')
+    finalResult.parentNode.insertBefore(evaluationDiv, finalResult)
+
+    // Scroll to evaluation
+    evaluationDiv.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  // Get level description
+  function getLevelDescription(level) {
+    const descriptions = {
+      'beginner': 'شما در سطح مبتدی هستید و بر پایه‌های اساسی زبان انگلیسی تمرکز دارید.',
+      'intermediate': 'شما در سطح متوسط هستید و دانش خوبی از زبان انگلیسی دارید.',
+      'advanced': 'شما در سطح پیشرفته هستید و مهارت‌های زبانی قوی دارید.'
+    }
+    return descriptions[level] || 'سطح شما تعیین نشده است.'
+  }
+
+  // Add CSS styles for evaluation display
+  function addEvaluationStyles() {
+    if (document.getElementById('evaluation-styles')) return
+
+    const styles = document.createElement('style')
+    styles.id = 'evaluation-styles'
+    styles.textContent = `
+      .comprehensive-evaluation {
+        background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
+        border-radius: 20px;
+        padding: 30px;
+        margin: 25px 0;
+        border-right: 5px solid #007bff;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .evaluation-header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .evaluation-header h4 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 1.5rem;
+      }
+
+      .overall-score {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .score-badge {
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: white;
+      }
+
+      .score-excellent { background: linear-gradient(135deg, #28a745, #20c997); }
+      .score-good { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+      .score-needs-improvement { background: linear-gradient(135deg, #dc3545, #e83e8c); }
+
+      .score-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+      }
+
+      .detailed-scores {
+        display: grid;
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .score-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .score-title {
+        min-width: 80px;
+        font-weight: 600;
+        color: #495057;
+      }
+
+      .score-bar {
+        flex: 1;
+        height: 12px;
+        background: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .score-fill {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 1s ease-in-out;
+      }
+
+      .score-fill.grammar { background: linear-gradient(90deg, #007bff, #0056b3); }
+      .score-fill.vocabulary { background: linear-gradient(90deg, #28a745, #20c997); }
+      .score-fill.listening { background: linear-gradient(90deg, #ffc107, #fd7e14); }
+      .score-fill.reading { background: linear-gradient(90deg, #dc3545, #e83e8c); }
+
+      .score-value {
+        min-width: 40px;
+        text-align: right;
+        font-weight: 600;
+        color: #495057;
+      }
+
+      .strengths-areas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin: 30px 0;
+      }
+
+      .strengths h5, .improvement-areas h5 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .strengths ul, .improvement-areas ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      .strengths li {
+        background: rgba(40, 167, 69, 0.1);
+        color: #155724;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        border-right: 3px solid #28a745;
+      }
+
+      .improvement-areas li {
+        background: rgba(255, 193, 7, 0.1);
+        color: #856404;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        border-right: 3px solid #ffc107;
+      }
+
+      .level-determination {
+        text-align: center;
+        margin: 30px 0;
+        padding: 25px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .level-badge {
+        display: inline-block;
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: white;
+        margin: 15px 0;
+      }
+
+      .level-badge.level-beginner { background: linear-gradient(135deg, #17a2b8, #138496); }
+      .level-badge.level-intermediate { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+      .level-badge.level-advanced { background: linear-gradient(135deg, #28a745, #20c997); }
+
+      .level-description {
+        color: #6c757d;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin: 0;
+      }
+
+      .recommendations {
+        margin-top: 30px;
+      }
+
+      .recommendations h5 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      .course-recommendations {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .course-tag {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        .strengths-areas {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .course-recommendations {
+          justify-content: flex-start;
+        }
+      }
+    `
+    document.head.appendChild(styles)
+  }
   
+  // Clear existing assessment
+  async function clearExistingAssessment() {
+    try {
+      const response = await fetch('/assessment/clear/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        }
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'خطا در پاک کردن آزمون')
+      }
+
+      const data = await response.json()
+      if (!data.success) {
+        throw new Error(data.error || 'خطا در پاک کردن آزمون')
+      }
+
+      // Clear local state
+      clearAssessmentState()
+
+      console.log('Existing assessment cleared')
+      return data
+    } catch (error) {
+      console.error('Error clearing assessment:', error)
+      throw error
+    }
+  }
+
   // Get CSRF token from cookies
   function getCSRFToken() {
     const cookies = document.cookie.split(';')
@@ -872,80 +2216,150 @@
   
   // TTS functionality
   async function playTTS() {
+    const playButton = document.getElementById('playTTSButton')
+    const icon = playButton.querySelector('i')
+
+    // Set loading state
+    playButton.className = 'tts-button tts-button-loading'
+    playButton.disabled = true
+    icon.className = 'fas fa-spinner'
+    icon.style.animation = 'spin 1s linear infinite'
+
+    // Show tooltip briefly
+    const tooltip = playButton.nextElementSibling
+    if (tooltip) {
+      tooltip.classList.add('show')
+      setTimeout(() => tooltip.classList.remove('show'), 1500)
+    }
+
     try {
-      const playButton = document.getElementById('playTTSButton')
-      const icon = playButton.querySelector('i')
-      
-      // Disable button and show loading
-      playButton.disabled = true
-      icon.className = 'fas fa-spinner fa-spin'
-      
       // Get the current question text
       const questionText = document.getElementById('dialogQuestion').textContent.trim()
-      
+
       if (!questionText) {
         throw new Error('متن برای پخش وجود ندارد')
       }
-      
-      // Send TTS request
-      const response = await fetch('/assessments/tts/', {
+
+      // Send TTS request with selected voice
+      const response = await fetch('/assessment/tts/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-CSRFToken': getCSRFToken()
         },
         body: JSON.stringify({
-          text: questionText
+          text: questionText,
+          voice: currentVoice
         })
       })
-      
+
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'خطا در تولید صدا')
+        try {
+          const errorData = await response.json()
+          throw new Error(errorData.error || 'خطا در تولید صدا')
+        } catch (jsonError) {
+          throw new Error('خطا در تولید صدا: ' + response.statusText)
+        }
       }
-      
-      const data = await response.json()
-      
-      if (!data.success) {
-        throw new Error(data.error || 'خطا در تولید صدا')
-      }
-      
-      // Create and play audio
-      const audio = new Audio(data.audio_data)
-      audio.play()
-      
-      // Update button icon to show it's playing
-      icon.className = 'fas fa-volume-up'
-      
-      // Reset button after audio finishes
-      audio.onended = () => {
-        icon.className = 'fas fa-play'
+
+      // Check if response is audio/wav
+      const contentType = response.headers.get('content-type')
+      if (contentType && contentType.includes('audio/wav')) {
+        // Handle binary audio response
+        const audioBlob = await response.blob()
+        const audioUrl = URL.createObjectURL(audioBlob)
+        const audio = new Audio(audioUrl)
+
+        // Set playing state
+        playButton.className = 'tts-button tts-button-playing'
         playButton.disabled = false
+        icon.className = 'fas fa-volume-up'
+        icon.style.animation = 'none'
+
+        audio.play()
+
+        // Reset to default state after audio finishes
+        audio.onended = () => {
+          playButton.className = 'tts-button tts-button-default'
+          playButton.disabled = false
+          icon.className = 'fas fa-play'
+          icon.style.animation = 'none'
+          URL.revokeObjectURL(audioUrl)  // Clean up
+        }
+
+        // Reset button on error
+        audio.onerror = () => {
+          playButton.className = 'tts-button tts-button-default'
+          playButton.disabled = false
+          icon.className = 'fas fa-play'
+          icon.style.animation = 'none'
+          URL.revokeObjectURL(audioUrl)
+          alert('خطا در پخش صدا')
+        }
+      } else {
+        // Fallback for JSON response (old format)
+        const data = await response.json()
+
+        if (!data.success) {
+          throw new Error(data.error || 'خطا در تولید صدا')
+        }
+
+        if (data.audio_data && data.audio_data.startsWith('data:')) {
+          const audio = new Audio(data.audio_data)
+
+          // Set playing state
+          playButton.className = 'tts-button tts-button-playing'
+          playButton.disabled = false
+          icon.className = 'fas fa-volume-up'
+          icon.style.animation = 'none'
+
+          audio.play()
+
+          // Reset to default state after audio finishes
+          audio.onended = () => {
+            playButton.className = 'tts-button tts-button-default'
+            playButton.disabled = false
+            icon.className = 'fas fa-play'
+            icon.style.animation = 'none'
+          }
+
+          // Reset button on error
+          audio.onerror = () => {
+            playButton.className = 'tts-button tts-button-default'
+            playButton.disabled = false
+            icon.className = 'fas fa-play'
+            icon.style.animation = 'none'
+            alert('خطا در پخش صدا')
+          }
+        } else {
+          throw new Error('Invalid audio data format')
+        }
       }
-      
-      // Reset button on error
-      audio.onerror = () => {
-        icon.className = 'fas fa-play'
-        playButton.disabled = false
-        alert('خطا در پخش صدا')
-      }
-      
+
     } catch (error) {
       console.error('TTS Error:', error)
+
+      // Set error state briefly
+      playButton.className = 'tts-button tts-button-error'
+      playButton.disabled = true
+      icon.className = 'fas fa-exclamation-triangle'
+      icon.style.animation = 'none'
+
       alert(error.message || 'خطا در تولید صدا')
-      
-      // Reset button
-      const playButton = document.getElementById('playTTSButton')
-      const icon = playButton.querySelector('i')
-      icon.className = 'fas fa-play'
-      playButton.disabled = false
+
+      // Return to default state after error
+      setTimeout(() => {
+        playButton.className = 'tts-button tts-button-default'
+        playButton.disabled = false
+        icon.className = 'fas fa-play'
+        icon.style.animation = 'none'
+      }, 1000)
     }
   }
 
   // Initialize UI state
   function initUI() {
     toggleButtons('init')
-    document.getElementById('dialogProgressText').textContent = 'برای شروع آزمون تعیین سطح، دکمه شروع آزمون را بزنید'
   }
   
   // رویدادهای دکمه‌ها
@@ -956,25 +2370,7 @@
 
       await startAssessment()
 
-      // Show instructions after successful start (only if not already shown)
-      const existingInstructions = document.querySelector('.dialog-container .alert-info')
-      if (!existingInstructions) {
-        const instructions = document.createElement('div')
-        instructions.className = 'alert alert-info'
-        instructions.innerHTML = `
-          <p><strong>راهنما:</strong></p>
-          <ol>
-            <li>سوال را به دقت بخوانید</li>
-            <li>روی دکمه «شروع ضبط» کلیک کنید</li>
-            <li>به سوال پاسخ دهید</li>
-            <li>پس از اتمام پاسخ، روی دکمه «توقف ضبط» کلیک کنید</li>
-            <li>پاسخ ضبط شده را بررسی کنید</li>
-            <li>در صورت رضایت، به سوال بعدی بروید</li>
-            <li>پس از پاسخ به همه سوالات، روی دکمه «ثبت و پایان آزمون» کلیک کنید</li>
-          </ol>
-        `
-        document.querySelector('.dialog-container').insertBefore(instructions, document.getElementById('recordingAnimation'))
-      }
+
     } catch (error) {
       console.error('Error starting assessment:', error)
       document.getElementById('startDialogButton').disabled = false
@@ -987,9 +2383,160 @@
   document.getElementById('nextQuestionButton').addEventListener('click', nextQuestion)
   document.getElementById('submitAllAnswersButton').addEventListener('click', submitAllAnswers)
   document.getElementById('playTTSButton').addEventListener('click', playTTS)
-  
-  
+
+  // Voice selection functionality
+  function initializeVoiceSelection() {
+    // Set default voice
+    selectVoice('alloy')
+
+    // Add click listeners to voice options
+    document.querySelectorAll('.voice-option').forEach(option => {
+      option.addEventListener('click', () => {
+        const voice = option.dataset.voice
+        selectVoice(voice)
+      })
+    })
+
+    // Add click listeners to instructor avatars for voice selection
+    document.querySelectorAll('.instructor-avatar img').forEach((avatar, index) => {
+      avatar.addEventListener('click', () => {
+        const voices = ['alloy', 'onyx', 'brook', 'dan']
+        selectVoice(voices[index])
+      })
+      avatar.style.cursor = 'pointer'
+    })
+  }
+
+  function selectVoice(voice) {
+    if (!voiceNames[voice]) return
+
+    currentVoice = voice
+
+    // Update voice options UI
+    document.querySelectorAll('.voice-option').forEach(option => {
+      if (option.dataset.voice === voice) {
+        option.classList.add('active')
+      } else {
+        option.classList.remove('active')
+      }
+    })
+
+    // Update voice indicator
+    document.getElementById('currentVoiceDisplay').textContent = `صدای فعلی: ${voiceNames[voice]}`
+
+    // Save assessment state when voice changes
+    saveAssessmentState()
+
+    // Show selection feedback
+    showToast(`صدای ${voiceNames[voice]} انتخاب شد`)
+
+    console.log(`Voice changed to: ${voice} (${voiceNames[voice]})`)
+  }
+
+  // Simple toast notification function
+  function showToast(message) {
+    console.log(message) // For now, just log it
+  }
+
+  // Save assessment state to localStorage
+  function saveAssessmentState() {
+    const state = {
+      assessmentId: currentAssessmentId,
+      questions: questions,
+      currentQuestionIndex: currentQuestionIndex,
+      collectedAnswers: collectedAnswers,
+      assessmentStarted: assessmentStarted,
+      totalQuestions: totalQuestions,
+      currentVoice: currentVoice
+    }
+    localStorage.setItem('assessmentState', JSON.stringify(state))
+  }
+
+  // Load assessment state from localStorage
+  function loadAssessmentState() {
+    const savedState = localStorage.getItem('assessmentState')
+    if (!savedState) return false
+
+    try {
+      const state = JSON.parse(savedState)
+
+      // Check if we have all required data
+      if (!state.assessmentId || !state.questions || state.questions.length === 0) {
+        return false
+      }
+
+      // Restore state
+      currentAssessmentId = state.assessmentId
+      questions = state.questions
+      currentQuestionIndex = state.currentQuestionIndex || 0
+      collectedAnswers = state.collectedAnswers || []
+      assessmentStarted = state.assessmentStarted || false
+      totalQuestions = state.totalQuestions || 20
+      currentVoice = state.currentVoice || 'alloy'
+
+      // Update UI elements
+      document.getElementById('totalQuestionsDisplay').textContent = totalQuestions
+      document.getElementById('progressTextDisplay').textContent = `سوال ${currentQuestionIndex + 1} از ${totalQuestions}`
+
+      // Update progress bar
+      updateProgress()
+
+      // Initialize answer status display
+      initializeAnswerStatus()
+
+      // Update answer status indicators
+      questions.forEach((question, index) => {
+        const hasAnswer = collectedAnswers.some(answer => answer.questionId === question.id)
+        updateAnswerStatus(index, hasAnswer ? 'answered' : (index === currentQuestionIndex ? 'current' : 'not-answered'))
+      })
+
+      // Enable TTS button if we have questions
+      if (questions.length > 0) {
+        document.getElementById('playTTSButton').disabled = false
+      }
+
+      // Set voice selection
+      selectVoice(currentVoice)
+
+      return true
+
+    } catch (error) {
+      console.error('Error loading assessment state:', error)
+      localStorage.removeItem('assessmentState')
+      return false
+    }
+  }
+
+  // Clear assessment state
+  function clearAssessmentState() {
+    localStorage.removeItem('assessmentState')
+  }
+
   // Initialize UI on page load
-  document.addEventListener('DOMContentLoaded', initUI)
+  document.addEventListener('DOMContentLoaded', () => {
+    initUI()
+    initializeVoiceSelection()
+
+    // Try to load existing assessment state
+    const restored = loadAssessmentState()
+    if (restored && currentAssessmentId && assessmentStarted) {
+      // Resume existing assessment
+      console.log('Restored assessment state:', currentAssessmentId)
+
+      // Update button states based on current state
+      if (questions.length > 0 && currentQuestionIndex < questions.length) {
+        toggleButtons('ready')
+        displayQuestion()
+      } else {
+        // Assessment completed or all questions answered
+        toggleButtons('completed')
+        document.getElementById('submitAllAnswersButton').disabled = false
+        document.getElementById('dialogQuestion').textContent = 'آزمون آماده ارسال نتایج است. روی دکمه ارسال کلیک کنید.'
+      }
+    } else {
+      // Start fresh or show initial state
+      toggleButtons('init')
+    }
+  })
   </script>
 {% endblock %}

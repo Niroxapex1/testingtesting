@@ -1,6 +1,6 @@
 from django.contrib import admin
 from apps.assessment.models import (
-    LevelAssessment, AssessmentQuestion, AssessmentResponse, UserLevel,
+    LevelAssessment, AssessmentQuestion, AssessmentQuestionMedia, AssessmentResponse, UserLevel,
     # Legacy models
     AssessmentModel, UserAttempt, ProgressTracker, PronunciationAssessment, WritingAssessment
 )
@@ -19,12 +19,23 @@ class LevelAssessmentAdmin(admin.ModelAdmin):
         return self.readonly_fields
 
 
+class AssessmentQuestionMediaInline(admin.TabularInline):
+    model = AssessmentQuestionMedia
+    extra = 1
+    fields = ['media_type', 'file', 'title', 'description', 'display_order', 'is_active']
+    readonly_fields = ['created_at', 'updated_at']
+
+    def get_readonly_fields(self, request, obj=None):
+        return self.readonly_fields
+
+
 @admin.register(AssessmentQuestion)
 class AssessmentQuestionAdmin(admin.ModelAdmin):
-    list_display = ['question_text', 'question_type', 'skill_category', 'difficulty', 'is_active']
+    list_display = ['question_text', 'question_type', 'skill_category', 'difficulty', 'is_active', 'media_count']
     list_filter = ['question_type', 'skill_category', 'target_level', 'difficulty', 'is_active']
     search_fields = ['question_text', 'correct_answer']
     readonly_fields = ['created_at', 'updated_at']
+    inlines = [AssessmentQuestionMediaInline]
 
     fieldsets = (
         ('Question Content', {
@@ -32,10 +43,6 @@ class AssessmentQuestionAdmin(admin.ModelAdmin):
         }),
         ('Answer', {
             'fields': ('options', 'correct_answer', 'explanation')
-        }),
-        ('Media', {
-            'fields': ('image', 'audio', 'video'),
-            'classes': ('collapse',)
         }),
         ('Settings', {
             'fields': ('difficulty', 'points', 'estimated_time_seconds', 'is_active', 'created_by')
@@ -45,6 +52,10 @@ class AssessmentQuestionAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         })
     )
+
+    def media_count(self, obj):
+        return obj.media_files.count()
+    media_count.short_description = 'Media Files'
 
 
 @admin.register(AssessmentResponse)
@@ -124,3 +135,24 @@ class LegacyWritingAssessmentAdmin(admin.ModelAdmin):
     list_filter = ['created_at']
     search_fields = ['user__username']
     readonly_fields = ['user', 'submitted_text', 'overall_score', 'created_at']
+
+
+@admin.register(AssessmentQuestionMedia)
+class AssessmentQuestionMediaAdmin(admin.ModelAdmin):
+    list_display = ['question', 'media_type', 'title', 'display_order', 'is_active', 'created_at']
+    list_filter = ['media_type', 'is_active', 'created_at']
+    search_fields = ['question__question_text', 'title', 'description']
+    readonly_fields = ['created_at', 'updated_at']
+
+    fieldsets = (
+        ('Media Information', {
+            'fields': ('question', 'media_type', 'file', 'title', 'description')
+        }),
+        ('Display Settings', {
+            'fields': ('display_order', 'is_active')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        })
+    )
