@@ -555,9 +555,23 @@ class GrammarPracticeView(LoginRequiredMixin, View):
             print(f"DEBUG: Traceback: {error_details}")
             return JsonResponse({'error': str(e), 'traceback': error_details}, status=500)
 
-    def _handle_qa_request(self, request, part):
+    def _handle_qa_request(self, request, part_id):
         """Handle Q&A requests - restrict to teacher-uploaded materials only"""
-        question = request.POST.get('question', '').strip()
+        try:
+            part = get_object_or_404(PartsModel, id=part_id, type_part='Grammar')
+        except:
+            return JsonResponse({'error': 'Invalid part ID'}, status=400)
+
+        # Handle both JSON data and form data
+        question = ''
+        if request.content_type == 'application/json':
+            try:
+                data = json.loads(request.body)
+                question = data.get('question', '').strip()
+            except (json.JSONDecodeError, AttributeError):
+                return JsonResponse({'error': 'Invalid JSON data'}, status=400)
+        else:
+            question = request.POST.get('question', '').strip()
 
         if not question:
             return JsonResponse({'error': 'سوال نمی‌تواند خالی باشد'}, status=400)
@@ -606,18 +620,27 @@ class GrammarPracticeView(LoginRequiredMixin, View):
             اگر موضوع سوال در محتوا نیست، بگو که اطلاعاتی در دسترس نیست.
             """
 
-            from openai import OpenAI
-            import os
-            client = OpenAI(api_key=os.getenv("OPENAI_APIKEY"))
-            response = client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[
-                    {"role": "system", "content": "شما یک معلم گرامر هستید و فقط از محتوای ارائه شده پاسخ می‌دهید."},
-                    {"role": "user", "content": prompt}
-                ]
-            )
+            # Use the same configuration as conversation feature
+            client = configure_openai()
 
-            answer = response.choices[0].message.content.strip()
+            try:
+                response = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[
+                        {"role": "system", "content": "شما یک معلم گرامر هستید و فقط از محتوای ارائه شده پاسخ می‌دهید."},
+                        {"role": "user", "content": prompt}
+                    ]
+                )
+
+                answer = response.choices[0].message.content.strip()
+                print(f"DEBUG: AI response received successfully")
+
+            except Exception as api_error:
+                print(f"DEBUG: OpenAI API Error: {str(api_error)}")
+                return JsonResponse({
+                    'error': f'خطا در ارتباط با هوش مصنوعی: {str(api_error)}',
+                    'answer': 'متأسفانه در حال حاضر قادر به پاسخگویی نیستم. لطفاً بعداً دوباره امتحان کنید.'
+                }, status=500)
 
             return JsonResponse({
                 'answer': answer,
@@ -840,7 +863,7 @@ class GrammarPracticeView(LoginRequiredMixin, View):
 
             # Use OpenAI TTS
             response = client.audio.speech.create(
-                model="gpt-4o-mini-tts",  # Updated model name for OpenAI
+                model="tts-1",  # Correct OpenAI TTS model name
                 voice=self._map_voice_to_openai(voice_type),
                 input=text,
                 speed=speed
@@ -861,7 +884,7 @@ class GrammarPracticeView(LoginRequiredMixin, View):
             try:
                 client = configure_openai()
                 response = client.audio.speech.create(
-                    model="gpt-4o-mini-tts",
+                    model="tts-1",
                     voice=self._map_voice_to_openai(voice_type),
                     input=text,
                     speed=speed
@@ -1199,11 +1222,25 @@ class GrammarPracticeView(LoginRequiredMixin, View):
             elif request.method == 'POST':
                 return self.save_progress(request, *args, **kwargs)
         elif request.path.endswith('/tts/'):
-            return self.handle_tts(request, *args, **kwargs)
+            if request.method == 'POST':
+                return self.handle_tts(request, *args, **kwargs)
+            else:
+                return JsonResponse({'error': 'Method not allowed'}, status=405)
         elif request.path.endswith('/speech-to-text/'):
-            return self.handle_speech_to_text(request, *args, **kwargs)
+            if request.method == 'POST':
+                return self.handle_speech_to_text(request, *args, **kwargs)
+            else:
+                return JsonResponse({'error': 'Method not allowed'}, status=405)
         elif request.path.endswith('/evaluate-semantic/'):
-            return self.handle_semantic_evaluation(request, *args, **kwargs)
+            if request.method == 'POST':
+                return self.handle_semantic_evaluation(request, *args, **kwargs)
+            else:
+                return JsonResponse({'error': 'Method not allowed'}, status=405)
+        elif request.path.endswith('/ask/'):
+            if request.method == 'POST':
+                return self._handle_qa_request(request, kwargs['part_id'])
+            else:
+                return JsonResponse({'error': 'Method not allowed'}, status=405)
         return super().dispatch(request, *args, **kwargs)
 
     def get_progress(self, request, part_id):

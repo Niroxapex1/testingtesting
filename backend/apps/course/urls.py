@@ -20,6 +20,9 @@ urlpatterns = [
     path('part/<int:part_id>/grammar/evaluate/', views.GrammarPracticeView.as_view(), name='grammar_evaluate'),
     path('part/<int:part_id>/grammar/progress/', views.GrammarPracticeView.as_view(), name='grammar_progress'),
     path('part/<int:part_id>/grammar/ask/', views.GrammarPracticeView.as_view(), name='grammar_ask'),
+    path('part/<int:part_id>/grammar/tts/', views.GrammarPracticeView.as_view(), name='grammar_tts'),
+    path('part/<int:part_id>/grammar/speech-to-text/', views.GrammarPracticeView.as_view(), name='grammar_speech_to_text'),
+    path('part/<int:part_id>/grammar/evaluate-semantic/', views.GrammarPracticeView.as_view(), name='grammar_evaluate_semantic'),
 
     # Writing Practice
     path('part/<int:part_id>/writing/', views.WritingPracticeView.as_view(), name='writing_practice'),
