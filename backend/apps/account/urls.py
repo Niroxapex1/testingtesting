@@ -5,6 +5,6 @@ app_name = 'accounts'
 
 urlpatterns = [
     path('signup/', views.SignUpView.as_view(), name='signup'),
-    path('signin/', views.SignInView.as_view(), name='login'),  # Using 'login' to match template
+    path('login/', views.SignInView.as_view(), name='login'),  # Using 'login' to match Django default
     path('logout/', views.LogoutView.as_view(), name='logout'),
 ]

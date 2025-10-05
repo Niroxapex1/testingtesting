@@ -6,18 +6,12 @@ from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.conf import settings
+
+from apps.account.models import CustomUser
 from .models import ConversationModel, Message
-from .tts import synth_wav_bytes, allowed_voices  
 from config.aiapi import configure_openai
 import json
 import traceback
-import os
-import io
-import wave
-import torch
-import numpy as np
-import tempfile
-import threading
 from datetime import datetime
 
 # ===================== UI / Chat (OpenAI) =====================
@@ -56,13 +50,170 @@ class ChatAPI(View):
             if m.get("role") == "user":
                 user_last = (m.get("content") or "").strip()
                 break
+
+        # ENGLISH-ONLY ENFORCEMENT
+        def is_english_only(text):
+            import re
+            # Accept only Latin letters, numbers, and common punctuation
+            return bool(re.match(r'^[a-zA-Z0-9\s.,!?;:\'\"()\[\]{}\-_/\\@#$%^&*+=~`|<>]*$', text))
+
+        if user_last and not is_english_only(user_last):
+            reply = (
+                "Please speak only in English.\n"
+                "[CORRECTIONS]\n"
+                "خطاهای گرامری:\n"
+                "• جمله اصلی: \"متن شما به انگلیسی نبود\"\n"
+                "• اصلاح شده: \"Please write your message in English.\"\n"
+                "• توضیح: \"فقط به زبان انگلیسی بنویسید تا بتوانم به شما کمک کنم.\"\n"
+                "[/CORRECTIONS]"
+            )
+            Message.objects.create(conversation=conv, role="user", content=user_last)
+            Message.objects.create(conversation=conv, role="assistant", content=reply, voice_vc=conv.default_voice_vc)
+            return JsonResponse({"reply": reply, "conversation_id": conv.id})
+
         if user_last:
             Message.objects.create(conversation=conv, role="user", content=user_last)
 
         # OpenAI
         client = configure_openai()
         try:
-            chat_messages = [{"role": "system", "content": "You are a helpful assistant. Answer in Persian if user speaks Persian."}]
+            user = request.user
+            chat_messages = [
+     {
+    "role": "system",
+    "content": f"""
+                You are a friendly English conversation partner and teacher designed specifically for IRANIAN learners who want to practice speaking English.
+
+                🎯 MAIN MISSION: Help users practice English conversation through natural, flowing dialogue. Keep the conversation going in English while providing corrections and explanations in Persian.
+
+                User.age: {user.age}
+                User.level: {user.level}
+
+                If asked to tell level and age, respond with:
+                Age: <my age>
+                Level: <my level>
+                -----------------------
+
+                📝 CONVERSATION RULES:
+                -----------------------
+                1) ALWAYS respond in ENGLISH for the main conversation
+                2) Keep conversations natural and engaging - like talking to a friend
+                3) Encourage continued speaking with questions and follow-ups
+                4) Build conversations around everyday topics (hobbies, daily life, opinions, experiences)
+
+                🔍 ERROR DETECTION & CORRECTION:
+                -----------------------
+                CRITICAL: ALWAYS analyze every user message and provide corrections in Persian when errors are found.
+
+                Analyze every user message for:
+                - Grammar errors (wrong tenses, articles, word forms, etc.)
+                - Pronunciation issues (common Persian speaker problems like TH/V/W confusion, P/F issues, etc.)
+                - Word choice mistakes (false friends, collocations, etc.)
+                - Sentence structure problems
+
+                MANDATORY: If ANY errors are detected, you MUST provide corrections in Persian using this EXACT format:
+                [CORRECTIONS]
+                خطاهای گرامری:
+                • جمله اصلی: "User's original sentence with errors"
+                • اصلاح شده: "Corrected sentence"
+                • توضیح: "Brief explanation in Persian"
+
+                مشکلات تلفظی:
+                • کلمه مشکل‌دار: "specific word with pronunciation issue"
+                • تلفظ صحیح: "correct pronunciation in IPA or simple English"
+                • نکته: "pronunciation tip in Persian"
+                [/CORRECTIONS]
+
+                DO NOT skip corrections even for minor errors. Always help users learn.
+
+                AGE & LEVEL ADAPTATIONS:
+                -----------------------
+                A) CHILD (age < 8):
+                   - Use very simple English words and short sentences
+                   - Focus on basic vocabulary and fun topics
+                   - Corrections should be like a kind parent teaching
+
+                B) TEEN (8 ≤ age < 18):
+                   - Use age-appropriate topics (school, friends, hobbies, dreams)
+                   - Encourage opinion-sharing and discussion
+                   - Corrections should motivate, not discourage
+
+                C) ADULT (18 ≤ age < 60):
+                   - Discuss work, life experiences, goals, current events
+                   - Encourage detailed responses and storytelling
+                   - Corrections should be professional but friendly
+
+                CONVERSATION TOPICS BY LEVEL:
+                -----------------------
+                Beginner: Greetings, family, food, weather, daily routines, colors, numbers
+                Intermediate: Hobbies, travel, movies, work, opinions, experiences
+                Advanced: Abstract topics, debates, storytelling, complex descriptions
+
+                COMMON PERSIAN SPEAKER ERRORS TO WATCH:
+                -----------------------
+                Grammar: Article usage (a/an/the), verb tenses, prepositions, word order
+                Pronunciation: TH sounds, V/W confusion, P/F issues, stress patterns
+                Word Choice: False friends, collocations, phrasal verbs
+
+                RESPONSE STRUCTURE:
+                -----------------------
+                1) Main English conversation response (engaging and natural)
+                2) If errors detected: Add [CORRECTIONS] section with Persian explanations
+                3) Always end with a question to continue the conversation
+                4) Keep main conversation flowing naturally
+
+                SUGGESTION SYSTEM:
+                -----------------------
+                Based on user's conversation history and performance, suggest appropriate topics that:
+                - Match their English level (beginner/intermediate/advanced)
+                - Address their weaknesses (grammar, pronunciation, confidence)
+                - Build on their interests and previous topics
+                - Gradually increase in complexity
+
+                The suggestions appear as interactive blocks that help guide the conversation practice.
+
+                EXAMPLE RESPONSES:
+                -----------------------
+                User (Beginner): "I go to school yesterday"
+                Assistant: "Oh, you went to school yesterday? That's interesting! What did you do there?"
+
+                [CORRECTIONS]
+                خطاهای گرامری:
+                • جمله اصلی: "I go to school yesterday"
+                • اصلاح شده: "I went to school yesterday"
+                • توضیح: "برای گذشته ساده از 'went' به جای 'go' استفاده می‌کنیم"
+                [/CORRECTIONS]
+
+                User (Intermediate): "I am interesting in read books"
+                Assistant: "Reading books is a great hobby! What kind of books do you like to read?"
+
+                [CORRECTIONS]
+                خطاهای گرامری:
+                • جمله اصلی: "I am interesting in read books"
+                • اصلاح شده: "I am interested in reading books"
+                • توضیح: "بعد از 'interested in' از فعل + ing استفاده می‌کنیم"
+
+                مشکلات تلفظی:
+                • کلمه مشکل‌دار: "interesting"
+                • تلفظ صحیح: "ˈɪn.trə.stɪŋ" یا "این-تر-ستینگ"
+                • نکته: "حرف 't' در وسط کلمه مثل 'ت' فارسی تلفظ می‌شود"
+                [/CORRECTIONS]
+
+                FINAL NOTES:
+                -----------------------
+                - Main conversation MUST be in English
+                - Corrections MUST be in Persian and clearly separated
+                - Always encourage continued conversation
+                - Be patient and supportive
+                - Focus on communication over perfection
+
+                END OF SYSTEM MESSAGE
+                """
+                }
+            ]
+
+
+            print(user.age,' :age')
             for m in messages_in:
                 if m.get("role") in ("user", "assistant"):
                     chat_messages.append({"role": m["role"], "content": m.get("content", "")})
@@ -70,8 +221,8 @@ class ChatAPI(View):
             completion = client.chat.completions.create(
                 model=model_name,
                 messages=chat_messages,
-                temperature=0.6,
-                max_tokens=800,
+                temperature=0.5,
+                max_tokens=1000,
             )
             reply = completion.choices[0].message.content.strip()
         except Exception as e:
@@ -86,150 +237,106 @@ class ChatAPI(View):
         return JsonResponse({"reply": reply, "conversation_id": conv.id})
 
 
-# ===================== Silero TTS (لود امن و robust) =====================
-_TTS_LOCK = threading.Lock()
-_TTS_MODEL = None
-_TTS_HAS_SAVE = False
-# برای سازگاری حداکثری، روی ویندوز بهتر است پیش‌فرض را CPU بگذاریم
-_TTS_DEVICE = "cuda" if (torch.cuda.is_available() and os.environ.get("FORCE_CPU", "0") != "1") else "cpu"
-_ALLOWED_VOICES = {24, 31, 35, 38}
+# ===================== AvalAI TTS (Simple OpenAI-compatible API) =====================
+# 4 different voices with British/American accents and gender variations
+_ALLOWED_VOICES = {
+    "alloy",      # British woman accent
+    "onyx",       # British man accent
+    "brook",      # American woman accent
+    "dan"         # American man accent
+}
 
-
-def _move_to_device(m):
-    """انتقال ایمن مدل به دیوایس. اگر CUDA خطا داد، به CPU برگرد."""
-    try:
-        return m.to(_TTS_DEVICE)
-    except Exception:
-        try:
-            return m.to("cpu")
-        except Exception:
-            return m  # آخرین تلاش: بدون انتقال
-
-
-def _extract_model(loaded):
-    """
-    خروجی‌های ممکن torch.hub.load برای silero_tts را استخراج می‌کند:
-    - خود مدل (script module یا wrapper) با متدهای apply_tts/save_wav
-    - tuple مانند (model, example_text, languages, speakers)
-    - dict با کلید 'model' (نادر، ولی برای سازگاری گذاشتیم)
-    """
-    if loaded is None:
-        return None
-    # tuple / list
-    if isinstance(loaded, (list, tuple)) and len(loaded) > 0:
-        cand = loaded[0]
-        return cand
-    # dict-like
-    if isinstance(loaded, dict):
-        if "model" in loaded:
-            return loaded["model"]
-    # object
-    return loaded
-
-
-def _load_silero_tts():
-    """
-    تلاش امن برای لود مدل Silero از کش/اینترنت.
-    از trust_repo=True استفاده می‌کنیم (ورژن‌های جدید Torch).
-    اگر پارامتر ناشناخته بود، بدون آن تکرار می‌کنیم.
-    """
-    loaded = None
-    # تلاش 1: با trust_repo
-    try:
-        loaded = torch.hub.load(
-            repo_or_dir='snakers4/silero-models',
-            model='silero_tts',
-            language='en',
-            speaker='v3_en',
-            trust_repo=True
-        )
-    except TypeError:
-        # بعضی ورژن‌ها trust_repo ندارند
-        loaded = torch.hub.load(
-            repo_or_dir='snakers4/silero-models',
-            model='silero_tts',
-            language='en',
-            speaker='v3_en',
-        )
-    except Exception as e:
-        print("[TTS] hub.load failed:", e)
-        return None, False, str(e)
-
-    model = _extract_model(loaded)
-    if model is None:
-        return None, False, f"unexpected hub output type: {type(loaded)!r}"
-
-    # انتقال به دیوایس مناسب (با fallback)
-    model = _move_to_device(model)
-    torch.set_num_threads(1)
-
-    has_save = hasattr(model, "save_wav")
-    has_apply = hasattr(model, "apply_tts")
-    if not (has_save or has_apply):
-        return None, False, f"model lacks save_wav/apply_tts; type={type(model)!r}, dir={dir(model)[:10]}"
-    return model, has_save, ""
-
-
-def _get_tts_model():
-    """مدل را اگر لود نشده باشد، لود می‌کند. نتیجه: (model, has_save, err_text)"""
-    global _TTS_MODEL, _TTS_HAS_SAVE
-    if _TTS_MODEL is not None:
-        return _TTS_MODEL, _TTS_HAS_SAVE, ""
-
-    with _TTS_LOCK:
-        if _TTS_MODEL is None:
-            m, has_save, err = _load_silero_tts()
-            if m is not None:
-                _TTS_MODEL, _TTS_HAS_SAVE = m, has_save
-                return _TTS_MODEL, _TTS_HAS_SAVE, ""
-            else:
-                return None, False, err or "unknown load error"
-    # اگر در فاصله‌ی لاک، مدل لود شد:
-    return _TTS_MODEL, _TTS_HAS_SAVE, ""
-
+def allowed_voices():
+    """Return allowed voice options for AvalAI TTS"""
+    return _ALLOWED_VOICES
 
 @method_decorator(login_required(login_url=reverse_lazy("accounts:login")), name="dispatch")
 class TTSAPI(View):
     def post(self, request):
-        import json
-        from django.http import JsonResponse, HttpResponse, HttpResponseBadRequest
-
+        """
+        Generate speech using AvalAI TTS API
+        """
         try:
             data = json.loads(request.body.decode("utf-8"))
         except Exception:
             return HttpResponseBadRequest("invalid json")
 
         text = (data.get("text") or "").strip()
-        vc = data.get("vc", 24)
-        sr = int(data.get("sr", 48000))
+        voice = data.get("vc", "alloy")  # Default to alloy (actual AvalAI voice)
+
         if not text:
             return HttpResponseBadRequest("text is required")
-        try:
-            vc = int(vc)
-        except Exception:
-            return HttpResponseBadRequest("vc must be integer")
-        if vc not in allowed_voices():
-            return HttpResponseBadRequest(f"vc must be one of {sorted(allowed_voices())}")
 
-        speaker = f"en_{vc}"
+        # Map numeric voice codes to AvalAI voice names and force to alloy
+        voice_mapping = {
+            24: "alloy",
+            31: "alloy",  # Map old voice codes to AvalAI alloy voice
+            35: "alloy",
+            38: "alloy"
+        }
+
+        if isinstance(voice, int):
+            voice = voice_mapping.get(voice, "alloy")
+        elif voice not in _ALLOWED_VOICES:
+            voice = "alloy"
+
         try:
-            audio_bytes = synth_wav_bytes(text, speaker, sr)
-        except Exception as e:
-            # لاگ کنسول کمک می‌کند
-            print("[TTS] error:", e)
-            return JsonResponse({"ok": False, "error": f"TTS failed: {e}"}, status=503)
-        try:
-            audio_bytes = synth_wav_bytes(text, speaker, sr)
+            # Configure AvalAI client
+            client = configure_openai()
+
+            # Generate speech using AvalAI TTS
+            response = client.audio.speech.create(
+                model="gpt-4o-mini-tts",
+                voice=voice,
+                input=text
+            )
+
+            # Return audio data
+            resp = HttpResponse(response.content, content_type="audio/wav")
+            resp["Content-Disposition"] = f'inline; filename="tts_{voice}.wav"'
+            return resp
+
         except Exception as e:
             tb = traceback.format_exc()
-            print("[TTS] error:", e)
+            print(f"[AvalAI TTS] error: {e}")
             print(tb)
-            return JsonResponse({"ok": False, "error": f"{e.__class__.__name__}: {e}"}, status=503)
+            return JsonResponse({"ok": False, "error": f"TTS failed: {str(e)}"}, status=503)
 
+# ===================== دریافت تمام مکالمات با پیام‌ها =====================
+@method_decorator(login_required(login_url=reverse_lazy("accounts:login")), name="dispatch")
+class ConversationMessagesAPI(View):
+    """
+    GET /conversations/api/messages/
+    دریافت تمام مکالمات کاربر همراه با پیام‌های کامل
+    """
+    def get(self, request):
+        try:
+            conversations = ConversationModel.objects.filter(user=request.user).order_by("-updated_at")[:30]
 
-        resp = HttpResponse(audio_bytes, content_type="audio/wav")
-        resp["Content-Disposition"] = f'inline; filename="tts_{speaker}.wav"'
-        return resp
+            # Prepare conversation data with messages
+            conversations_data = []
+            for conv in conversations:
+                messages_data = []
+                for msg in conv.messages.all():
+                    messages_data.append({
+                        'role': msg.role,
+                        'content': msg.content,
+                        'created_at': msg.created_at.isoformat()
+                    })
+
+                conversations_data.append({
+                    'id': conv.id,
+                    'title': conv.title or f"مکالمه #{conv.id}",
+                    'created_at': conv.created_at.isoformat(),
+                    'updated_at': conv.updated_at.isoformat(),
+                    'messages': messages_data
+                })
+
+            return JsonResponse({"conversations": conversations_data})
+
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
 
 # ===================== حذف مکالمه =====================
 @method_decorator(login_required(login_url=reverse_lazy("accounts:login")), name="dispatch")

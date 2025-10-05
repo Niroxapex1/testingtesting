@@ -21,7 +21,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('account/', include('apps.account.urls')),
+    path('accounts/', include('apps.account.urls')),
     path('course/', include('apps.course.urls')),
     path('api/', include('apps.ai.urls')),  # API endpoints available under /api/
     path('assessment/', include('apps.assessment.urls')),

@@ -12,11 +12,14 @@ urlpatterns = [
 
     # Vocabulary Practice
     path('part/<int:part_id>/vocabulary/', views.VocabularyPracticeView.as_view(), name='vocabulary_practice'),
+    path('part/<int:part_id>/vocabulary/progress/', views.VocabularyProgressView.as_view(), name='vocabulary_progress'),
     path('part/<int:part_id>/vocabulary/evaluate/', views.VocabularyPracticeView.as_view(), name='vocabulary_evaluate'),
 
     # Grammar Practice
     path('part/<int:part_id>/grammar/', views.GrammarPracticeView.as_view(), name='grammar_practice'),
     path('part/<int:part_id>/grammar/evaluate/', views.GrammarPracticeView.as_view(), name='grammar_evaluate'),
+    path('part/<int:part_id>/grammar/progress/', views.GrammarPracticeView.as_view(), name='grammar_progress'),
+    path('part/<int:part_id>/grammar/ask/', views.GrammarPracticeView.as_view(), name='grammar_ask'),
 
     # Writing Practice
     path('part/<int:part_id>/writing/', views.WritingPracticeView.as_view(), name='writing_practice'),
@@ -25,6 +28,10 @@ urlpatterns = [
     # Listening Practice
     path('part/<int:part_id>/listening/', views.ListeningPracticeView.as_view(), name='listening_practice'),
     path('part/<int:part_id>/listening/evaluate/', views.ListeningPracticeView.as_view(), name='listening_evaluate'),
+
+    # Reading Practice
+    path('part/<int:part_id>/reading/', views.ReadingPracticeView.as_view(), name='reading_practice'),
+    path('part/<int:part_id>/reading/evaluate/', views.ReadingPracticeView.as_view(), name='reading_evaluate'),
 
     # ==================== PROGRESS AND DASHBOARD ====================
 

@@ -114,7 +114,7 @@ class GetQuestionsView(View):
             if not self._user_has_access(request.user, part):
                 return JsonResponse({'error': 'Unauthorized'}, status=403)
 
-            questions = part.questions.all().order_by('order')
+            questions = QuestionsModel.objects.filter(part=part).order_by('order')
 
             questions_data = []
             for question in questions:

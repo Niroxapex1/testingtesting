@@ -1,1434 +1,1502 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vocabulary Mastery</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-/* 🏆 Premium Dark Blue & Gold Vocabulary Learning Design */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  --dark-bg: #0a0f1c;
-  --navy-bg: #1a1f35;
-  --navy-card: #0f1833;
-  --navy-accent: #1e293b;
-  --gold-primary: #fbbf24;
-  --gold-light: #fbbf24;
-  --gold-dark: #f59e0b;
-  --gold-accent: #facc15;
-  --white-pure: #ffffff;
-  --white-soft: #f8fafc;
-  --cyan: #06b6d4;
-  --purple: #a855f7;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --error: #ef4444;
-  --gradient-main: linear-gradient(135deg, #0a0f1c 0%, #1a1f35 50%, #2a3382 100%);
-  --gradient-second: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-  --glow-gold: 0 0 20px rgba(245, 158, 11, 0.3);
-  --glow-blue: 0 0 30px rgba(79, 70, 229, 0.2);
-  --shadow-deep: 0 20px 60px -4px rgba(0, 0, 0, 0.5);
-  --shadow-lux: 0 0 0 3px rgba(251, 191, 36, 0.1);
-  --border: 1px solid rgba(251, 191, 36, 0.15);
-  --radius: 16px;
-  --radius-sm: 8px;
-}
-
-/* 🎨 Base Styles */
-body {
-  background: var(--gradient-main);
-  color: var(--white-soft);
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  min-height: 100vh;
-  padding: 20px;
-  overflow-x: hidden;
-  margin: 0;
-}
-
-.vocab-container {
-  max-width: 500px;
-  margin: 0 auto;
-  position: relative;
-}
-
-/* ✨ Header Section */
-.vocab-header {
-  text-align: center;
-  margin-bottom: 40px;
-  position: relative;
-}
-
-.header-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: center;
-}
-
-.vocab-header::before {
-  content: '';
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 120px;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--gold-accent), transparent);
-  border-radius: 2px;
-}
-
-.header-title {
-  font-size: 2.2em;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.05em;
-  text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
-}
-
-.header-subtitle {
-  font-size: 1.1em;
-  color: rgba(248, 250, 252, 0.7);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.current-progress {
-  font-size: 1.1em;
-  font-weight: 700;
-  color: var(--white-pure);
-  background: var(--gold-accent);
-  padding: 6px 16px;
-  border-radius: 20px;
-  box-shadow: var(--glow-gold);
-  margin-top: 8px;
-}
-
-/* 📊 Progress Section */
-.progress-section {
-  margin-bottom: 40px;
-}
-
-.progress-bar-wrapper {
-  width: 100%;
-  height: 8px;
-  background: var(--navy-accent);
-  border-radius: 4px;
-  overflow: hidden;
-  border: var(--border);
-  position: relative;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--gold-light), var(--gold-accent), var(--gold-dark));
-  border-radius: 4px;
-  transition: width 0.8s cubic-bezier(0.23, 1, 0.32, 1);
-  position: relative;
-  width: 0%;
-}
-
-.progress-fill::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: 4px;
-  background: var(--white-pure);
-  filter: blur(2px);
-}
-
-.progress-glow {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-  background: linear-gradient(90deg, var(--gold-accent), transparent);
-  border-radius: 6px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-/* 🃏 Main Lesson Card */
-.lesson-card {
-  margin-bottom: 30px;
-}
-
-.card-wrapper {
-  background: var(--gradient-second);
-  border-radius: var(--radius);
-  padding: 0;
-  overflow: hidden;
-  border: var(--border);
-  box-shadow: var(--shadow-deep);
-  position: relative;
-}
-
-.card-wrapper::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--gold-accent), var(--purple), var(--cyan));
-  z-index: 1;
-}
-
-.card-wrapper::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(45deg,
-    transparent 30%,
-    rgba(251, 191, 36, 0.03) 50%,
-    transparent 70%);
-  pointer-events: none;
-  border-radius: var(--radius);
-}
-
-/* 🎯 Word Display Section */
-.word-section {
-  padding: 40px 32px;
-  text-align: center;
-  position: relative;
-}
-
-.word-container {
-  position: relative;
-  margin-bottom: 32px;
-}
-
-.word-stars {
-  position: absolute;
-  top: -15px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-}
-
-.star {
-  animation: twinkle 2s infinite ease-in-out;
-  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.8));
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
-  50% { opacity: 0.7; transform: scale(1.1) rotate(180deg); }
-}
-
-.word-display {
-  font-size: 48px;
-  font-weight: 900;
-  color: var(--white-pure);
-  margin-bottom: 16px;
-  letter-spacing: -0.02em;
-  text-shadow: var(--glow-gold), 0 0 40px rgba(255, 255, 255, 0.2);
-  animation: wordGlow 3s ease-in-out infinite;
-}
-
-@keyframes wordGlow {
-  0%, 100% { text-shadow: var(--glow-gold), 0 0 40px rgba(255, 255, 255, 0.2); }
-  50% { text-shadow: var(--glow-gold), 0 0 60px rgba(255, 255, 255, 0.4); }
-}
-
-.phonetic-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.phonetic-sound {
-  background: var(--navy-accent);
-  color: var(--gold-accent);
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-family: 'Courier New', monospace;
-  font-weight: bold;
-  font-size: 16px;
-  letter-spacing: 0.02em;
-  border: 1px solid rgba(251, 191, 36, 0.3);
-  box-shadow: 0 0 15px rgba(251, 191, 36, 0.2);
-}
-
-.pronunciation-guide {
-  color: var(--white-soft);
-  font-size: 14px;
-  opacity: 0.8;
-  font-weight: 500;
-}
-
-/* 🌍 Translation Container */
-.translation-container {
-  margin-bottom: 40px;
-}
-
-.translation-label {
-  display: block;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--gold-accent);
-  margin-bottom: 16px;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
-}
-
-.translation-box {
-  background: white;
-  color: var(--navy-bg);
-  padding: 20px 24px;
-  border-radius: 16px;
-  font-size: 24px;
-  font-weight: 600;
-  max-width: 300px;
-  margin: 0 auto;
-  border: 2px solid var(--gold-accent);
-  box-shadow: var(--glow-gold), 0 8px 25px rgba(0, 0, 0, 0.3);
-  text-align: center;
-}
-
-/* 🎵 Audio Controls */
-.audio-section {
-  padding: 32px 24px;
-  background: var(--navy-accent);
-  border-radius: 0 0 24px 24px;
-}
-
-.audio-controls {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-}
-
-.audio-btn {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 24px;
-  border: 2px solid transparent;
-  border-radius: 16px;
-  background: var(--navy-card);
-  color: var(--white-soft);
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  min-height: 80px;
-}
-
-.audio-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.1), transparent);
-  transition: all 0.6s;
-}
-
-.audio-btn:hover::before {
-  left: 100%;
-}
-
-.audio-btn:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), var(--glow-gold);
-}
-
-.primary {
-  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
-  color: var(--dark-bg);
-  border-color: var(--gold-accent);
-  box-shadow: var(--glow-gold);
-}
-
-.primary:hover {
-  background: linear-gradient(135deg, var(--gold-accent), var(--gold-light));
-  border-color: var(--white-pure);
-}
-
-.secondary {
-  background: linear-gradient(135deg, var(--cyan), var(--purple));
-  border-color: var(--cyan);
-  box-shadow: var(--glow-blue);
-}
-
-.secondary:hover {
-  background: linear-gradient(135deg, var(--purple), var(--cyan));
-  border-color: var(--gold-accent);
-}
-
-.tertiary {
-  background: var(--success);
-  border-color: #059669;
-  box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
-  opacity: 0;
-  transform: translateY(20px) scale(0.8);
-  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.3s;
-}
-
-.tertiary.hidden {
-  opacity: 0;
-  transform: translateY(20px) scale(0.8);
-}
-
-.audio-btn.hidden {
-  display: none !important;
-}
-
-.audio-btn:not(.hidden):not(.tertiary):not(.secondary) ~ .tertiary {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.btn-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  font-weight: bold;
-  line-height: 1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-.btn-text {
-  flex: 1;
-  text-align: right;
-}
-
-.btn-label {
-  font-size: 14px;
-  font-weight: 700;
-  margin-bottom: 2px;
-  display: block;
-  letter-spacing: 0.02em;
-}
-
-.btn-subtitle {
-  font-size: 12px;
-  opacity: 0.8;
-  font-weight: 500;
-}
-
-.btn-wave {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 12px;
-}
-
-.wave-bar {
-  width: 2px;
-  height: 16px;
-  background: var(--gold-accent);
-  border-radius: 1px;
-  animation: wavePulse 1.5s ease-in-out infinite;
-}
-
-.wave-bar:nth-child(1) { animation-delay: 0s; }
-.wave-bar:nth-child(2) { animation-delay: 0.15s; }
-.wave-bar:nth-child(3) { animation-delay: 0.3s; }
-.wave-bar:nth-child(4) { animation-delay: 0.45s; }
-
-@keyframes wavePulse {
-  0%, 100% { height: 16px; opacity: 1; }
-  50% { height: 8px; opacity: 0.6; }
-}
-
-.next-arrow {
-  font-size: 20px;
-  font-weight: bold;
-  margin-left: 12px;
-  animation: bounce 1s infinite;
-}
-
-@keyframes bounce {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(5px); }
-}
-
-/* 🎙️ Recording System */
-.recording-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(10, 15, 28, 0.9);
-  backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.recording-content {
-  text-align: center;
-  padding: 40px;
-  background: var(--navy-card);
-  border-radius: 24px;
-  border: 2px solid var(--gold-accent);
-  box-shadow: var(--glow-gold), var(--shadow-deep);
-  max-width: 400px;
-  width: 90%;
-}
-
-.recording-icon {
-  position: relative;
-  margin-bottom: 24px;
-}
-
-.recording-pulse {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  animation: recordPulse 1.5s ease-in-out infinite;
-}
-
-.recording-icon i {
-  position: relative;
-  z-index: 1;
-  color: var(--white-pure);
-  font-size: 32px;
-}
-
-@keyframes recordPulse {
-  0% { transform: translate(-50%, -50%) scale(0.9); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
-}
-
-.recording-content h3 {
-  color: var(--gold-accent);
-  font-size: 28px;
-  font-weight: 800;
-  margin-bottom: 8px;
-}
-
-.recording-content p {
-  color: var(--white-soft);
-  font-size: 16px;
-  margin-bottom: 24px;
-}
-
-.recording-timer {
-  background: var(--navy-accent);
-  border-radius: 12px;
-  padding: 12px;
-  margin-top: 16px;
-}
-
-.timer-bar {
-  height: 6px;
-  background: var(--gold-accent);
-  border-radius: 3px;
-  width: 100%;
-  animation: timerProgress 3s linear;
-}
-
-@keyframes timerProgress {
-  0% { width: 100%; }
-  100% { width: 0%; }
-}
-
-/* 🤖 AI Feedback System */
-.feedback-system {
-  padding: 32px 24px;
-  border-top: var(--border);
-  background: var(--navy-accent);
-}
-
-.feedback-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.ai-avatar {
-  position: relative;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--gold-accent), var(--gold-light));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  box-shadow: var(--glow-gold);
-}
-
-.avatar-glow {
-  position: absolute;
-  top: -5px;
-  left: -5px;
-  right: -5px;
-  bottom: -5px;
-  border-radius: 50%;
-  background: var(--gold-accent);
-  animation: avatarGlow 2s ease-in-out infinite;
-}
-
-@keyframes avatarGlow {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.05); }
-}
-
-.ai-info {
-  text-align: center;
-}
-
-.ai-name {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--gold-accent);
-  margin-bottom: 4px;
-}
-
-.ai-status {
-  font-size: 14px;
-  color: var(--white-soft);
-  opacity: 0.8;
-}
-
-.feedback-main {
-  margin-top: 24px;
-}
-
-.feedback-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.feedback-card {
-  background: var(--navy-card);
-  border-radius: 12px;
-  padding: 16px;
-  text-align: center;
-  border: 1px solid rgba(251, 191, 36, 0.15);
-  position: relative;
-  overflow: hidden;
-}
-
-.feedback-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.05), transparent);
-  transition: left 0.5s;
-}
-
-.feedback-icon {
-  font-size: 24px;
-  margin-bottom: 8px;
-}
-
-.accuracy-card .feedback-icon { color: var(--success); }
-.speed-card .feedback-icon { color: var(--gold-accent); }
-.fluency-card .feedback-icon { color: var(--cyan); }
-
-.feedback-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--white-soft);
-  margin-bottom: 8px;
-  opacity: 0.8;
-}
-
-.feedback-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: center;
-}
-
-.feedback-value {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--gold-accent);
-  letter-spacing: -0.02em;
-}
-
-.feedback-bar {
-  margin-top: 8px;
-}
-
-.bar-fill {
-  height: 4px;
-  background: linear-gradient(90deg, var(--success), var(--gold-accent));
-  border-radius: 2px;
-  width: 20%;
-  transition: width 1s ease;
-}
-
-.overall-feedback {
-  text-align: center;
-  padding: 24px;
-  background: var(--navy-card);
-  border-radius: 16px;
-  border: var(--border);
-}
-
-.feedback-message {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--white-soft);
-  margin-bottom: 12px;
-  line-height: 1.5;
-}
-
-.improvement-tips {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: rgba(251, 191, 36, 0.1);
-  border-radius: 20px;
-  border: 1px solid rgba(251, 191, 36, 0.3);
-}
-
-.tip-icon {
-  font-size: 14px;
-}
-
-.tip-text {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--gold-accent);
-}
-
-/* Settings Panel */
-.settings-panel {
-  position: relative;
-}
-
-.settings-toggle {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  width: 40px;
-  height: 40px;
-  background: var(--navy-card);
-  border: 1px solid rgba(251, 191, 36, 0.2);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold-accent);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  z-index: 20;
-}
-
-.settings-toggle:hover {
-  transform: rotate(90deg);
-  box-shadow: var(--glow-gold);
-}
-
-.settings-dropdown {
-  position: absolute;
-  top: 50px;
-  right: 8px;
-  background: var(--navy-card);
-  border: var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  min-width: 280px;
-  box-shadow: var(--shadow-deep), var(--glow-gold);
-  backdrop-filter: blur(20px);
-}
-
-.setting-item {
-  margin-bottom: 16px;
-}
-
-.setting-item:last-child {
-  margin-bottom: 0;
-}
-
-.setting-item span {
-  display: block;
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--gold-accent);
-  margin-bottom: 8px;
-}
-
-.setting-item select {
-  width: 100%;
-  padding: 12px 16px;
-  background: var(--navy-accent);
-  border: 1px solid rgba(251, 191, 36, 0.2);
-  border-radius: 12px;
-  color: var(--white-soft);
-  font-size: 14px;
-  transition: all 0.2s ease;
-}
-
-.setting-item select:focus {
-  outline: none;
-  border-color: var(--gold-accent);
-  box-shadow: var(--glow-gold);
-}
-
-/* Achievement System */
-.achievement-notifications {
-  position: fixed;
-  top: 100px;
-  right: 20px;
-  z-index: 1000;
-  pointer-events: none;
-}
-
-.floating-messages {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1001;
-  pointer-events: none;
-}
-
-/* Status Messages */
-.status-toast {
-  position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 16px 24px;
-  border-radius: var(--radius);
-  color: var(--white-pure);
-  font-weight: 700;
-  font-size: 16px;
-  z-index: 1002;
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-deep), var(--glow-gold);
-  opacity: 0;
-  transition: all 0.4s ease;
-  border: 1px solid rgba(251, 191, 36, 0.2);
-}
-
-.status-toast.show {
-  opacity: 1;
-  transform: translateX(-50%);
-}
-
-.status-toast.success {
-  background: var(--success);
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-}
-
-.status-toast.error {
-  background: var(--error);
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-}
-
-.status-toast.warning {
-  background: var(--warning);
-  color: var(--white-pure);
-  text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-}
-
-.status-toast.info {
-  background: var(--primary);
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-}
-
-/* Recording Circle Effect */
-.recording-circle {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #ef4444;
-  opacity: 0;
-  animation: recordingBlink 1.5s infinite;
-}
-
-.recording-circle.hidden {
-  opacity: 0;
-}
-
-@keyframes recordingBlink {
-  0%, 100% { opacity: 0.3; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
-
-/* 🎯 Enhanced Interactions */
-.audio-btn:active {
-  transform: translateY(-2px) scale(0.95);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-}
-
-/* Progress Bar Enhancement */
-.progress-fill {
-  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .word-display {
-    font-size: 32px;
-  }
-
-  .translation-box {
-    padding: 16px 20px;
-    font-size: 20px;
-  }
-
-  .feedback-cards {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .audio-controls {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .audio-btn {
-    min-height: 70px;
-  }
-
-  .recording-content {
-    padding: 32px 24px;
-  }
-}
-
-@media (max-width: 480px) {
-  .word-section {
-    padding: 24px 20px;
-  }
-
-  .word-display {
-    font-size: 28px;
-  }
-
-  .btn-text {
-    text-align: center;
-  }
-
-  .translation-label {
-    font-size: 16px;
-  }
-
-  .settings-dropdown {
-    position: fixed;
-    top: 80px;
-    left: 20px;
-    right: 20px;
-    min-width: auto;
-  }
-}
-
-/* Loading States & Animations */
-.hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Accessibility */
-.audio-btn:focus,
-.btn-icon:focus,
-.settings-toggle:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.5);
-  border-radius: 12px;
-}
-
-/* Perfect Dark & Gold Theme Complete! ✨ */
-    </style>
-</head>
-<body>
-  <!-- Premium Dark Vocabulary Learning Interface -->
-  <div class="vocab-container" dir="rtl">
-    <!-- Header -->
-    <header class="vocab-header">
-      <div class="header-content">
-        <h1 class="header-title">Vocabulary Mastery</h1>
-        <div class="header-subtitle">Interactive Language Learning</div>
-        <div class="current-progress">
-          <span id="current-word">1</span> / <span id="total-words">3</span> words
+{% extends "_base.html" %}
+{% load static %}
+{% load dashboard_tags %}
+{% block header %}
+  {% include "include/header_lesson.html" %}
+{% endblock header %}
+{% block content %}
+  <!-- Modern Vocabulary Learning Interface with Golden Theme -->
+  <div class="vocabulary-container" dir="rtl">
+    <div class="theme-toggle">
+      <button id="theme-toggle-btn" class="theme-btn" aria-label="تغییر تم">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+
+    <!-- Header with Progress -->
+    <div class="vocabulary-header animate-slide-in">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-8">
+            <div class="logo-section">
+              <div class="logo-icon">
+                <i class="fas fa-book-open"></i>
+              </div>
+              <div class="logo-text">
+                <h1 class="main-title">آموزش واژگان</h1>
+                <p class="subtitle">یادگیری هوشمند با هوش مصنوعی</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="main-progress-card">
+              <div class="progress-header">
+                <div class="progress-title">
+                  <i class="fas fa-chart-line"></i>
+                  پیشرفت کلی درس
+                </div>
+                <div class="progress-stats">
+                  <span id="mastered-count">0</span> از <span id="total-count">{{ vocabulary_words|length }}</span> کلمه
+                </div>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="overall-progress"></div>
+                </div>
+                <div class="progress-percentage" id="overall-percentage">0%</div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </header>
-
-    <!-- Progress Bar -->
-    <div class="progress-section">
-      <div class="progress-bar-wrapper">
-        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
-        <div class="progress-glow"></div>
       </div>
     </div>
 
-    <!-- Main Lesson Card -->
-    <main class="lesson-card">
-      <div class="card-wrapper">
-        <!-- Word Display Area -->
-        <section class="word-section">
-          <div class="word-container">
-            <div class="word-stars">
-              <span class="star">✨</span>
+    <!-- Main Learning Area -->
+    <div class="learning-area">
+      <div class="container">
+        <div class="row">
+          <!-- Main Word Panel -->
+          <div class="col-lg-8">
+            <div class="main-word-panel animate-panel">
+              <!-- Image Section -->
+              <div class="image-section">
+                <div class="image-container">
+                  <img id="word-image" src="" alt="تصویر کلمه" class="word-image hidden">
+                  <div class="image-placeholder" id="image-placeholder">
+                    <div class="placeholder-icon">
+                      <i class="fas fa-image"></i>
+                    </div>
+                    <div class="placeholder-text">تصویری موجود نیست</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Word Display Section -->
+              <div class="word-section">
+                <div class="word-display">
+                  <h1 id="word-display" class="main-word">در حال بارگذاری...</h1>
+                  <div class="word-pronunciation">
+                    <span class="pronunciation" id="word-pronunciation"></span>
+                  </div>
+                </div>
+
+                <!-- Translation Button & Display -->
+                <div class="translation-section">
+                  <button id="show-translation-button" class="golden-btn btn-secondary">
+                    <i class="fas fa-language"></i>
+                    نمایش ترجمه
+                  </button>
+                  <p id="translation" class="translation-text hidden">
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="translation-content" id="translation-content">در حال بارگذاری...</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Progress Section -->
+              <div class="progress-section">
+                <div class="progress-info">
+                  <div class="progress-label">پیشرفت این کلمه</div>
+                  <div class="attempts-display">
+                    <span class="correct-count"><span id="correct-count">0</span> / 3</span>
+                    <span class="attempts-text"> تلفظ صحیح</span>
+                  </div>
+                </div>
+                <div class="word-progress-container">
+                  <div class="progress-background">
+                    <div class="progress-filler" id="word-progress"></div>
+                  </div>
+                  <div class="progress-milestones">
+                    <span class="milestone" data-value="0">تلاش 1</span>
+                    <span class="milestone" data-value="33">تلاش 2</span>
+                    <span class="milestone" data-value="66">تلاش 3</span>
+                    <span class="milestone" data-value="100">تسلط</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <h1 class="word-display" id="main-word-display">Word</h1>
-
-            <div class="phonetic-container" id="phonetic-container">
-              <div class="phonetic-sound" id="phonetic-display">/</div>
-              <div class="pronunciation-guide">تابع کنید</div>
+            <!-- AI Example Section -->
+            <div id="ai-example" class="example-panel animate-panel hidden">
+              <div class="panel-header">
+                <div class="panel-icon">
+                  <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="panel-title">مثال کاربردی کلمه</div>
+              </div>
+              <div class="example-content">
+                <div id="example-english" class="example-english">
+                  <!-- English example will be loaded here -->
+                </div>
+                <div id="example-translation" class="example-translation">
+                  <!-- Persian translation will be loaded here -->
+                </div>
+              </div>
             </div>
+
+            <!-- AI Feedback Panel -->
+            <div id="ai-feedback" class="feedback-panel animate-panel hidden">
+              <div class="panel-header">
+                <div class="panel-icon">
+                  <i class="fas fa-brain"></i>
+                </div>
+                <div class="panel-title">ارزیابی هوش مصنوعی</div>
+              </div>
+
+              <!-- AI Scores Grid -->
+              <div class="evaluation-grid">
+                <div class="evaluation-card pronunciation-card">
+                  <div class="evaluation-header">
+                    <div class="evaluation-icon">
+                      <i class="fas fa-microphone"></i>
+                    </div>
+                    <div class="evaluation-title">تلفظ</div>
+                  </div>
+                  <div class="evaluation-score">
+                    <span id="pronunciation-score" class="score-value">0%</span>
+                    <div class="score-mini-bar">
+                      <div class="score-mini-fill" id="pronunciation-mini-bar"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="evaluation-card accent-card">
+                  <div class="evaluation-header">
+                    <div class="evaluation-icon">
+                      <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <div class="evaluation-title">لهجه</div>
+                  </div>
+                  <div class="evaluation-score">
+                    <span id="accent-score" class="score-value">0%</span>
+                    <div class="score-mini-bar">
+                      <div class="score-mini-fill" id="accent-mini-bar"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="evaluation-card reading-card">
+                  <div class="evaluation-header">
+                    <div class="evaluation-icon">
+                      <i class="fas fa-book-reader"></i>
+                    </div>
+                    <div class="evaluation-title">خواندن</div>
+                  </div>
+                  <div class="evaluation-score">
+                    <span id="reading-score" class="score-value">0%</span>
+                    <div class="score-mini-bar">
+                      <div class="score-mini-fill" id="reading-mini-bar"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overall Score -->
+              <div class="overall-score-section">
+                <div class="overall-score-header">
+                  <span class="overall-label">امتیاز کلی:</span>
+                  <span id="overall-score-text" class="overall-value">0%</span>
+                </div>
+                <div class="overall-score-bar">
+                  <div class="overall-bar-bg">
+                    <div class="overall-bar-fill" id="overall-score-bar"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- AI Feedback Text -->
+              <div class="feedback-text-section">
+                <p id="feedback-text" class="feedback-text"></p>
+              </div>
+            </div>
+
+            <!-- Status Messages -->
+            <div id="status-message" class="status-message"></div>
           </div>
 
-          <div class="translation-container">
-            <div class="translation-label">🌍 معنی</div>
-            <div class="translation-box" id="translation-display"></div>
-          </div>
-        </section>
-
-        <!-- Audio Controls -->
-        <section class="audio-section">
-          <div class="audio-controls">
-            <button class="audio-btn primary" id="listen-btn">
-              <div class="btn-icon">
-                🎵
-              </div>
-              <div class="btn-text">
-                <div class="btn-label">یک بار گوش کن</div>
-                <div class="btn-subtitle">شنیدن تلفظ دقیق</div>
-              </div>
-              <div class="btn-wave" id="btn-wave">
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-              </div>
-            </button>
-
-            <button class="audio-btn secondary" id="pronounce-btn">
-              <div class="btn-icon">
-                🎤
-              </div>
-              <div class="btn-text">
-                <div class="btn-label">حالا تلفظ کن</div>
-                <div class="btn-subtitle">3 ثانیه وقت داری</div>
-              </div>
-              <div class="recording-circle" id="recording-circle"></div>
-            </button>
-
-            <button class="audio-btn tertiary hidden" id="next-btn">
-              <div class="btn-icon">
-                🚀
-              </div>
-              <div class="btn-text">
-                <div class="btn-label">کلمه بعدی</div>
-                <div class="btn-subtitle">تمرین ادامه</div>
-              </div>
-              <div class="next-arrow">→</div>
-            </button>
-          </div>
-        </section>
-
-        <!-- Recording Status -->
-        <div class="recording-modal hidden" id="recording-modal">
-          <div class="recording-content">
-            <div class="recording-icon">
-              <div class="recording-pulse"></div>
-              <i class="fas fa-microphone"></i>
-            </div>
-            <h3>در حال ضبط...</h3>
-            <p>کلمه را به وضوح تلفظ کنید</p>
-            <div class="recording-timer">
-              <div class="timer-bar" id="timer-bar"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- AI Feedback System -->
-        <div class="feedback-system" id="feedback-system">
-          <div class="feedback-header">
-            <div class="ai-avatar">
-              <div class="avatar-glow"></div>
-              🤖
-            </div>
-            <div class="ai-info">
-              <div class="ai-name">AI Teacher</div>
-              <div class="ai-status">تحلیل تلفظ در حال انجام...</div>
-            </div>
-          </div>
-
-          <div class="feedback-main">
-            <div class="feedback-cards">
-              <!-- Accuracy Card -->
-              <div class="feedback-card accuracy-card">
-                <div class="feedback-icon">
-                  <i id="accuracy-icon" class="fas fa-bullseye"></i>
+          <!-- Control Panel -->
+          <div class="col-lg-4">
+            <!-- Voice Controls -->
+            <div class="control-panel animate-panel">
+              <div class="panel-header">
+                <div class="panel-icon">
+                  <i class="fas fa-microphone"></i>
                 </div>
-                <div class="feedback-content">
-                  <div class="feedback-title">دقت تلفظ</div>
-                  <div class="feedback-value" id="accuracy-value">-</div>
-                </div>
-                <div class="feedback-bar">
-                  <div class="bar-fill" id="accuracy-bar"></div>
-                </div>
+                <div class="panel-title">کنترل صدا</div>
               </div>
 
-              <!-- Speed Card -->
-              <div class="feedback-card speed-card">
-                <div class="feedback-icon">
-                  <i id="speed-icon" class="fas fa-tachometer-alt"></i>
+              <div class="control-buttons">
+                <button id="pronounce-button" class="golden-btn btn-primary control-btn">
+                  <i class="fas fa-volume-up"></i>
+                  <span>پخش تلفظ</span>
+                </button>
+
+                <div class="recording-controls">
+                  <button id="start-speech-button" class="golden-btn btn-primary recording-btn">
+                    <i class="fas fa-circle"></i>
+                    <span>ضبط صدا</span>
+                  </button>
+                  <button id="stop-speech-button" class="golden-btn btn-danger recording-btn hidden">
+                    <i class="fas fa-stop"></i>
+                    <span>توقف</span>
+                  </button>
+                  <button id="play-recording-button" class="golden-btn btn-secondary playback-btn hidden">
+                    <i class="fas fa-play"></i>
+                    <span>شنیدن صدای من</span>
+                  </button>
                 </div>
-                <div class="feedback-content">
-                  <div class="feedback-title">سرعت صحبت</div>
-                  <div class="feedback-value" id="speed-value">-</div>
-                </div>
-                <div class="feedback-bar">
-                  <div class="bar-fill" id="speed-bar"></div>
-                </div>
+
+                <button id="next-word-button" class="golden-btn btn-success next-btn hidden">
+                  <i class="fas fa-arrow-left"></i>
+                  <span>کلمه بعدی</span>
+                </button>
               </div>
 
-              <!-- Fluency Card -->
-              <div class="feedback-card fluency-card">
-                <div class="feedback-icon">
-                  <i id="fluency-icon" class="fas fa-flowing-water"></i>
-                </div>
-                <div class="feedback-content">
-                  <div class="feedback-title">روانی کلمات</div>
-                  <div class="feedback-value" id="fluency-value">-</div>
-                </div>
-                <div class="feedback-bar">
-                  <div class="bar-fill" id="fluency-bar"></div>
+              <!-- Audio Settings -->
+              <div class="settings-section">
+                <div class="setting-item">
+                  <label class="setting-label">سرعت پخش</label>
+                  <select id="speed-select" class="golden-select">
+                    <option value="0.75">آرام</option>
+                    <option value="1" selected>معمولی</option>
+                    <option value="1.25">سریع</option>
+                    <option value="1.5">خیلی سریع</option>
+                  </select>
                 </div>
               </div>
             </div>
 
-            <!-- Overall Feedback -->
-            <div class="overall-feedback">
-              <div class="feedback-message" id="feedback-message">
-                آماده شروع هستید! روی صحبت کردن کلیک کنید
+            <!-- Instructions Panel -->
+            <div class="instructions-panel animate-panel">
+              <div class="panel-header">
+                <div class="panel-icon">
+                  <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="panel-title">راهنما</div>
               </div>
-              <div class="improvement-tips">
-                <span class="tip-icon">💡</span>
-                <span class="tip-text" id="tip-text">نصایح برای بهبود تلفظ</span>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Settings Panel -->
-        <div class="settings-panel">
-          <button class="settings-toggle" id="settings-toggle">
-            <i class="fas fa-cog"></i>
-          </button>
-          <div class="settings-dropdown hidden">
-            <div class="setting-item">
-              <label>سرعت پخش</label>
-              <select id="speed-select">
-                <option value="0.5">بسیار آرام</option>
-                <option value="0.7" selected>آرام</option>
-                <option value="1">معمولی</option>
-                <option value="1.2">سریع</option>
-                <option value="1.5">خیلی سریع</option>
-              </select>
-            </div>
-            <div class="setting-item">
-              <label>نوع صدا</label>
-              <select id="voice-select">
-                <option value="female" selected>زنانه</option>
-                <option value="male">مردانه</option>
-                <option value="young">بچهگانه</option>
-              </select>
-            </div>
-            <div class="setting-item">
-              <label>ریزبانی</label>
-              <select id="difficulty-select">
-                <option value="easy" selected>آسان</option>
-                <option value="medium">متوسط</option>
-                <option value="hard">سخت</option>
-              </select>
+              <div class="instructions-content">
+                <div class="instruction-step">
+                  <div class="step-number">۱</div>
+                  <div class="step-text">کلمه را با دقت بخوانید و تلفظ کنید</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۲</div>
+                  <div class="step-text">از دکمه "ضبط صدا" استفاده کنید</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۳</div>
+                  <div class="step-text">۳ بار تلفظ صحیح برای تسلط کامل</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۴</div>
+                  <div class="step-text">از "نمایش ترجمه" برای یادگیری استفاده کنید</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۵</div>
+                  <div class="step-text">پیشرفت شما ذخیره می‌شود</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </main>
-
-    <!-- Achievement System -->
-    <div class="achievement-notifications" id="achievements">
-      <!-- Achievements will appear here -->
-    </div>
-
-    <!-- Floating Status Messages -->
-    <div class="floating-messages" id="floating-messages">
-      <!-- Success/error messages -->
     </div>
   </div>
 
+  <!-- Loading Overlay -->
+  <div id="ai-loading-overlay" class="loading-overlay hidden">
+    <div class="loading-container">
+      <div class="loading-content">
+        <div class="loading-icon">
+          <i class="fas fa-brain"></i>
+        </div>
+        <div class="loading-title">در حال ارزیابی هوش مصنوعی</div>
+        <div class="loading-subtitle">لطفاً صبر کنید...</div>
+        <div class="loading-animation">
+          <div class="loading-wave">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Modal -->
+  <div id="lesson-results-modal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-trophy"></i>
+          نتایج درس
+        </h2>
+        <button class="modal-close" onclick="closeResultsModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-content">
+        <div class="results-summary">
+          <div class="result-item total-words">
+            <div class="result-icon">
+              <i class="fas fa-list-ul"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="total-words-results">0</div>
+              <div class="result-label">کل کلمات</div>
+            </div>
+          </div>
+
+          <div class="result-item mastered-words">
+            <div class="result-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="mastered-words-results">0</div>
+              <div class="result-label">کلمات تسلط یافته</div>
+            </div>
+          </div>
+
+          <div class="result-item avg-score">
+            <div class="result-icon">
+              <i class="fas fa-star"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="average-score-results">0%</div>
+              <div class="result-label">میانگین امتیاز</div>
+            </div>
+          </div>
+
+          <div class="result-item completion">
+            <div class="result-icon">
+              <i class="fas fa-chart-pie"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="completion-rate-results">0%</div>
+              <div class="result-label">نرخ تکمیل</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="performance-analysis">
+          <h3 class="analysis-title">تحلیل عملکرد</h3>
+          <div class="analysis-grid">
+            <div class="analysis-item">
+              <div class="analysis-label">میانگین تلفظ:</div>
+              <div class="analysis-value" id="avg-pronunciation">0%</div>
+            </div>
+            <div class="analysis-item">
+              <div class="analysis-label">میانگین لهجه:</div>
+              <div class="analysis-value" id="avg-accent">0%</div>
+            </div>
+            <div class="analysis-item">
+              <div class="analysis-label">میانگین خواندن:</div>
+              <div class="analysis-value" id="avg-reading">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button onclick="restartLesson()" class="golden-btn btn-secondary">
+            <i class="fas fa-redo"></i>
+            شروع دوباره
+          </button>
+          <button onclick="closeResultsModal()" class="golden-btn btn-primary">
+            <i class="fas fa-home"></i>
+            بازگشت به درس
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}
+{% block script %}
+  <!-- OverlayScrollbars CSS -->
+  <link rel="stylesheet"
+        type="text/css"
+        href="{% static 'vendor/overlay-scrollbar/css/overlayscrollbars.min.css' %}">
+  <!-- OverlayScrollbars JS -->
+  <script src="{% static 'vendor/overlay-scrollbar/js/overlayscrollbars.min.js' %}"></script>
   <script>
 class VocabularyLearning {
     constructor() {
-        this.currentIndex = 0;
-        // Load words from Django context or fallback to defaults
-        this.words = window.vocabularyWords || [{ "word": "Hello", "translation": "سلام", "phonetic": "/həˈloʊ/" }, { "word": "Computer", "translation": "رایانه", "phonetic": "/kəmˈpjuːtər/" }, { "word": "Beautiful", "translation": "زیبا", "phonetic": "/ˈbjutiːfəl/" }];
+        this.currentWordIndex = 0;
+        this.words = [];
         this.currentWord = null;
+        this.mediaRecorder = null;
+        this.audioChunks = [];
         this.isRecording = false;
-        this.attempts = 0;
-        this.settings = window.vocabularySettings || { max_attempts: 3, skip_after_fail: true, show_translation_on_click: true, enable_audio_practice: true, speed: 1, voice: 'female' };
-        // Set topic name from Django
-        if (window.vocabularyTopic) {
-            document.getElementById('vocab-title').textContent = window.vocabularyTopic;
-        }
+        this.lastRecordingBlob = null;  // Store the last recorded audio for playback
+        this.partId = null;  // Store part ID for API calls
+        this.settings = {
+            speed: 1,
+            voice: 'female'
+        };
+        this.sessionProgress = {
+            pronunciations: [],
+            accents: [],
+            readings: [],
+            totalScores: [],
+            wordsAttempted: new Set()
+        };
     }
 
     async init() {
-        this.setupEventListeners();
-        this.displayWord();
-        this.updateProgress();
-        this.updatePronunciationButton();
+        try {
+            console.log('Initializing VocabularyLearning...');
+            // Apply saved theme first
+            this.applySavedTheme();
+
+            this.loadWords();
+            await this.loadSavedProgress(); // Load saved progress and position from server
+            this.setupEventListeners();
+            this.displayCurrentWord();
+            this.updateOverallProgress();
+            console.log('VocabularyLearning initialization complete');
+        } catch (error) {
+            console.error('Error during initialization:', error);
+            this.showMessage('خطا در راه‌اندازی: ' + error.message, 'error');
+        }
     }
 
+    async loadSavedProgress() {
+        try {
+            if (!this.partId) {
+                console.warn('No part ID available, cannot load progress');
+                return;
+            }
+
+            console.log('Loading saved progress for part:', this.partId);
+
+            const response = await fetch(`/course/part/${this.partId}/vocabulary/progress/`, {
+                method: 'GET',
+                headers: {
+                    'X-CSRFToken': this.getCSRFToken(),
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                console.warn('Failed to load progress:', response.status);
+                return;
+            }
+
+            const progressData = await response.json();
+            console.log('Loaded progress data:', progressData);
+
+            // Apply saved progress to words array
+            const wordProgressMap = progressData.word_progress || {};
+            console.log('Word progress map loaded:', wordProgressMap);
+            let totalMastered = 0;
+            let wordsUpdated = 0;
+
+            this.words.forEach((word, index) => {
+                const wordKey = word.word.toLowerCase().trim();
+                const savedProgress = wordProgressMap[wordKey];
+
+                // Also try exact match as fallback
+                const exactSavedProgress = wordProgressMap[word.word] || savedProgress;
+
+                console.log(`Checking word "${word.word}" (key: "${wordKey}"), has saved progress:`, !!exactSavedProgress);
+
+                if (exactSavedProgress) {
+                    // Update word with saved progress
+                    word.progress = exactSavedProgress.progress || 0;
+                    word.attempts_count = exactSavedProgress.attempts_count || 0;
+                    word.correct_pronunciation_count = exactSavedProgress.correct_pronunciation_count || 0;
+                    word.is_mastered = exactSavedProgress.is_mastered === true; // Explicit false check
+                    word.meaning = exactSavedProgress.meaning || word.meaning;
+
+                    wordsUpdated++;
+                    if (word.is_mastered) {
+                        totalMastered++;
+                        console.log(`✓ Word "${word.word}" marked as mastered with ${exactSavedProgress.correct_pronunciation_count} correct pronunciations`);
+                    }
+
+                    console.log(`Restored progress for "${word.word}": attempts=${word.attempts_count}, correct=${word.correct_pronunciation_count}, mastered=${word.is_mastered}`);
+                } else {
+                    console.log(`✗ No saved progress found for "${word.word}"`);
+                }
+            });
+
+            console.log(`📊 Progress restoration summary: ${wordsUpdated} words updated, ${totalMastered} words mastered out of ${this.words.length} total words`);
+
+            // Load current word index (lesson save point)
+            const savedWordIndex = progressData.current_word_index || 0;
+            if (savedWordIndex > 0 && savedWordIndex < this.words.length) {
+                this.currentWordIndex = savedWordIndex;
+                console.log(`Resumed from word position: ${savedWordIndex} (${this.words[this.currentWordIndex]?.word})`);
+            }
+
+            console.log(`Loaded progress: ${totalMastered} words mastered out of ${this.words.length}, positioned at word ${this.currentWordIndex}`);
+
+        } catch (error) {
+            console.error('Error loading saved progress:', error);
+            // Don't show error to user, just continue without saved progress
+        }
+    }
+
+    loadWords() {
+        try {
+            // Get vocabulary_words from template - may be string or object
+            let vocabularyData = {{ vocabulary_words|tojson|safe }};
+            this.partId = {{ part_id|default:0 }};  // Get part ID from template
+
+            // Handle case where vocabulary_words is a string (needs parsing) or already an object/array
+            if (typeof vocabularyData === 'string') {
+                // Try to parse the string to get the actual data
+                try {
+                    // Remove any surrounding quotes if present and parse as JSON
+                    vocabularyData = vocabularyData.replace(/^["']|["']$/g, '');
+                    if (vocabularyData.startsWith('[') || vocabularyData.startsWith('{')) {
+                        vocabularyData = JSON.parse(vocabularyData);
+                    } else {
+                        // If it's not JSON format, try eval as last resort
+                        vocabularyData = eval(vocabularyData);
+                    }
+                } catch (parseError) {
+                    console.error('Failed to parse vocabulary string:', parseError);
+                    this.showMessage('خطا در پردازش اطلاعات لغات', 'error');
+                    return;
+                }
+            }
+
+            // Ensure vocabularyData is an array
+            if (!Array.isArray(vocabularyData)) {
+                vocabularyData = [vocabularyData];
+            }
+
+            this.words = vocabularyData;
+            console.log('Loaded words:', this.words.length, 'for part:', this.partId, this.words);
+
+            if (this.words.length === 0) {
+                this.showMessage('هیچ لغتی برای این درس یافت نشد. لطفاً با ادمین تماس بگیرید.', 'warning');
+            } else {
+                // Initialize progress tracking for each word
+                this.words.forEach((word, index) => {
+                    if (!word.id) {
+                        word.id = index + 1;  // Assign simple IDs for tracking
+                    }
+                    word.progress = word.progress || 0;
+                    word.correct_pronunciation_count = word.correct_pronunciation_count || 0;
+                    word.attempts_count = word.attempts_count || 0;
+                    word.is_mastered = word.is_mastered || false;
+                    word.pronunciation_scores = word.pronunciation_scores || [];
+                    word.accent_scores = word.accent_scores || [];
+                    word.reading_scores = word.reading_scores || [];
+                });
+            }
+
+            // Don't call updateOverallProgress here - it will be called after loadSavedProgress
+        } catch (error) {
+            console.error('Error loading words:', error);
+            this.showMessage('خطا در بارگذاری لغات: ' + error.message, 'error');
+        }
+    }
+    
     setupEventListeners() {
-      // Listen button
-      document.getElementById('listen-btn').addEventListener('click', () => { this.playWordAudio(); });
+        try {
+            // Theme toggle
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+            }
 
-      // Pronunciation button
-      document.getElementById('pronounce-btn').addEventListener('click', () => {
-        if (!this.isRecording) { this.startRecording(); } else { this.stopRecording(); }
-      });
+            // Settings
+            const confirmSettingsBtn = document.getElementById('confirm-settings');
+            if (confirmSettingsBtn) {
+                confirmSettingsBtn.addEventListener('click', () => {
+                    this.settings.speed = parseFloat(document.getElementById('speed-select').value);
+                    this.settings.voice = document.getElementById('voice-select').value;
+                    this.showMessage('تنظیمات ذخیره شد', 'success');
+                });
+            }
 
-      // Next button
-      if (document.getElementById('next-btn')) {
-        document.getElementById('next-btn').addEventListener('click', () => { this.nextWord(); });
-      }
+            // Word navigation
+            const pronounceBtn = document.getElementById('pronounce-button');
+            if (pronounceBtn) {
+                pronounceBtn.addEventListener('click', () => {
+                    this.playWordAudio();
+                });
+            }
 
-      // Settings toggle
-      document.getElementById('settings-toggle').addEventListener('click', () => {
-        document.getElementById('settings-dropdown').classList.toggle('hidden');
-      });
+            const showTranslationBtn = document.getElementById('show-translation-button');
+            if (showTranslationBtn) {
+                showTranslationBtn.addEventListener('click', () => {
+                    this.toggleTranslation();
+                });
+            }
 
-      // Settings change listeners
-      document.getElementById('speed-select').addEventListener('change', (e) => { this.settings.speed = parseFloat(e.target.value); });
-      document.getElementById('voice-select').addEventListener('change', (e) => { this.settings.voice = e.target.value; });
+            const startSpeechBtn = document.getElementById('start-speech-button');
+            if (startSpeechBtn) {
+                startSpeechBtn.addEventListener('click', () => {
+                    this.startRecording();
+                });
+            }
+
+            const stopSpeechBtn = document.getElementById('stop-speech-button');
+            if (stopSpeechBtn) {
+                stopSpeechBtn.addEventListener('click', () => {
+                    this.stopRecording();
+                });
+            }
+
+            const nextWordBtn = document.getElementById('next-word-button');
+            if (nextWordBtn) {
+                nextWordBtn.addEventListener('click', () => {
+                    this.nextWord();
+                });
+            }
+
+            const playRecordingBtn = document.getElementById('play-recording-button');
+            if (playRecordingBtn) {
+                playRecordingBtn.addEventListener('click', () => {
+                    this.playUserRecording();
+                });
+            }
+
+            console.log('Event listeners setup complete');
+        } catch (error) {
+            console.error('Error setting up event listeners:', error);
+        }
     }
 
-    displayWord() {
-      if (!this.words.length) return;
-      this.currentWord = this.words[this.currentIndex];
-      this.updateUI();
+    toggleTheme() {
+        const body = document.body;
+        const isDark = body.classList.toggle('dark-theme');
+        const themeIcon = document.querySelector('#theme-toggle-btn i');
 
-      // Update word display
-      document.getElementById('main-word-display').textContent = this.currentWord.word;
-      document.getElementById('phonetic-display').textContent = this.currentWord.phonetic;
-      document.getElementById('translation-display').textContent = this.currentWord.translation;
-
-      // Update word counter
-      document.getElementById('current-word').textContent = this.currentIndex + 1;
-      document.getElementById('total-words').textContent = this.words.length;
-
-      this.attempts = 0;
+        if (isDark) {
+            body.classList.remove('light-theme');
+            themeIcon.className = 'fas fa-sun';
+            localStorage.setItem('vocabulary-theme', 'dark');
+            this.showMessage('تم تیره فعال شد', 'info');
+        } else {
+            body.classList.add('light-theme');
+            body.classList.remove('dark-theme');
+            themeIcon.className = 'fas fa-moon';
+            localStorage.setItem('vocabulary-theme', 'light');
+            this.showMessage('تم روشن فعال شد', 'info');
+        }
     }
 
-    updateUI() {
-      // Hide feedback sections
-      ['settings-panel', 'feedback-system', 'recording-modal'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
-    }
+    applySavedTheme() {
+        const savedTheme = localStorage.getItem('vocabulary-theme') || 'light';
+        const body = document.body;
+        const themeIcon = document.querySelector('#theme-toggle-btn i');
 
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-theme');
+            body.classList.remove('light-theme');
+            themeIcon.className = 'fas fa-sun';
+        } else {
+            body.classList.add('light-theme');
+            body.classList.remove('dark-theme');
+            themeIcon.className = 'fas fa-moon';
+        }
+    }
+    
+    displayCurrentWord() {
+        console.log('Displaying current word, words array length:', this.words.length);
+
+        const wordDisplay = document.getElementById('word-display');
+        const translationContent = document.getElementById('translation-content');
+        const pronunciation = document.getElementById('word-pronunciation');
+
+        if (!wordDisplay || !translationContent) {
+            console.error('Required DOM elements not found');
+            return;
+        }
+
+        if (this.words.length === 0) {
+            wordDisplay.textContent = 'هیچ لغتی یافت نشد';
+            translationContent.textContent = 'لطفاً دوباره تلاش کنید';
+            return;
+        }
+
+        this.currentWord = this.words[this.currentWordIndex];
+        console.log('Current word:', this.currentWord);
+
+        wordDisplay.textContent = this.currentWord.word;
+        translationContent.textContent = this.currentWord.meaning;
+        if (pronunciation && this.currentWord.pronunciation) {
+            pronunciation.textContent = `/${this.currentWord.pronunciation}/`;
+        }
+
+        // Update word progress
+        const wordProgress = document.getElementById('word-progress');
+        const correctCount = document.getElementById('correct-count');
+
+        if (wordProgress) {
+            wordProgress.style.width = `${this.currentWord.progress || 0}%`;
+        }
+        if (correctCount) {
+            correctCount.textContent = this.currentWord.correct_pronunciation_count || 0;
+        }
+
+        // Show/hide image
+        const wordImage = document.getElementById('word-image');
+        const imagePlaceholder = document.getElementById('image-placeholder');
+
+        if (wordImage && imagePlaceholder) {
+            if (this.currentWord.image_url) {
+                wordImage.src = this.currentWord.image_url;
+                wordImage.classList.remove('hidden');
+                imagePlaceholder.classList.add('hidden');
+            } else {
+                wordImage.classList.add('hidden');
+                imagePlaceholder.classList.remove('hidden');
+            }
+        }
+
+        // Update button states
+        this.updateButtonStates();
+
+        // Update next button state based on current word progress
+        const nextWordBtn = document.getElementById('next-word-button');
+        if (nextWordBtn) {
+            const hasEnoughAttempts = this.currentWord.attempts_count >= 3;
+
+            if (this.currentWord.is_mastered || hasEnoughAttempts) {
+                // Enable if mastered OR after 3 attempts
+                nextWordBtn.classList.remove('hidden');
+            } else {
+                nextWordBtn.classList.add('hidden');
+            }
+        }
+    }
+    
+    updateButtonStates() {
+        const startButton = document.getElementById('start-speech-button');
+        const stopButton = document.getElementById('stop-speech-button');
+        const playRecordingButton = document.getElementById('play-recording-button');
+
+        if (!startButton || !stopButton) {
+            console.warn('Speech buttons not found');
+            return;
+        }
+
+        if (this.isRecording) {
+            startButton.classList.add('hidden');
+            stopButton.classList.remove('hidden');
+            if (playRecordingButton) playRecordingButton.classList.add('hidden');
+        } else {
+            startButton.classList.remove('hidden');
+            stopButton.classList.add('hidden');
+            // Show play button if we have a recording
+            if (playRecordingButton) {
+                if (this.lastRecordingBlob) {
+                    playRecordingButton.classList.remove('hidden');
+                } else {
+                    playRecordingButton.classList.add('hidden');
+                }
+            }
+        }
+    }
+    
     async playWordAudio() {
-      try {
-        const response = await fetch('/conversations/api/tts/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCsrfToken() },
-          body: JSON.stringify({ text: this.currentWord.word, speaker: this.settings.voice === 'female' ? '24' : '31', sample_rate: 48000 })
+        try {
+            // Use existing audio file if available (uploaded to training.voice)
+            if (this.currentWord.audio_url) {
+                const audio = new Audio(this.currentWord.audio_url);
+                audio.playbackRate = this.settings.speed;
+                audio.play().catch(error => {
+                    console.error('Error playing existing audio:', error);
+                    this.showMessage('خطا در پخش فایل صوتی موجود', 'error');
+                });
+                return;
+            }
+
+            // If no existing audio file, show message that TTS is not available for vocabulary
+            this.showMessage('فایل صوتی این لغت موجود نیست. لطفاً از ادمین سایت درخواست کنید.', 'warning');
+        } catch (error) {
+            console.error('Error playing word audio:', error);
+            this.showMessage('خطا در پخش صدا: ' + error.message, 'error');
+        }
+    }
+    
+    toggleTranslation() {
+        const translation = document.getElementById('translation');
+        if (translation.classList.contains('hidden')) {
+            translation.classList.remove('hidden');
+        } else {
+            translation.classList.add('hidden');
+        }
+    }
+
+    async playUserRecording() {
+        try {
+            if (!this.lastRecordingBlob) {
+                this.showMessage('هیچ صدایی برای پخش وجود ندارد. لطفاً ابتدا کلمه را ضبط کنید.', 'warning');
+                return;
+            }
+
+            // Create audio element from blob and play it
+            const audio = new Audio(URL.createObjectURL(this.lastRecordingBlob));
+            audio.play().catch(error => {
+                console.error('Error playing user recording:', error);
+                this.showMessage('خطا در پخش صدای ضبط شده', 'error');
+            });
+
+            this.showMessage('صدای شما در حال پخش...', 'info');
+
+        } catch (error) {
+            console.error('Error playing user recording:', error);
+            this.showMessage('خطا در پخش صدا: ' + error.message, 'error');
+        }
+    }
+    
+    async startRecording() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            this.mediaRecorder = new MediaRecorder(stream);
+            this.audioChunks = [];
+            
+            this.mediaRecorder.ondataavailable = (event) => {
+                this.audioChunks.push(event.data);
+            };
+            
+            this.mediaRecorder.onstop = () => {
+                this.processRecording();
+            };
+            
+            this.mediaRecorder.start();
+            this.isRecording = true;
+            this.updateButtonStates();
+            this.showMessage('ضبط صدا شروع شد', 'info');
+            
+        } catch (error) {
+            console.error('Error starting recording:', error);
+            this.showMessage('خطا در شروع ضبط صدا', 'error');
+        }
+    }
+    
+    stopRecording() {
+        if (this.mediaRecorder && this.isRecording) {
+            this.mediaRecorder.stop();
+            this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            this.isRecording = false;
+            this.updateButtonStates();
+            this.showMessage('ضبط صدا متوقف شد', 'info');
+        }
+    }
+    
+    async processRecording() {
+        const audioBlob = new Blob(this.audioChunks, { type: 'audio/wav' });
+
+        // Store the audio blob for playback
+        this.lastRecordingBlob = audioBlob;
+
+        const reader = new FileReader();
+
+        reader.onload = async () => {
+            const audioData = reader.result;
+            await this.evaluatePronunciation(audioData);
+        };
+
+        reader.readAsDataURL(audioBlob);
+    }
+    
+    async evaluatePronunciation(audioData) {
+        try {
+            // Show loading overlay immediately
+            this.showAILoading();
+
+            this.showMessage('در حال ارزیابی تلفظ...', 'info');
+
+            // Create FormData for audio upload
+            const formData = new FormData();
+            // Convert base64 audio data to blob
+            const audioBlob = this.dataURLToBlob(audioData);
+            formData.append('audio', audioBlob, 'recording.wav');
+            formData.append('target_word', this.currentWord.word);
+
+            // Make real API call to Django backend
+            const response = await fetch(`/course/part/${this.partId}/vocabulary/evaluate/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.getCSRFToken()
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const evaluationResults = await response.json();
+
+            if (evaluationResults.error) {
+                throw new Error(evaluationResults.error);
+            }
+
+            // Hide loading overlay before showing results
+            this.hideAILoading();
+
+            // Format the results to match our expected structure
+            const formattedResults = this.formatAPIResults(evaluationResults);
+
+            // Show AI feedback
+            this.showAIFeedback(formattedResults);
+            this.updateWordProgress(formattedResults);
+            this.showAIExample();
+
+            // Add to session progress
+            this.sessionProgress.pronunciations.push(formattedResults.pronunciationScore);
+            this.sessionProgress.accents.push(formattedResults.accentScore);
+            this.sessionProgress.readings.push(formattedResults.readingScore);
+            this.sessionProgress.totalScores.push(formattedResults.ai_score);
+            this.sessionProgress.wordsAttempted.add(this.currentWord.word);
+
+            if (formattedResults.is_correct) {
+                this.showMessage('🎉 تلفظ صحیح!', 'success');
+
+                if (formattedResults.is_mastered) {
+                    this.showMessage('🎊 تسلط کامل بر این لغت!', 'success');
+                    setTimeout(() => {
+                        this.nextWord();
+                    }, 2000);
+                }
+            } else {
+                this.showMessage('لطفاً دوباره تلاش کنید', 'warning');
+
+                // Check if user can proceed after 3 attempts
+                if (formattedResults.attempts_count >= 3) {
+                    this.showMessage('شما می‌توانید به لغت بعدی بروید یا ادامه تمرین دهید.', 'info');
+                }
+            }
+
+        } catch (error) {
+            console.error('Error evaluating pronunciation:', error);
+            this.hideAILoading();
+            this.showMessage('خطا در ارزیابی تلفظ: ' + error.message, 'error');
+        }
+    }
+
+    dataURLToBlob(dataURL) {
+        // Convert base64 data URL to blob
+        const arr = dataURL.split(',');
+        const mime = arr[0].match(/:(.*?);/)[1];
+        const bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+            u8arr[n] = bstr.charCodeAt(n);
+        }
+        return new Blob([u8arr], { type: mime });
+    }
+
+    formatAPIResults(apiResults) {
+        // Format API results to match our expected structure
+        // The API returns: { evaluation: {...}, part_score: X, improvement_hints: [...] }
+
+        let evalData;
+        if (apiResults.evaluation && typeof apiResults.evaluation === 'object') {
+            evalData = apiResults.evaluation;
+        } else {
+            evalData = apiResults;
+        }
+
+        // Extract scores from the evaluation data
+        const overallScore = evalData.overall_score || evalData.score || evalData.ai_score || 0.5;
+        const accuracyScore = evalData.accuracy_score || overallScore;
+        const pronunciationScore = evalData.pronunciation_score || accuracyScore;
+        const accentScore = evalData.accent_score || accuracyScore;
+        const readingScore = evalData.reading_score || accuracyScore;
+
+        // Track attempts
+        this.currentWord.attempts_count = (this.currentWord.attempts_count || 0) + 1;
+        this.currentWord.pronunciation_scores.push(pronunciationScore);
+        this.currentWord.accent_scores.push(accentScore);
+        this.currentWord.reading_scores.push(readingScore);
+
+        // Convert score to percentage if needed (since API returns 0-100)
+        const normalizedScore = overallScore > 1 ? overallScore / 100 : overallScore;
+        const isCorrect = normalizedScore >= 0.6;
+
+        if (isCorrect) {
+            this.currentWord.correct_pronunciation_count = (this.currentWord.correct_pronunciation_count || 0) + 1;
+        }
+
+        const mastered = (this.currentWord.correct_pronunciation_count >= 3) ||
+                        (this.currentWord.attempts_count >= 3 && this.currentWord.correct_pronunciation_count >= 2);
+
+        if (mastered) {
+            this.currentWord.is_mastered = true;
+        }
+
+        // Create feedback from API response or generate it
+        let aiFeedback = '';
+        if (evalData.issues) {
+            aiFeedback += evalData.issues + '\n\n';
+        }
+        if (evalData.suggestions) {
+            aiFeedback += 'پیشنهاد‌ها: ' + evalData.suggestions;
+        }
+        if (apiResults.improvement_hints && apiResults.improvement_hints.length > 0) {
+            aiFeedback += '\n\nنکات بهبود:\n' + apiResults.improvement_hints.join('\n');
+        }
+        if (!aiFeedback) {
+            aiFeedback = this.generateAIFeedback(pronunciationScore, accentScore, readingScore, this.currentWord.attempts_count);
+        }
+
+        return {
+            success: true,
+            is_correct: isCorrect,
+            is_mastered: mastered,
+            ai_score: normalizedScore,
+            pronunciationScore: pronunciationScore > 1 ? pronunciationScore / 100 : pronunciationScore,
+            accentScore: accentScore > 1 ? accentScore / 100 : accentScore,
+            readingScore: readingScore > 1 ? readingScore / 100 : readingScore,
+            attempts_count: this.currentWord.attempts_count,
+            correct_pronunciation_count: this.currentWord.correct_pronunciation_count,
+            progress: Math.min(100, (this.currentWord.correct_pronunciation_count / 3) * 100),
+            ai_feedback: aiFeedback
+        };
+    }
+
+    simulateAIEvaluation(audioData) {
+        // Simulate AI evaluation results
+        // In a real implementation, this would be replaced with actual API calls
+        const baseScore = Math.random() * 0.4 + 0.3; // Random between 0.3 and 0.7
+        const pronunciationScore = Math.min(1, baseScore + Math.random() * 0.3);
+        const accentScore = Math.min(1, baseScore + Math.random() * 0.2);
+        const readingScore = Math.min(1, baseScore + Math.random() * 0.4);
+        const overallScore = (pronunciationScore * 0.5 + accentScore * 0.3 + readingScore * 0.2);
+
+        // Track attempts
+        this.currentWord.attempts_count = (this.currentWord.attempts_count || 0) + 1;
+        this.currentWord.pronunciation_scores.push(pronunciationScore);
+        this.currentWord.accent_scores.push(accentScore);
+        this.currentWord.reading_scores.push(readingScore);
+
+        const isCorrect = overallScore >= 0.6;
+        if (isCorrect) {
+            this.currentWord.correct_pronunciation_count = (this.currentWord.correct_pronunciation_count || 0) + 1;
+        }
+
+        const mastered = (this.currentWord.correct_pronunciation_count >= 3) ||
+                        (this.currentWord.attempts_count >= 3 && this.currentWord.correct_pronunciation_count >= 2);
+
+        if (mastered) {
+            this.currentWord.is_mastered = true;
+        }
+
+        return {
+            success: true,
+            is_correct: isCorrect,
+            is_mastered: mastered,
+            ai_score: overallScore,
+            pronunciationScore: pronunciationScore,
+            accentScore: accentScore,
+            readingScore: readingScore,
+            attempts_count: this.currentWord.attempts_count,
+            correct_pronunciation_count: this.currentWord.correct_pronunciation_count,
+            progress: Math.min(100, (this.currentWord.correct_pronunciation_count / 3) * 100),
+            ai_feedback: this.generateAIFeedback(pronunciationScore, accentScore, readingScore, this.currentWord.attempts_count)
+        };
+    }
+
+    generateAIFeedback(pronScore, accScore, readScore, attempts) {
+        let feedback = "";
+
+        if (pronScore >= 0.8 && accScore >= 0.8 && readScore >= 0.8) {
+            feedback = "عالی! تلفظ، لهجه و خواندن شما بسیار خوب است.";
+        } else if (pronScore >= 0.6 && accScore >= 0.6 && readScore >= 0.6) {
+            feedback = "خوب! تلفظ قابل قبولی دارید، اما هنوز جای بهبود وجود دارد.";
+        } else {
+            feedback = "نیاز به بهبود دارید. ";
+
+            if (pronScore < 0.5) {
+                feedback += "تلفظ کلمه را بهتر تمرین کنید. ";
+            }
+            if (accScore < 0.5) {
+                feedback += "به لهجه محلی ایرانی دقت کنید. ";
+            }
+            if (readScore < 0.5) {
+                feedback += "کلمه را واضح‌تر بخوانید. ";
+            }
+        }
+
+        if (attempts >= 3) {
+            feedback += "\n\nشما می‌توانید به لغت بعدی بروید یا دوباره تمرین کنید.";
+        }
+
+        return feedback;
+    }
+
+    showAIExample() {
+        const exampleSection = document.getElementById('ai-example');
+        const exampleContent = document.getElementById('example-content');
+
+        if (!exampleSection || !exampleContent) {
+            console.error('AI example elements not found');
+            return;
+        }
+
+        // Create example content based on the current word
+        const englishExample = this.currentWord.example || `${this.currentWord.word} is a great word to learn.`;
+        const persianTranslation = `${this.currentWord.meaning} کلمه‌ای عالی برای یادگیری است.`;
+
+        exampleContent.innerHTML = `
+            <div class="example-english">${englishExample}</div>
+            <div class="example-translation">${persianTranslation}</div>
+        `;
+
+        exampleSection.classList.remove('hidden');
+    }
+    
+    showAIFeedback(data) {
+        const feedbackDiv = document.getElementById('ai-feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        const aiScoreBar = document.getElementById('ai-score-bar');
+        const aiScoreText = document.getElementById('ai-score-text');
+
+        // Update evaluation grid scores
+        const pronunciationScoreEl = document.getElementById('pronunciation-score');
+        const accentScoreEl = document.getElementById('accent-score');
+        const fluencyScoreEl = document.getElementById('fluency-score');
+
+        if (!feedbackDiv || !feedbackText || !aiScoreBar || !aiScoreText ||
+            !pronunciationScoreEl || !accentScoreEl || !fluencyScoreEl) {
+            console.error('AI feedback elements not found');
+            return;
+        }
+
+        // Update individual scores
+        pronunciationScoreEl.textContent = `${Math.round(data.pronunciationScore * 100)}%`;
+        accentScoreEl.textContent = `${Math.round(data.accentScore * 100)}%`;
+        fluencyScoreEl.textContent = `${Math.round((data.readingScore || 0) * 100)}%`;  // Map AI fluency score to readingScore field
+
+        feedbackText.textContent = data.ai_feedback;
+        aiScoreBar.style.width = `${data.ai_score * 100}%`;
+        aiScoreText.textContent = `${Math.round(data.ai_score * 100)}%`;
+
+        // Set color based on score using new CSS classes
+        const feedbackCard = feedbackDiv.querySelector('.feedback-card');
+        if (feedbackCard) {
+            if (data.ai_score >= 0.7) {
+                feedbackCard.style.borderColor = '#38a169';
+                feedbackCard.style.background = 'linear-gradient(135deg, #f0fff4 0%, #ffffff 100%)';
+            } else if (data.ai_score >= 0.5) {
+                feedbackCard.style.borderColor = '#dd6b20';
+                feedbackCard.style.background = 'linear-gradient(135deg, #fffbf0 0%, #ffffff 100%)';
+            } else {
+                feedbackCard.style.borderColor = '#e53e3e';
+                feedbackCard.style.background = 'linear-gradient(135deg, #fff5f5 0%, #ffffff 100%)';
+            }
+        }
+
+        feedbackDiv.classList.remove('hidden');
+    }
+    
+    async updateWordProgress(data) {
+        this.currentWord.progress = data.progress;
+        this.currentWord.is_mastered = data.is_mastered;
+        this.currentWord.attempts_count = data.attempts_count;
+        this.currentWord.correct_pronunciation_count = data.correct_pronunciation_count;
+        this.currentWord.latest_ai_score = data.ai_score || this.currentWord.latest_ai_score || 0;
+
+        // Update overall progress display
+        this.updateOverallProgress();
+
+        // Update display
+        const progressBar = document.getElementById('word-progress');
+        const correctCount = document.getElementById('correct-count');
+        const nextWordBtn = document.getElementById('next-word-button');
+
+        if (progressBar) {
+            progressBar.style.width = `${data.progress || 0}%`;
+        }
+        if (correctCount) {
+            correctCount.textContent = data.correct_pronunciation_count || 0;
+        }
+
+        // Enable next button after 3 attempts (regardless of correctness) OR mastery
+        const hasEnoughAttempts = data.attempts_count >= 3;
+
+        if (nextWordBtn) {
+            if (data.is_mastered) {
+                // Always enable if mastered
+                nextWordBtn.classList.remove('hidden', 'disabled');
+                if (data.correct_pronunciation_count >= 3) {
+                    this.showMessage('🎊 تسلط کامل! می‌توانید به لغت بعدی بروید.', 'success');
+                } else {
+                    this.showMessage('شما می‌توانید به لغت بعدی بروید یا ادامه تمرین دهید.', 'info');
+                }
+            } else if (hasEnoughAttempts) {
+                // Enable after 3 attempts regardless of score
+                nextWordBtn.classList.remove('hidden', 'disabled');
+                if (data.correct_pronunciation_count >= 3) {
+                    this.showMessage('عالی! تسلط کامل بر این لغت. می‌توانید به لغت بعدی بروید.', 'success');
+                } else {
+                    this.showMessage('شما می‌توانید به لغت بعدی بروید یا ادامه تمرین دهید.', 'info');
+                }
+            } else {
+                // Hide if not enough attempts
+                nextWordBtn.classList.add('hidden');
+            }
+        }
+
+        // Persist word progress to server
+        try {
+            await this.saveWordProgress(data);
+        } catch (error) {
+            console.error('Failed to save word progress:', error);
+            // Don't show error to user, just continue
+        }
+    }
+
+    async saveWordProgress(data) {
+        if (!this.partId) return;
+
+        const payload = {
+            word: this.currentWord.word,
+            progress: data.progress,
+            attempts_count: data.attempts_count,
+            correct_pronunciation_count: data.correct_pronunciation_count,
+            is_mastered: data.is_mastered,
+            meaning: this.currentWord.meaning
+        };
+
+        const response = await fetch(`/course/part/${this.partId}/vocabulary/progress/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.getCSRFToken(),
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
         });
 
-        if (response.ok) {
-          const audioBlob = await response.blob();
-          const audioUrl = URL.createObjectURL(audioBlob);
-          const audio = new Audio(audioUrl);
-          audio.playbackRate = this.settings.speed;
-          await audio.play();
-          this.showToast('صدای کلمه پخش شد', 'info');
+        if (!response.ok) {
+            console.warn('Failed to save word progress to server');
+        } else {
+            console.log('Word progress saved successfully');
         }
-      } catch (error) {
-        console.error('Audio error:', error);
-        this.showToast('خطا در پخش صدا', 'error');
-      }
+    }
+    
+    async nextWord() {
+        if (this.currentWordIndex < this.words.length - 1) {
+            this.currentWordIndex++;
+            console.log(`Moving to next word: index ${this.currentWordIndex}, word "${this.words[this.currentWordIndex]?.word}"`);
+
+            // Save the current word index as save point
+            await this.saveCurrentWordIndex();
+
+            this.displayCurrentWord();
+
+            // Hide AI feedback and example sections and reset next button
+            const aiFeedback = document.getElementById('ai-feedback');
+            const aiExample = document.getElementById('ai-example');
+            const nextWordBtn = document.getElementById('next-word-button');
+
+            if (aiFeedback) {
+                aiFeedback.classList.add('hidden');
+            }
+            if (aiExample) {
+                aiExample.classList.add('hidden');
+            }
+            if (nextWordBtn) {
+                nextWordBtn.classList.add('hidden');
+            }
+        } else {
+            // Save final position (end of lesson) before showing results
+            await this.saveCurrentWordIndex();
+            // Show lesson results
+            this.showLessonResults();
+        }
     }
 
-    async startRecording() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mediaRecorder = new MediaRecorder(stream);
+    async saveCurrentWordIndex() {
+        if (!this.partId) return;
 
-        this.mediaRecorder = mediaRecorder;
-        this.isRecording = true;
-        this.updatePronunciationButton();
+        const payload = {
+            current_word_index: this.currentWordIndex
+        };
 
-        document.getElementById('recording-modal').classList.remove('hidden');
-        this.showToast('ضبط شروع شد...', 'info');
+        try {
+            const response = await fetch(`/course/part/${this.partId}/vocabulary/progress/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.getCSRFToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
 
-        setTimeout(() => { if (this.isRecording) this.stopRecording(mediaRecorder, stream); }, 3000);
-
-      } catch (error) {
-        console.error('Recording error:', error);
-        this.showToast('خطا در دسترسی به میکروفون', 'error');
-      }
+            if (response.ok) {
+                console.log(`✅ Saved current position: word index ${this.currentWordIndex}`);
+            } else {
+                console.warn('Failed to save current word index');
+            }
+        } catch (error) {
+            console.error('Error saving current word index:', error);
+        }
     }
 
-    async stopRecording(mediaRecorder, stream) {
-      if (mediaRecorder && this.isRecording) {
-        mediaRecorder.stop();
-        stream.getTracks().forEach(track => track.stop());
-        document.getElementById('recording-modal').classList.add('hidden');
-        this.isRecording = false;
-        this.updatePronunciationButton();
-        setTimeout(() => this.showRandomFeedback(), 1000);
-      }
+    showLessonResults() {
+        // Calculate lesson statistics
+        const totalWords = this.words.length;
+        const masteredWords = this.words.filter(word => word.is_mastered).length;
+        const totalScoresSum = this.sessionProgress.totalScores.reduce((a, b) => a + b, 0);
+        const averageScore = this.sessionProgress.totalScores.length > 0 ? totalScoresSum / this.sessionProgress.totalScores.length : 0;
+        const completionRate = this.sessionProgress.wordsAttempted.size / totalWords * 100;
+
+        const avgPronunciation = this.sessionProgress.pronunciations.length > 0 ? this.sessionProgress.pronunciations.reduce((a, b) => a + b, 0) / this.sessionProgress.pronunciations.length : 0;
+        const avgAccent = this.sessionProgress.accents.length > 0 ? this.sessionProgress.accents.reduce((a, b) => a + b, 0) / this.sessionProgress.accents.length : 0;
+        const avgReading = this.sessionProgress.readings.length > 0 ? this.sessionProgress.readings.reduce((a, b) => a + b, 0) / this.sessionProgress.readings.length : 0;
+
+        // Update modal elements
+        document.getElementById('total-words-results').textContent = totalWords;
+        document.getElementById('mastered-words-results').textContent = masteredWords;
+        document.getElementById('average-score-results').textContent = Math.round(averageScore * 100) + '%';
+        document.getElementById('completion-rate-results').textContent = Math.round(completionRate) + '%';
+        document.getElementById('avg-pronunciation').textContent = Math.round(avgPronunciation * 100) + '%';
+        document.getElementById('avg-accent').textContent = Math.round(avgAccent * 100) + '%';
+        document.getElementById('avg-reading').textContent = Math.round(avgReading * 100) + '%';
+
+        // Show modal
+        document.getElementById('lesson-results-modal').classList.remove('hidden');
+    }
+    
+    updateOverallProgress() {
+        const masteredWords = this.words.filter(word => word.is_mastered).length;
+        const totalWords = this.words.length;
+        const overallProgress = totalWords > 0 ? (masteredWords / totalWords) * 100 : 0;
+
+        const overallProgressBar = document.getElementById('overall-progress');
+        const masteredCount = document.getElementById('mastered-count');
+        const totalCount = document.getElementById('total-count');
+        const overallPercentage = document.getElementById('overall-percentage');
+
+        if (overallProgressBar) {
+            overallProgressBar.style.width = `${overallProgress}%`;
+        }
+        if (masteredCount) {
+            masteredCount.textContent = masteredWords;
+        }
+        if (totalCount) {
+            totalCount.textContent = totalWords;
+        }
+        if (overallPercentage) {
+            overallPercentage.textContent = `${Math.round(overallProgress)}%`;
+        }
+    }
+    
+    showMessage(message, type) {
+        const statusMessage = document.getElementById('status-message');
+        if (!statusMessage) {
+            console.warn('Status message element not found');
+            return;
+        }
+        
+        statusMessage.textContent = message;
+        statusMessage.className = `status-message ${type}`;
+        
+        // Auto-hide after 5 seconds for non-error messages
+        if (type !== 'error') {
+            setTimeout(() => {
+                if (statusMessage && statusMessage.textContent === message) {
+                    statusMessage.textContent = '';
+                    statusMessage.className = 'status-message';
+                }
+            }, 5000);
+        }
+    }
+    
+    getCSRFToken() {
+        // Get CSRF token from cookie
+        const name = 'csrftoken';
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
     }
 
-    nextWord() {
-      if (this.currentIndex < this.words.length - 1) {
-        this.currentIndex++;
-        this.displayWord();
-      } else {
-        this.showToast('تبریک! درس تکمیل شد 🎉', 'success');
-        setTimeout(() => window.location.href = '/dashboard/lessons/', 2000);
-      }
+    showAILoading() {
+        // Show the AI evaluation loading overlay
+        const loadingOverlay = document.getElementById('ai-loading-overlay');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('hidden');
+        }
     }
 
-    updateProgress() {
-      const progress = this.words.length > 0 ? ((this.currentIndex + this.attempts/3) / this.words.length) * 100 : 0;
-      const progressFill = document.getElementById('progress-fill');
-      if (progressFill) progressFill.style.width = `${progress}%`;
-    }
-
-    updatePronunciationButton() {
-      const button = document.getElementById('pronounce-btn');
-      if (button) {
-        button.innerHTML = this.isRecording ?
-          '<div class="btn-icon">⏹️</div><div class="btn-text"><div class="btn-label">توقف</div><div class="btn-subtitle">ضبط را متوقف کن</div></div>' :
-          '<div class="btn-icon">🎤</div><div class="btn-text"><div class="btn-label">حالا تلفظ کن</div><div class="btn-subtitle">3 ثانیه وقت داری</div></div><div class="recording-circle hidden" id="recording-circle"></div>';
-        button.className = `audio-btn secondary${this.isRecording ? ' recording' : ''}`;
-      }
-    }
-
-    showRandomFeedback() {
-      const outcomes = [
-        { score: 95, title: 'عالی!', message: 'تلفظ کاملاً صحیح بود', icon: 'fas fa-check-circle', type: 'success' },
-        { score: 85, title: 'خوشم اومد!', message: 'خیلی خوب تلفظ کردی', icon: 'fas fa-grin-stars', type: 'success' },
-        { score: 75, title: 'آماده پیشرفت!', message: 'با کمی تمرین بهتر می‌شود', icon: 'fas fa-exclamation-circle', type: 'warning' },
-        { score: 65, title: 'نیاز به تمرکز', message: 'کمی دقت بیشتری نیاز داری', icon: 'fas fa-exclamation-triangle', type: 'warning' },
-        { score: 55, title: 'طیق نمی‌شوی', message: 'بیشتر تلاش کن', icon: 'fas fa-times-circle', type: 'error' }
-      ];
-
-      const outcome = outcomes[Math.floor(Math.random() * outcomes.length)];
-      this.showFeedback(outcome.score, outcome.title, outcome.message, outcome.icon, outcome.type);
-    }
-
-    showFeedback(score, title, message, icon, type) {
-      document.getElementById('feedback-system').classList.remove('hidden');
-      document.getElementById('accuracy-value').textContent = score;
-      document.getElementById('accuracy-bar').style.width = `${score}%`;
-      document.getElementById('speed-value').textContent = Math.floor(80 + Math.random() * 20);
-      document.getElementById('fluency-value').textContent = Math.floor(70 + Math.random() * 25);
-      document.getElementById('feedback-message').textContent = message;
-      document.getElementById('tip-text').textContent = 'برای بهبود: تمرکز روی صداهای پایی و پایانی';
-
-      this.attempts++;
-      if (this.attempts >= 3 && !document.getElementById('next-btn').classList.contains('hidden')) {
-        document.getElementById('next-btn').classList.remove('hidden');
-      }
-    }
-
-    getCsrfToken() {
-        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
-    }
-
-    showToast(message, type) {
-        const toast = document.createElement('div');
-        toast.className = `status-toast ${type}`;
-        toast.textContent = message;
-        document.getElementById('floating-messages').appendChild(toast);
-        setTimeout(() => toast.classList.add('show'), 100);
-        setTimeout(() => {
-            toast.classList.remove('show');
-            setTimeout(() => toast.remove(), 400);
-        }, 3000);
+    hideAILoading() {
+        // Hide the AI evaluation loading overlay
+        const loadingOverlay = document.getElementById('ai-loading-overlay');
+        if (loadingOverlay) {
+            loadingOverlay.classList.add('hidden');
+        }
     }
 }
 
-// Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    const vocabularyApp = new VocabularyLearning();
-    vocabularyApp.init();
+// Modal functions
+function closeResultsModal() {
+    document.getElementById('lesson-results-modal').classList.add('hidden');
+}
+
+function restartLesson() {
+    // Reset all word progress and restart lesson
+    if (typeof vocabularyLearning !== 'undefined') {
+        vocabularyLearning.currentWordIndex = 0;
+        vocabularyLearning.words.forEach(word => {
+            word.progress = 0;
+            word.correct_pronunciation_count = 0;
+            word.attempts_count = 0;
+            word.is_mastered = false;
+            word.pronunciation_scores = [];
+            word.accent_scores = [];
+            word.reading_scores = [];
+        });
+
+        // Reset session progress
+        vocabularyLearning.sessionProgress = {
+            pronunciations: [],
+            accents: [],
+            readings: [],
+            totalScores: [],
+            wordsAttempted: new Set()
+        };
+
+        vocabularyLearning.displayCurrentWord();
+        vocabularyLearning.updateOverallProgress();
+        vocabularyLearning.showMessage('درس دوباره شروع شد!', 'success');
+
+        // Hide results modal
+        closeResultsModal();
+    }
+}
+
+function goToDashboard() {
+    // This would typically redirect to the dashboard
+    // For now, just close the modal and show a message
+    closeResultsModal();
+    if (typeof vocabularyLearning !== 'undefined') {
+        vocabularyLearning.showMessage('می‌توانید از منوی بالا به داشبورد بروید!', 'info');
+    }
+}
+
+// Global variable for the vocabulary learning instance
+let vocabularyLearning;
+
+// Initialize vocabulary learning when page loads
+document.addEventListener('DOMContentLoaded', async () => {
+    vocabularyLearning = new VocabularyLearning();
+    await vocabularyLearning.init();
 });
-
-// Django template variables to JavaScript - after DOM ready
-{% if vocabulary_words %}
-window.vocabularyWords = {{ vocabulary_words|safe }};
-{% else %}
-window.vocabularyWords = [];
-{% endif %}
-
-{% if vocabulary_settings %}
-window.vocabularySettings = {{ vocabulary_settings|safe }};
-{% else %}
-window.vocabularySettings = { max_attempts: 3, skip_after_fail: true, show_translation_on_click: true, enable_audio_practice: true, speed: 1, voice: 'female' };
-{% endif %}
-
-window.vocabularyTopic = "{{ vocabulary_topic|default_if_none:'' }}";
-window.vocabularySummary = "{{ vocabulary_summary|default_if_none:'' }}";
-window.vocabularyIntroduction = "{{ vocabulary_introduction|default_if_none:'' }}";
-
-// Add CSRF token meta tag for AJAX calls
-if (!document.querySelector('meta[name="csrf-token"]')) {
-    const csrfMeta = document.createElement('meta');
-    csrfMeta.name = 'csrf-token';
-    csrfMeta.content = '{{ csrf_token }}';
-    document.head.appendChild(csrfMeta);
-}
-
-// Update header title if topic is available
-if (window.vocabularyTopic) {
-    const titleEl = document.querySelector('.header-title');
-    if (titleEl) {
-        titleEl.textContent = window.vocabularyTopic;
-    }
-}
-
-{% include '_base.html' %}
+  </script>
+{% endblock script %}

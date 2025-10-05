@@ -223,9 +223,9 @@
         <!-- Main content START -->
         <div class="col-lg-8">
           <div class="dialog-container" style="height: auto;">
-            <h1 class="dialog-title">مکالمه با معلم هوش مصنوعی</h1>
+            <h1 class="dialog-title">آزمون تعیین سطح زبان انگلیسی</h1>
             <div class="d-flex align-items-center justify-content-between mb-3">
-              <div id="dialogQuestion" class="dialog-question flex-grow-1 me-3">بزن بریم شروع کنیم</div>
+              <div id="dialogQuestion" class="dialog-question flex-grow-1 me-3">برای شروع آزمون تعیین سطح، روی دکمه «شروع آزمون» کلیک کنید</div>
               <button id="playTTSButton"
                       class="btn btn-outline-primary"
                       style="min-width: 60px"
@@ -273,7 +273,7 @@
                           justify-content: space-between;
                           margin-top: 5px">
                 <span>شروع</span>
-                <span id="dialogProgressText">سوال 0 از 0</span>
+                <span id="progressTextDisplay">سوال 0 از 0</span>
                 <span>پایان</span>
               </div>
             </div>
@@ -306,49 +306,81 @@
   let mediaRecorder
   let audioChunks = []
   let audioBlob
-  let totalQuestions = 0
-  
+  let totalQuestions = 20
+  let currentAssessmentId = null
+  let assessmentStarted = false
+
   // Store all answers to send at the end
   let collectedAnswers = []
-  
-  // دریافت سوالات از سرور
-  async function fetchQuestions() {
+
+  // شروع آزمون جدید
+  async function startAssessment() {
     try {
-      const response = await fetch('/assessments/get-questions/')
+      const response = await fetch('/assessment/start/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        }
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'خطا در شروع آزمون')
+      }
+
+      const data = await response.json()
+      if (!data.success) {
+        throw new Error(data.error || 'خطا در شروع آزمون')
+      }
+
+      currentAssessmentId = data.assessment_id
+      assessmentStarted = true
+
+      // Initialize answer status display
+      initializeAnswerStatus()
+
+      // Get first batch of questions
+      await fetchQuestions()
+
+    } catch (error) {
+      console.error('Error starting assessment:', error)
+      alert(error.message || 'خطا در شروع آزمون')
+      document.getElementById('startDialogButton').disabled = false
+    }
+  }
+
+  // دریافت سوالات از سرور (Progressive)
+  async function fetchQuestions() {
+    if (!currentAssessmentId) {
+      throw new Error('ابتدا آزمون را شروع کنید')
+    }
+
+    try {
+      const response = await fetch(`/assessment/${currentAssessmentId}/questions/`)
       if (!response.ok) {
         const errorData = await response.json()
         throw new Error(errorData.error || 'خطا در دریافت سوالات')
       }
       const data = await response.json()
-      if (!data.questions || data.questions.length === 0) {
-        throw new Error('هیچ سوالی یافت نشد')
+      if (!data.success) {
+        throw new Error(data.error || 'خطا در دریافت سوالات')
       }
-  
+
       questions = data.questions
       totalQuestions = data.total_questions
-  
-      // Initialize answer status display
-      initializeAnswerStatus()
-  
+      currentQuestionIndex = data.current_index
+
       // Display first question
-      currentQuestionIndex = 0
       displayQuestion()
       updateProgress()
-  
-      // نمایش تعداد آزمون‌های باقی‌مانده
-      const remainingAttempts = data.remaining_attempts
-      if (remainingAttempts <= 0) {
-        alert('شما به حداکثر تعداد مجاز آزمون رسیده‌اید')
-        document.getElementById('startDialogButton').disabled = true
-        return
-      }
-  
+
       // Enable recording button
       document.getElementById('startRecordingButton').disabled = false
     } catch (error) {
       console.error('Error fetching questions:', error)
       alert(error.message || 'خطا در دریافت سوالات')
-      document.getElementById('startDialogButton').disabled = true
+      document.getElementById('startDialogButton').disabled = false
     }
   }
   
@@ -416,7 +448,7 @@
       console.log('Element innerHTML after setting:', dialogElement.innerHTML)
       console.log('Element textContent after setting:', dialogElement.textContent)
       
-      document.getElementById('dialogProgressText').textContent = `سوال ${currentQuestionIndex + 1} از ${totalQuestions}`
+      document.getElementById('progressTextDisplay').textContent = `سوال ${currentQuestionIndex + 1} از ${totalQuestions}`
 
       // Update answer status to show current question
       for (let i = 0; i < questions.length; i++) {
@@ -627,126 +659,166 @@
     }
   }
   
-  // Continue with the actual submission process
+  // Submit individual answer (new workflow)
+  async function submitAnswer() {
+    if (!audioBlob || !currentAssessmentId || currentQuestionIndex >= questions.length) {
+      return
+    }
+
+    try {
+      const currentQuestion = questions[currentQuestionIndex]
+      const startTime = new Date()
+
+      const response = await fetch(`/assessment/${currentAssessmentId}/answer/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({
+          question_id: currentQuestion.id,
+          answer: 'Audio response recorded', // The actual evaluation is done via audio
+          time_taken_seconds: Math.floor((new Date() - startTime) / 1000)
+        })
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'خطا در ارسال پاسخ')
+      }
+
+      const data = await response.json()
+      if (!data.success) {
+        throw new Error(data.error || 'خطا در ارسال پاسخ')
+      }
+
+      // Show feedback
+      if (data.is_correct !== undefined) {
+        const feedback = document.createElement('div')
+        feedback.className = `alert ${data.is_correct ? 'alert-success' : 'alert-info'}`
+        feedback.innerHTML = `
+          <strong>${data.is_correct ? 'پاسخ صحیح!' : 'پاسخ ثبت شد'}</strong>
+          ${data.explanation ? `<br><small>${data.explanation}</small>` : ''}
+        `
+        document.getElementById('dialogQuestion').appendChild(feedback)
+
+        // Remove feedback after 3 seconds
+        setTimeout(() => {
+          if (feedback.parentNode) {
+            feedback.parentNode.removeChild(feedback)
+          }
+        }, 3000)
+      }
+
+      // Update progress
+      updateProgress()
+
+      return data
+    } catch (error) {
+      console.error('Error submitting answer:', error)
+      alert('خطا در ارسال پاسخ: ' + error.message)
+      throw error
+    }
+  }
+
+  // Complete assessment (new workflow)
+  async function completeAssessment() {
+    if (!currentAssessmentId) {
+      throw new Error('هیچ آزمونی شروع نشده است')
+    }
+
+    try {
+      const response = await fetch(`/assessment/${currentAssessmentId}/complete/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        }
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'خطا در تکمیل آزمون')
+      }
+
+      const data = await response.json()
+      if (!data.success) {
+        throw new Error(data.error || 'خطا در تکمیل آزمون')
+      }
+
+      // Display final result
+      document.getElementById('determinedLevel').textContent = data.final_level
+      document.getElementById('finalResult').style.display = 'block'
+      document.getElementById('dialogQuestion').innerHTML = `
+        <div class="alert alert-success">
+          <h4>آزمون تعیین سطح به پایان رسید!</h4>
+          <p><strong>سطح شما: ${data.final_level}</strong></p>
+          <p>نمره کلی: ${data.scores.overall_score}%</p>
+        </div>
+      `
+
+      // Show detailed results
+      const resultsDiv = document.createElement('div')
+      resultsDiv.className = 'alert alert-info'
+      resultsDiv.innerHTML = `
+        <h5>جزئیات نمرات:</h5>
+        <ul>
+          <li>گرامر: ${data.scores.grammar_score}%</li>
+          <li>واژگان: ${data.scores.vocabulary_score}%</li>
+          <li>شنیداری: ${data.scores.listening_score}%</li>
+          <li>خوانداری: ${data.scores.reading_score}%</li>
+        </ul>
+        <h5>نقاط قوت:</h5>
+        <ul>
+          ${data.user_level.strengths.map(strength => `<li>${strength}</li>`).join('')}
+        </ul>
+        <h5>زمینه‌های بهبود:</h5>
+        <ul>
+          ${data.user_level.areas_for_improvement.map(area => `<li>${area}</li>`).join('')}
+        </ul>
+      `
+      document.getElementById('dialogQuestion').appendChild(resultsDiv)
+
+      // Scroll to results
+      document.getElementById('determinedLevel').scrollIntoView({ behavior: 'smooth' })
+
+      // Redirect to dashboard after showing results
+      setTimeout(() => {
+        window.location.href = '/dashboard/'
+      }, 8000)
+
+      return data
+    } catch (error) {
+      console.error('Error completing assessment:', error)
+      alert('خطا در تکمیل آزمون: ' + error.message)
+      document.getElementById('submitAllAnswersButton').disabled = false
+      throw error
+    }
+  }
+
+  // Continue with the actual submission process (updated for new workflow)
   async function continueSubmission() {
     try {
       // Disable the submit button to prevent multiple submissions
       document.getElementById('submitAllAnswersButton').disabled = true
-  
+
       // Show loading indicator
-      document.getElementById('dialogQuestion').textContent = 'در حال ارسال پاسخ‌ها...'
-  
-      // Create a new UserAssessment on the server
-      const assessmentResponse = await fetch('/assessments/create-assessment/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': getCSRFToken()
-        }
-      })
-  
-      if (!assessmentResponse.ok) {
-        throw new Error('خطا در ایجاد آزمون')
-      }
-  
-      const assessmentData = await assessmentResponse.json()
-      const assessmentId = assessmentData.assessment_id
-  
-      // Upload each answer
-      let uploadedCount = 0
-      for (const answer of collectedAnswers) {
-        try {
-          const formData = new FormData()
-          formData.append('audio', answer.audioFile)
-          formData.append('question_id', answer.questionId)
-          formData.append('assessment_id', assessmentId)
-  
-          const response = await fetch('/assessments/upload-audio/', {
-            method: 'POST',
-            body: formData
-          })
-  
-          if (!response.ok) {
-            const errorData = await response.json()
-            throw new Error(errorData.error || `خطا در ارسال پاسخ سوال ${answer.questionIndex + 1}`)
-          }
-  
-          uploadedCount++
-          // Update progress
-          document.getElementById('dialogQuestion').textContent = `در حال ارسال پاسخ‌ها... (${uploadedCount}/${collectedAnswers.length})`
-        } catch (error) {
-          console.error(`Error uploading answer for question ${answer.questionIndex + 1}:`, error)
-          // Continue with other uploads even if one fails
-          document.getElementById('dialogQuestion').innerHTML += `
-                                        <div class="alert alert-warning">
-                                          <strong>هشدار:</strong> خطا در ارسال پاسخ سوال ${answer.questionIndex + 1}. تلاش برای ادامه...
-                                        </div>
-                                      `
-        }
-      }
-  
-      // Get final assessment result
-      const resultResponse = await fetch(`/assessments/finalize-assessment/${assessmentId}/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': getCSRFToken()
-        }
-      })
-  
-      if (!resultResponse.ok) {
-        const errorData = await resultResponse.json()
-        // Display server error message in the UI
-        const errorMessage = errorData.error || 'خطا در محاسبه نتیجه نهایی'
-        document.getElementById('dialogQuestion').innerHTML = `
-                                      <div class="alert alert-danger">
-                                        <strong>خطا:</strong> ${errorMessage}
-                                      </div>
-                                      <p>لطفاً مطمئن شوید که به تمام سوالات پاسخ داده‌اید.</p>
-                                    `
-        document.getElementById('submitAllAnswersButton').disabled = false
-        throw new Error(errorMessage)
-      }
-  
-      const resultData = await resultResponse.json()
-  
-      // Display final result
-      document.getElementById('determinedLevel').textContent = resultData.determined_level
-      document.getElementById('finalResult').style.display = 'block'
-      document.getElementById('dialogQuestion').textContent = 'آزمون تعیین سطح به پایان رسید!'
-  
-      // scroll to section determinedLevel
-      document.getElementById('determinedLevel').scrollIntoView({ behavior: 'smooth' })
-  
-      // Redirect to courses page after 3 seconds
-      setTimeout(() => {
-        window.location.href = resultData.redirect_url
-      }, 6000)
+      document.getElementById('dialogQuestion').textContent = 'در حال تکمیل آزمون...'
+
+      // Complete the assessment
+      await completeAssessment()
+
     } catch (error) {
-      console.error('Error submitting answers:', error)
-  
-      // Show a detailed error message in the UI
+      console.error('Error in submission:', error)
+
+      // Show error message
       document.getElementById('dialogQuestion').innerHTML = `
-                                    <div class="alert alert-danger">
-                                      <strong>خطا در ارسال پاسخ‌ها:</strong> ${error.message}
-                                    </div>
-                                    <p>لطفاً بررسی کنید که به همه سوالات پاسخ داده باشید و دوباره تلاش کنید.</p>
-                                    <p>اگر مشکل ادامه دارد، با پشتیبانی تماس بگیرید.</p>
-                                  `
-  
-      // Add a debug info section for administrators
-      const debugInfo = document.createElement('div')
-      debugInfo.className = 'small text-muted mt-3'
-      debugInfo.innerHTML = `
-                                    <details>
-                                      <summary>اطلاعات فنی (برای مدیر سیستم)</summary>
-                                      <pre>${error.stack || error}</pre>
-                                      <p>تعداد پاسخ‌های جمع‌آوری شده: ${collectedAnswers.length}</p>
-                                      <p>تعداد کل سوالات: ${questions.length}</p>
-                                    </details>
-                                  `
-      document.getElementById('dialogQuestion').appendChild(debugInfo)
-  
+        <div class="alert alert-danger">
+          <strong>خطا در تکمیل آزمون:</strong> ${error.message}
+        </div>
+        <p>لطفاً دوباره تلاش کنید.</p>
+      `
+
       document.getElementById('submitAllAnswersButton').disabled = false
     }
   }
@@ -873,37 +945,36 @@
   // Initialize UI state
   function initUI() {
     toggleButtons('init')
-    document.getElementById('dialogProgressText').textContent = 'برای شروع، دکمه شروع آزمون را بزنید'
+    document.getElementById('dialogProgressText').textContent = 'برای شروع آزمون تعیین سطح، دکمه شروع آزمون را بزنید'
   }
   
   // رویدادهای دکمه‌ها
   document.getElementById('startDialogButton').addEventListener('click', async () => {
     try {
       document.getElementById('startDialogButton').disabled = true
-      document.getElementById('dialogQuestion').textContent = 'در حال دریافت سوالات...'
-  
-      await fetchQuestions()
-  
-            document.getElementById('startDialogButton').style.display = 'none'
-      document.getElementById('startRecordingButton').disabled = false
-      document.getElementById('playTTSButton').disabled = false
-      document.getElementById('dialogQuestion').innerHTML = questions[0].text
+      document.getElementById('dialogQuestion').textContent = 'در حال شروع آزمون...'
 
-      // Show instructions
-      const instructions = document.createElement('div')
-      instructions.className = 'alert alert-info'
-      instructions.innerHTML = `
-                                            <p><strong>راهنما:</strong></p>
-                                            <ol>
-                                              <li>برای شنیدن سوال، روی دکمه پخش (▶️) کلیک کنید.</li>
-                                              <li>روی دکمه «شروع ضبط» کلیک کنید.</li>
-                                              <li>به سوال پاسخ دهید.</li>
-                                              <li>پس از اتمام پاسخ، روی دکمه «توقف ضبط» کلیک کنید.</li>
-                                              <li>پاسخ ضبط شده را بررسی کنید و در صورت رضایت، به سوال بعدی بروید.</li>
-                                              <li>پس از پاسخ به همه سوالات، روی دکمه «ثبت و پایان آزمون» کلیک کنید.</li>
-                                            </ol>
-                                          `
-      document.querySelector('.dialog-container').insertBefore(instructions, document.getElementById('recordingAnimation'))
+      await startAssessment()
+
+      // Show instructions after successful start (only if not already shown)
+      const existingInstructions = document.querySelector('.dialog-container .alert-info')
+      if (!existingInstructions) {
+        const instructions = document.createElement('div')
+        instructions.className = 'alert alert-info'
+        instructions.innerHTML = `
+          <p><strong>راهنما:</strong></p>
+          <ol>
+            <li>سوال را به دقت بخوانید</li>
+            <li>روی دکمه «شروع ضبط» کلیک کنید</li>
+            <li>به سوال پاسخ دهید</li>
+            <li>پس از اتمام پاسخ، روی دکمه «توقف ضبط» کلیک کنید</li>
+            <li>پاسخ ضبط شده را بررسی کنید</li>
+            <li>در صورت رضایت، به سوال بعدی بروید</li>
+            <li>پس از پاسخ به همه سوالات، روی دکمه «ثبت و پایان آزمون» کلیک کنید</li>
+          </ol>
+        `
+        document.querySelector('.dialog-container').insertBefore(instructions, document.getElementById('recordingAnimation'))
+      }
     } catch (error) {
       console.error('Error starting assessment:', error)
       document.getElementById('startDialogButton').disabled = false

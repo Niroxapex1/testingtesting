@@ -28,10 +28,15 @@ class LessonsAdmin(admin.ModelAdmin):
 
 @admin.register(PartsModel)
 class PartsAdmin(admin.ModelAdmin):
-    list_display = ('title', 'lesson', 'type_part', 'order')
-    list_filter = ('type_part', 'created_at')
+    list_display = ('title', 'lesson', 'course', 'type_part', 'order')
+    list_filter = ('type_part', 'lesson__course', 'created_at')
     search_fields = ('title',)
     ordering = ('lesson', 'order')
+
+    def course(self, obj):
+        return obj.lesson.course.title
+    course.short_description = 'Course'
+    course.admin_order_field = 'lesson__course__title'
 
     def get_readonly_fields(self, request, obj=None):
         if obj:  # Editing an existing object

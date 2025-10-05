@@ -1,1126 +1,729 @@
-{% extends "_base.html" %}
+{% extends "base.html" %}
 {% load static %}
+{% load dashboard_tags %}
+
+{% block title %}آموزش گرامر | زبان‌آموز{% endblock %}
+
 {% block header %}
   {% include "include/header_lesson.html" %}
 {% endblock header %}
 {% block content %}
-  <!-- Modern Grammar Learning Interface -->
-  <div class="grammar-learning-container" dir="rtl">
+  <!-- Dynamic Grammar Learning Interface with Neon/Future Theme -->
+  <div class="vocabulary-container neon-future-theme" dir="rtl">
+    <div class="theme-toggle">
+      <button id="theme-toggle-btn" class="theme-btn" aria-label="تغییر تم">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+
     <!-- Header with Progress -->
-    <div class="learning-header">
+    <div class="vocabulary-header animate-slide-in">
       <div class="container">
         <div class="row align-items-center">
-          <div class="col-md-8">
-            <div class="learning-info">
-              <h4 class="learning-title">
-                <i class="fas fa-graduation-cap text-primary"></i>
-                {{ part.title }}
-              </h4>
-              <p class="learning-subtitle">{{ part.description }}</p>
-              {% if part.content_data.introduction %}
-              <div class="ai-introduction">
-                {% if part.content_data.introduction.hook %}
-                <div class="hook-question">
-                  <i class="fas fa-lightbulb text-warning"></i>
-                  {{ part.content_data.introduction.hook }}
-                </div>
-                {% endif %}
-                {% if part.content_data.introduction.learning_objective %}
-                <div class="learning-objective">
-                  <strong>هدف یادگیری:</strong> {{ part.content_data.introduction.learning_objective }}
-                </div>
-                {% endif %}
+          <div class="col-lg-8">
+            <div class="logo-section">
+              <div class="logo-icon">
+                <i class="fas fa-book-open"></i>
               </div>
-              {% endif %}
+              <div class="logo-text">
+                <h1 class="main-title">آموزش گرامر</h1>
+                <p class="subtitle">یادگیری هوشمند گرامر با هوش مصنوعی</p>
+              </div>
             </div>
           </div>
-          <div class="col-md-4">
-            <div class="overall-progress-card">
-              <div class="progress-info">
-                <span class="progress-label">پیشرفت کلی</span>
-                <span class="progress-numbers">
-                  <span id="mastered-count">0</span>/<span id="total-count">{{ part.content_data.rules|length }}</span>
-                </span>
-              </div>
-              <div class="modern-progress">
-                <div class="progress-track">
-                  <div class="progress-fill" id="overall-progress"></div>
+          <div class="col-lg-4">
+            <div class="main-progress-card">
+              <div class="progress-header">
+                <div class="progress-title">
+                  <i class="fas fa-chart-line"></i>
+                  پیشرفت کلی درس
                 </div>
+                <div class="progress-stats">
+                  <span id="mastered-count">0</span> از <span id="total-count">{{ grammar_lessons|length }}</span> درس گرامر
+                </div>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="overall-progress"></div>
+                </div>
+                <div class="progress-percentage" id="overall-percentage">0%</div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
+
     <!-- Main Learning Area -->
-    <div class="learning-main">
+    <div class="learning-area">
       <div class="container">
-        <!-- Instructions -->
-        <div class="row mb-4">
-          <div class="col-12">
-            <div class="settings-card" role="alert">
-              <i class="fas fa-info-circle"></i>
-              <strong>راهنمای استفاده:</strong>
-              <ul class="mb-0 mt-2">
-                <li>قواعد گرامر را به ترتیب مطالعه کنید</li>
-                <li>برای هر قاعده، مثال‌ها و تمرین‌ها را بررسی کنید</li>
-                <li>در صورت نیاز از بخش پرسش و پاسخ استفاده کنید</li>
-              </ul>
-            </div>
-          </div>
-        </div>
         <div class="row">
-          <!-- Settings Sidebar -->
-          <div class="col-md-3">
-            <div class="settings-card">
-              <div class="settings-header">
-                <i class="fas fa-cog text-primary"></i>
-                <span>تنظیمات</span>
-              </div>
-              <div class="settings-body">
-                <div class="setting-group">
-                  <label class="setting-label">سرعت پخش</label>
-                  <select id="speed-select" class="modern-select">
-                    <option value="0.5">آرام</option>
-                    <option value="1" selected>معمولی</option>
-                    <option value="1.5">تند</option>
-                    <option value="2">خیلی تند</option>
-                  </select>
+          <!-- Main Grammar Panel -->
+          <div class="col-lg-8">
+            <!-- No Data Message (shown when no teacher content exists) -->
+            <div id="no-data-message" class="main-word-panel animate-panel" style="display: none;">
+              <div class="grammar-display-section">
+                <div class="no-data-header">
+                  <div class="no-data-icon">
+                    <i class="fas fa-book-reader"></i>
+                  </div>
+                  <h1 class="no-data-title">دروسی یافت نشد</h1>
                 </div>
-                <div class="setting-group">
-                  <label class="setting-label">نوع صدا</label>
-                  <select id="voice-select" class="modern-select">
-                    <option value="female" selected>زنانه</option>
-                    <option value="male">مردانه</option>
-                  </select>
+                <div class="no-data-content">
+                  <p class="no-data-text">
+                    هیچ درسی برای این بخش آپلود نشده است. لطفاً از دستورالعمل‌ها استفاده کنید و دروس را آپلود کنید.
+                  </p>
+                  <div class="no-data-instructions">
+                    <div class="instruction-item">
+                      <i class="fas fa-file-pdf"></i>
+                      <span>فایل‌های PDF آپلود کنید</span>
+                    </div>
+                    <div class="instruction-item">
+                      <i class="fas fa-images"></i>
+                      <span>تصاویر آموزشی اضافه کنید</span>
+                    </div>
+                    <div class="instruction-item">
+                      <i class="fas fa-file-alt"></i>
+                      <span>متن‌های گرامری بنویسید</span>
+                    </div>
+                  </div>
                 </div>
-                <button id="confirm-settings" class="settings-btn">
-                  <i class="fas fa-check"></i>
-                  اعمال تنظیمات
-                </button>
-                <a href="{% url 'assessments:grammar-progress' season_id=season.id %}"
-                   class="settings-btn mt-3">
-                  <i class="fas fa-chart-line"></i>
-                  پیشرفت گرامر
-                </a>
               </div>
             </div>
+
+
+
+            <!-- Grammar Content Container - Dynamically Populated -->
+            <div id="grammar-content-container"></div>
           </div>
-          <!-- Grammar Learning Area -->
-          <div class="col-md-9">
-            <div class="grammar-learning-card">
-              <!-- Grammar Rules Section -->
-              <div class="rules-section">
-                <div class="section-header">
-                  <h3 class="section-title">
-                    <i class="fas fa-book text-primary"></i>
-                    قواعد گرامر
-                  </h3>
+
+          <!-- Control Panel -->
+          <div class="col-lg-4">
+            <!-- Voice Controls -->
+            <div class="control-panel animate-panel">
+              <div class="panel-header">
+                <div class="panel-icon">
+                  <i class="fas fa-microphone"></i>
                 </div>
-                <div id="rules-container">
-                  <!-- Rules will be loaded here -->
-                  <div class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status">
-                      <span class="visually-hidden">در حال بارگذاری...</span>
-                    </div>
-                    <p class="mt-3 text-muted">در حال بارگذاری قواعد گرامر...</p>
-                  </div>
-                </div>
+                <div class="panel-title">کنترل صوتی</div>
               </div>
-              <!-- Examples Section -->
-              <div class="examples-section">
-                <div class="section-header">
-                  <h3 class="section-title">
-                    <i class="fas fa-lightbulb text-success"></i>
-                    مثال‌ها و کاربردها
-                  </h3>
-                </div>
-                <div id="examples-container">
-                  <!-- Examples will be loaded here -->
-                </div>
-              </div>
-              <!-- Exercises Section -->
-              <div class="exercises-section">
-                <div class="section-header">
-                  <h3 class="section-title">
-                    <i class="fas fa-pencil-alt text-warning"></i>
-                    تمرین‌ها
-                  </h3>
-                </div>
-                <div id="exercises-container">
-                  <!-- Exercises will be loaded here -->
-                </div>
-              </div>
-              <!-- Q&A Section -->
-              {% if part.content_data.qa_enabled %}
-              <div class="qa-section">
-                <div class="section-header">
-                  <h3 class="section-title">
-                    <i class="fas fa-comments text-info"></i>
-                    پرسش و پاسخ
-                  </h3>
-                </div>
-                <div class="qa-container">
-                  <div class="mb-3">
-                    <label for="question-input" class="form-label fw-bold">
-                      سوال خود را بپرسید
-                    </label>
-                    <textarea id="question-input" class="form-control" rows="3"
-                              placeholder="هر سوالی درباره این قاعده گرامر دارید، بپرسید..."></textarea>
-                  </div>
-                  <div class="text-center">
-                    <button id="ask-question" class="btn btn-info">
-                      <i class="fas fa-search"></i>
-                      پرسیدن سوال
-                    </button>
-                  </div>
-                  <div id="qa-response" class="mt-3" style="display: none;">
-                    <div class="alert alert-info">
-                      <h6><i class="fas fa-robot"></i> پاسخ هوش مصنوعی</h6>
-                      <div id="ai-answer"></div>
+
+              <div class="control-buttons">
+                <button id="pronounce-button" class="golden-btn btn-primary control-btn">
+                  <i class="fas fa-volume-up"></i>
+                  <span>پخش توضیحات</span>
+                </button>
+
+                <div id="voice-recorder-section" class="voice-recorder-section">
+                  <button id="start-voice-recording" class="golden-btn btn-warning recording-btn">
+                    <i class="fas fa-microphone"></i>
+                    <span>ضبط سوال صوتی</span>
+                  </button>
+                  <button id="stop-voice-recording" class="golden-btn btn-danger recording-btn hidden">
+                    <i class="fas fa-stop-circle"></i>
+                    <span>توقف ضبط</span>
+                  </button>
+                  <div id="recording-status" class="recording-status hidden">
+                    <div class="recording-indicator">
+                      <div class="recording-pulse"></div>
+                      <span>در حال ضبط...</span>
                     </div>
                   </div>
                 </div>
+
+                <button id="start-practice-button" class="golden-btn btn-success next-btn">
+                  <i class="fas fa-play"></i>
+                  <span>شروع تمرین</span>
+                </button>
+
+                <button id="next-lesson-button" class="golden-btn btn-success next-btn hidden">
+                  <i class="fas fa-arrow-left"></i>
+                  <span>درس بعدی</span>
+                </button>
               </div>
-              {% endif %}
+
+              <!-- Audio Settings -->
+              <div class="settings-section">
+                <div class="setting-item">
+                  <label class="setting-label">سرعت پخش</label>
+                  <select id="speed-select" class="golden-select">
+                    <option value="0.75">آرام</option>
+                    <option value="1" selected>معمولی</option>
+                    <option value="1.25">سریع</option>
+                    <option value="1.5">خیلی سریع</option>
+                  </select>
+                </div>
+                <div class="setting-item">
+                  <label class="setting-label">نوع صدا (TTS)</label>
+                  <select id="voice-select" class="golden-select">
+                    <option value="alloy" selected>زن (بریتیش)</option>
+                    <option value="onyx">مرد (بریتیش)</option>
+                    <option value="nova">زن (آمریکایی)</option>
+                    <option value="echo">مرد (آمریکایی)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instructions Panel -->
+            <div class="instructions-panel animate-panel">
+              <div class="panel-header">
+                <div class="panel-icon">
+                  <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="panel-title">راهنما</div>
+              </div>
+
+              <div class="instructions-content">
+                <div class="instruction-step">
+                  <div class="step-number">۱</div>
+                  <div class="step-text">قانون گرامر را با دقت مطالعه کنید</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۲</div>
+                  <div class="step-text">توضیحات صوتی را گوش دهید</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۳</div>
+                  <div class="step-text">سؤالات خود را بپرسید</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۴</div>
+                  <div class="step-text">تمرین‌ها را انجام دهید</div>
+                </div>
+                <div class="instruction-step">
+                  <div class="step-number">۵</div>
+                  <div class="step-text">از بازخورد هوش مصنوعی استفاده کنید</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Loading Overlay -->
+  <div id="ai-loading-overlay" class="loading-overlay hidden">
+    <div class="loading-container">
+      <div class="loading-content">
+        <div class="loading-icon">
+          <i class="fas fa-brain"></i>
+        </div>
+        <div class="loading-title">در حال ارزیابی هوش مصنوعی</div>
+        <div class="loading-subtitle">لطفاً صبر کنید...</div>
+        <div class="loading-animation">
+          <div class="loading-wave">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Modal -->
+  <div id="lesson-results-modal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-trophy"></i>
+          نتایج درس گرامر
+        </h2>
+        <button class="modal-close" onclick="closeResultsModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-content">
+        <div class="results-summary">
+          <div class="result-item total-lessons">
+            <div class="result-icon">
+              <i class="fas fa-list-ul"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="total-lessons-results">0</div>
+              <div class="result-label">کل دروس</div>
+            </div>
+          </div>
+
+          <div class="result-item mastered-lessons">
+            <div class="result-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="mastered-lessons-results">0</div>
+              <div class="result-label">دروس تسلط یافته</div>
+            </div>
+          </div>
+
+          <div class="result-item questions-answered">
+            <div class="result-icon">
+              <i class="fas fa-question"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="questions-answered-results">0</div>
+              <div class="result-label">سؤالات پاسخ داده</div>
+            </div>
+          </div>
+
+          <div class="result-item completion">
+            <div class="result-icon">
+              <i class="fas fa-chart-pie"></i>
+            </div>
+            <div class="result-data">
+              <div class="result-number" id="completion-rate-results">0%</div>
+              <div class="result-label">نرخ تکمیل</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="performance-analysis">
+          <h3 class="analysis-title">تحلیل عملکرد</h3>
+          <div class="analysis-grid">
+            <div class="analysis-item">
+              <div class="analysis-label">سؤالات درست:</div>
+              <div class="analysis-value" id="correct-questions">0 از 0</div>
+            </div>
+            <div class="analysis-item">
+              <div class="analysis-label">سؤالات پرسیده:</div>
+              <div class="analysis-value" id="questions-asked">0</div>
+            </div>
+            <div class="analysis-item">
+              <div class="analysis-label">زمان صرف شده:</div>
+              <div class="analysis-value" id="time-spent">-- دقیقه</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button onclick="restartLesson()" class="golden-btn btn-secondary">
+            <i class="fas fa-redo"></i>
+            شروع دوباره
+          </button>
+          <button onclick="closeResultsModal()" class="golden-btn btn-primary">
+            <i class="fas fa-home"></i>
+            بازگشت به درس
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock content %}
-
 {% block extra_css %}
-<style>
-/* AI Introduction Styles */
-.ai-introduction {
-  margin-top: 15px;
-}
-
-.hook-question {
-  background: rgba(255, 193, 7, 0.1);
-  border: 1px solid rgba(255, 193, 7, 0.3);
-  border-radius: 8px;
-  padding: 10px 15px;
-  margin-bottom: 10px;
-  color: #856404;
-}
-
-.learning-objective {
-  background: rgba(0, 123, 255, 0.1);
-  border: 1px solid rgba(0, 123, 255, 0.3);
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: #004085;
-}
-
-/* Grammar Rules Styles */
-.grammar-learning-container {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  min-height: 100vh;
-}
-
-.learning-header {
-  padding: 30px 0;
-}
-
-.learning-info h4 {
-  margin-bottom: 10px;
-}
-
-.learning-subtitle {
-  font-size: 1.1em;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.overall-progress-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-radius: 15px;
-  padding: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-}
-
-.progress-numbers {
-  font-size: 1.2em;
-  font-weight: bold;
-  color: #2c3e50;
-}
-
-.learning-main {
-  padding: 30px 0;
-}
-
-.settings-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-  margin-bottom: 20px;
-}
-
-.settings-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e9ecef;
-}
-
-.setting-group {
-  margin-bottom: 15px;
-}
-
-.setting-label {
-  display: block;
-  margin-bottom: 5px;
-  font-weight: 500;
-  color: #495057;
-}
-
-.modern-select {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #ced4da;
-  border-radius: 6px;
-  background: white;
-  font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.modern-select:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-  outline: none;
-}
-
-.settings-btn {
-  width: 100%;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-  color: white;
-  font-weight: 500;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.settings-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
-}
-
-.settings-btn.mt-3 {
-  background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
-}
-
-.settings-btn.mt-3:hover {
-  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-}
-
-/* Grammar Learning Card */
-.grammar-learning-card {
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-  overflow: hidden;
-  border: 1px solid #e9ecef;
-}
-
-.section-header {
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-  padding: 20px 30px;
-  border-bottom: 1px solid #e9ecef;
-}
-
-.section-title {
-  margin: 0;
-  font-size: 1.3em;
-  font-weight: 600;
-}
-
-.section-title i {
-  margin-left: 10px;
-}
-
-/* Rules Section */
-.rules-container {
-  padding: 30px;
-}
-
-.rule-card {
-  background: white;
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-}
-
-.rule-header {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-  color: white;
-  padding: 15px 20px;
-}
-
-.rule-title {
-  margin: 0;
-  font-size: 1.2em;
-  font-weight: 600;
-}
-
-.rule-pattern {
-  background: rgba(255, 255, 255, 0.2);
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-family: monospace;
-  margin-top: 10px;
-  display: inline-block;
-}
-
-.rule-body {
-  padding: 20px;
-}
-
-.rule-explanation {
-  font-size: 1.1em;
-  line-height: 1.6;
-  margin-bottom: 20px;
-  color: #495057;
-}
-
-.common-mistakes {
-  background: #fff3cd;
-  border: 1px solid #ffeaa7;
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 15px;
-}
-
-.common-mistakes h6 {
-  color: #856404;
-  margin-bottom: 10px;
-}
-
-.mistake-item {
-  background: rgba(255, 255, 255, 0.8);
-  padding: 8px 12px;
-  border-radius: 4px;
-  margin-bottom: 5px;
-  font-size: 0.9em;
-}
-
-.tips-section {
-  background: #d1ecf1;
-  border: 1px solid #bee5eb;
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 15px;
-}
-
-.tips-section h6 {
-  color: #0c5460;
-  margin-bottom: 10px;
-}
-
-.tip-item {
-  background: rgba(255, 255, 255, 0.8);
-  padding: 6px 10px;
-  border-radius: 4px;
-  margin-bottom: 5px;
-  font-size: 0.9em;
-  color: #0c5460;
-}
-
-.exceptions-section {
-  background: #f8d7da;
-  border: 1px solid #f5c6cb;
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 15px;
-}
-
-.exceptions-section h6 {
-  color: #721c24;
-  margin-bottom: 10px;
-}
-
-.exception-item {
-  background: rgba(255, 255, 255, 0.8);
-  padding: 6px 10px;
-  border-radius: 4px;
-  margin-bottom: 5px;
-  font-size: 0.9em;
-  color: #721c24;
-}
-
-/* Examples Section */
-.examples-container {
-  padding: 30px;
-}
-
-.example-card {
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 15px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-}
-
-.example-sentence {
-  font-size: 1.1em;
-  font-weight: 500;
-  color: #2c3e50;
-  margin-bottom: 8px;
-}
-
-.example-translation {
-  color: #6c757d;
-  font-style: italic;
-  margin-bottom: 8px;
-}
-
-.example-context {
-  color: #495057;
-  font-size: 0.9em;
-}
-
-.example-difficulty {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 0.8em;
-  font-weight: 500;
-  margin-top: 5px;
-}
-
-.example-difficulty.easy {
-  background: #d4edda;
-  color: #155724;
-}
-
-.example-difficulty.medium {
-  background: #fff3cd;
-  color: #856404;
-}
-
-.example-difficulty.hard {
-  background: #f8d7da;
-  color: #721c24;
-}
-
-/* Exercises Section */
-.exercises-container {
-  padding: 30px;
-}
-
-.exercise-card {
-  background: white;
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-}
-
-.exercise-header {
-  background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-  color: #212529;
-  padding: 15px 20px;
-}
-
-.exercise-title {
-  margin: 0;
-  font-size: 1.1em;
-  font-weight: 600;
-}
-
-.exercise-instruction {
-  background: #f8f9fa;
-  padding: 15px 20px;
-  border-bottom: 1px solid #e9ecef;
-  font-size: 1em;
-  color: #495057;
-}
-
-.exercise-body {
-  padding: 20px;
-}
-
-.exercise-examples {
-  background: #e9ecef;
-  padding: 15px;
-  border-radius: 6px;
-  margin-bottom: 15px;
-}
-
-.exercise-example {
-  background: white;
-  padding: 10px 15px;
-  border-radius: 4px;
-  margin-bottom: 8px;
-  font-size: 0.9em;
-}
-
-.exercise-items {
-  margin-top: 15px;
-}
-
-.exercise-item {
-  background: #f8f9fa;
-  padding: 12px 15px;
-  border-radius: 6px;
-  margin-bottom: 10px;
-  border: 1px solid #e9ecef;
-}
-
-.exercise-question {
-  font-weight: 500;
-  margin-bottom: 8px;
-  color: #2c3e50;
-}
-
-.exercise-input {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-.exercise-input:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-  outline: none;
-}
-
-/* Q&A Section */
-.qa-container {
-  padding: 30px;
-}
-
-.qa-container .form-label {
-  margin-bottom: 10px;
-}
-
-.qa-container .form-control {
-  border-radius: 8px;
-  border: 1px solid #ced4da;
-  padding: 12px 15px;
-}
-
-.qa-container .form-control:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-}
-
-.qa-container .btn {
-  padding: 10px 30px;
-  border-radius: 8px;
-  font-weight: 500;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .learning-header {
-    padding: 20px 0;
-  }
-
-  .learning-info h4 {
-    font-size: 1.5em;
-  }
-
-  .learning-subtitle {
-    font-size: 1em;
-  }
-
-  .section-header {
-    padding: 15px 20px;
-  }
-
-  .section-title {
-    font-size: 1.1em;
-  }
-
-  .rules-container,
-  .examples-container,
-  .exercises-container,
-  .qa-container {
-    padding: 20px;
-  }
-
-  .rule-header,
-  .exercise-header {
-    padding: 12px 15px;
-  }
-
-  .rule-title,
-  .exercise-title {
-    font-size: 1.1em;
-  }
-
-  .rule-body,
-  .exercise-body {
-    padding: 15px;
-  }
-}
-
-@media (max-width: 576px) {
-  .learning-main {
-    padding: 20px 0;
-  }
-
-  .settings-card {
-    margin-bottom: 15px;
-  }
-
-  .grammar-learning-card {
-    border-radius: 10px;
-  }
-
-  .rule-card,
-  .exercise-card {
-    margin-bottom: 15px;
-  }
-
-  .example-card {
-    padding: 15px;
-  }
-}
-
-/* Loading States */
-.spinner-border {
-  width: 3rem;
-  height: 3rem;
-}
-
-/* Status Messages */
-.status-message {
-  position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 12px 24px;
-  border-radius: 8px;
-  color: white;
-  font-weight: 500;
-  z-index: 1000;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.status-message.success {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-  opacity: 1;
-}
-
-.status-message.error {
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-  opacity: 1;
-}
-
-.status-message.warning {
-  background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-  color: #212529;
-  opacity: 1;
-}
-
-.status-message.info {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-  opacity: 1;
-}
-</style>
+  <!-- Grammar Neon Theme CSS -->
+  <link rel="stylesheet" type="text/css" href="{% static 'css/grammar-neon-theme.css' %}">
 {% endblock extra_css %}
 
-{% block script %}
-<script>
+{% block extra_js %}
+  <!-- OverlayScrollbars CSS -->
+  <link rel="stylesheet"
+        type="text/css"
+        href="{% static 'vendor/overlay-scrollbar/css/overlayscrollbars.min.css' %}">
+  <!-- OverlayScrollbars JS -->
+  <script src="{% static 'vendor/overlay-scrollbar/js/overlayscrollbars.min.js' %}"></script>
+  <script>
 class GrammarLearning {
     constructor() {
-        this.seasonId = {{ season.id|default:1 }};
-        this.currentRuleIndex = 0;
+        this.currentLessonIndex = 0;
+        this.grammarLessons = [];
+        this.currentLesson = null;
+        this.partId = {{ part_id|default:0 }};
         this.settings = {
             speed: 1,
             voice: 'female'
         };
+        this.sessionProgress = {
+            lessonsViewed: new Set(),
+            questionsAnswered: 0,
+            correctAnswers: 0,
+            questionsAsked: 0,
+            startTime: Date.now(),
+            currentQuestionIndex: 0,
+            currentAnswers: []
+        };
+        this.lessonId = {{ lesson.id|default:None }};
+        this.courseId = {{ lesson.course.id|default:None }};
     }
 
     async init() {
         try {
             console.log('Initializing GrammarLearning...');
+            this.applySavedTheme();
+
+            // Load grammar lessons from server data - it's already pre-analyzed
+            this.loadGrammarLessons();
+
+            // Load saved progress
+            await this.loadSavedProgress();
+
+            // Setup event listeners
             this.setupEventListeners();
-            await this.loadGrammarContent();
+
+            // Display content immediately (no analysis needed)
+            this.displayGrammarContent();
+
+            // Update progress
+            this.updateOverallProgress();
+
             console.log('GrammarLearning initialization complete');
         } catch (error) {
             console.error('Error during initialization:', error);
-            this.showMessage('خطا در راه‌اندازی: ' + error.message, 'error');
+            this.showNoDataState();
+        }
+    }
+
+    showSection(sectionId) {
+        // Hide no-data message initially
+        const noDataMessage = document.getElementById('no-data-message');
+        if (noDataMessage) {
+            noDataMessage.style.display = 'none';
+        }
+
+        const container = document.getElementById('grammar-content-container');
+        container.innerHTML = '';
+
+        // Only show no-data message if requested
+        if (sectionId === 'no-data-message') {
+            if (noDataMessage) {
+                noDataMessage.style.display = 'block';
+            }
+        }
+    }
+
+    showNoDataState() {
+        this.showSection('no-data-message');
+    }
+
+    loadGrammarLessons() {
+        try {
+            // Load grammar lessons from Django template variable
+            {% if grammar_lessons %}
+            let grammarData = {{ grammar_lessons|tojson|safe }};
+
+            if (typeof grammarData === 'string') {
+                try {
+                    grammarData = JSON.parse(grammarData);
+                } catch (jsonError) {
+                    console.warn('Failed to parse grammar data as JSON:', jsonError);
+                    grammarData = [];
+                }
+            }
+
+            if (!Array.isArray(grammarData)) {
+                grammarData = [grammarData];
+            }
+
+            this.grammarLessons = grammarData.filter(lesson => lesson && typeof lesson === 'object');
+            console.log('✅ Grammar lessons loaded successfully:', this.grammarLessons.length);
+
+            {% else %}
+            console.error('❌ No grammar lessons data found in template');
+            this.grammarLessons = [];
+            {% endif %}
+
+            // Mark as completed in data structure
+            this.grammarLessons.forEach((lesson, index) => {
+                lesson.id = lesson.id || `lesson_${index + 1}`;
+                lesson.completed = Boolean(lesson.completed);
+            });
+
+        } catch (error) {
+            console.error('❌ Error loading grammar data:', error);
+            this.grammarLessons = [];
+            this.showNoDataState();
+        }
+    }
+
+    displayGrammarContent() {
+        if (this.grammarLessons.length === 0) {
+            this.showNoDataState();
+            return;
+        }
+
+        // Begin displaying the first lesson
+        this.displayLesson();
+        this.renderSidePanelControls();
+    }
+
+    displayLesson() {
+        this.currentLesson = this.grammarLessons[this.currentLessonIndex];
+        if (!this.currentLesson) return;
+
+        const container = document.getElementById('grammar-content-container');
+
+        // Build dynamic lesson content
+        let lessonHTML = `
+            <div class="main-word-panel animate-panel">
+                <div class="lesson-navigation">
+                    <div class="lesson-nav-buttons">
+                        ${this.currentLessonIndex > 0 ?
+                            `<button id="prev-lesson-btn" class="golden-btn btn-secondary">
+                                <i class="fas fa-arrow-right"></i>
+                                <span>درس قبلی</span>
+                            </button>` : ''}
+                        ${this.currentLessonIndex < this.grammarLessons.length - 1 ?
+                            `<button id="next-lesson-btn" class="golden-btn btn-primary">
+                                <span>درس بعدی</span>
+                                <i class="fas fa-arrow-left"></i>
+                            </button>` : ''}
+                    </div>
+                    <div class="lesson-counter">
+                        درس ${this.currentLessonIndex + 1} از ${this.grammarLessons.length}
+                    </div>
+                </div>
+        `;
+
+        // Grammar Explanation Section
+        if (this.currentLesson.explanation) {
+            lessonHTML += `
+                <div class="grammar-display-section">
+                    <div class="grammar-concept">
+                        <h1 class="concept-title">${this.currentLesson.concept || 'درس گرامر'}</h1>
+                    </div>
+                    <div class="grammar-explanation">
+                        <div class="explanation-content">
+                            <p class="explanation-text">${this.currentLesson.explanation}</p>
+                            <div class="audio-controls">
+                                <button id="play-explanation-btn" class="golden-btn btn-primary">
+                                    <i class="fas fa-volume-up"></i>
+                                    <span>پخش توضیحات</span>
+                                </button>
+                                <select id="voice-speed" class="speed-select">
+                                    <option value="0.75">آهسته</option>
+                                    <option value="1" selected>متعادل</option>
+                                    <option value="1.25">سریع</option>
+                                    <option value="1.5">خیلی سریع</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Examples Section
+        if (this.currentLesson.examples && this.currentLesson.examples.length > 0) {
+            lessonHTML += `
+                <div class="example-panel animate-panel">
+                    <div class="panel-header">
+                        <div class="panel-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="panel-title">مثال‌های کاربردی</div>
+                    </div>
+                    <div class="example-content">
+                        <div class="examples-list">
+            `;
+
+            this.currentLesson.examples.forEach(example => {
+                lessonHTML += `<div class="example-item"><div class="example-text">${example}</div></div>`;
+            });
+
+            lessonHTML += `
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Common Mistakes Section
+        if (this.currentLesson.common_mistakes && this.currentLesson.common_mistakes.length > 0) {
+            lessonHTML += `
+                <div class="mistakes-panel animate-panel">
+                    <div class="panel-header">
+                        <div class="panel-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="panel-title">اشتباهات رایج</div>
+                    </div>
+                    <div class="mistakes-content">
+                        <ul class="mistakes-list">
+            `;
+
+            this.currentLesson.common_mistakes.forEach(mistake => {
+                lessonHTML += `<li class="mistake-item">${mistake}</li>`;
+            });
+
+            lessonHTML += `
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Progress Section
+        lessonHTML += `
+            <div class="progress-section">
+                <div class="progress-info">
+                    <div class="progress-label">پیشرفت درس فعلی</div>
+                    <div class="attempts-display">
+                        <span class="correct-count"><span id="correct-count">0</span> / ${this.currentLesson.questions ? this.currentLesson.questions.length : 5}</span>
+                        <span class="attempts-text"> تمرین تکمیل شده</span>
+                    </div>
+                </div>
+                <div class="word-progress-container">
+                    <div class="progress-background">
+                        <div class="progress-filler" id="grammar-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-milestones">
+                        <span class="milestone" data-value="0">مشاهده</span>
+                        <span class="milestone" data-value="25">سوال ۱</span>
+                        <span class="milestone" data-value="50">سوال ۲</span>
+                        <span class="milestone" data-value="75">بازخورد</span>
+                        <span class="milestone" data-value="100">تسلط</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.innerHTML = lessonHTML;
+        this.attachLessonEventListeners();
+
+        // Mark lesson as viewed
+        if (!this.sessionProgress.lessonsViewed.has(this.currentLesson.id)) {
+            this.sessionProgress.lessonsViewed.add(this.currentLesson.id);
+            this.updateOverallProgress();
+        }
+    }
+
+    renderSidePanelControls() {
+        const container = document.getElementById('grammar-content-container');
+
+        let controlsHTML = `
+            <div id="qa-section" class="example-panel animate-panel">
+                <div class="panel-header">
+                    <div class="panel-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="panel-title">سؤالات درباره گرامر</div>
+                </div>
+                <div class="qa-form">
+                    <textarea id="qa-input" class="qa-input" placeholder="سؤال خود را درباره این درس گرامر بپرسید..." rows="3"></textarea>
+                    <div class="qa-buttons">
+                        <button id="ask-qa-button" class="golden-btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            <span>پرسیدن سؤال</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="qa-response" class="qa-response hidden">
+                    <div class="response-header">
+                        <div class="response-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="response-title">پاسخ هوش مصنوعی</div>
+                    </div>
+                    <div id="qa-answer" class="qa-answer"></div>
+                </div>
+            </div>
+        `;
+
+        // Practice Questions Panel
+        if (this.currentLesson.questions && this.currentLesson.questions.length > 0) {
+            controlsHTML += `
+                <div id="practice-section" class="practice-panel animate-panel">
+                    <div class="panel-header">
+                        <div class="panel-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="panel-title">تمرین‌های گرامر</div>
+                    </div>
+                    <div class="practice-controls">
+                        <button id="start-practice-button" class="golden-btn btn-success">
+                            <i class="fas fa-play"></i>
+                            <span>شروع تمرین</span>
+                        </button>
+                        <button id="next-lesson-button" class="golden-btn btn-success hidden">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>درس بعدی</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+
+
+        // Status Messages
+        controlsHTML += `
+            <div id="status-message" class="status-message"></div>
+        `;
+
+        container.innerHTML += controlsHTML;
+    }
+
+    attachLessonEventListeners() {
+        // Lesson navigation
+        const prevBtn = document.getElementById('prev-lesson-btn');
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => this.previousLesson());
+        }
+
+        const nextBtn = document.getElementById('next-lesson-btn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => this.nextLesson());
+        }
+
+        // Explanation audio
+        const playBtn = document.getElementById('play-explanation-btn');
+        if (playBtn) {
+            playBtn.addEventListener('click', () => this.playGrammarExplanation());
         }
     }
 
     setupEventListeners() {
-        // Settings
-        const confirmSettingsBtn = document.getElementById('confirm-settings');
-        if (confirmSettingsBtn) {
-            confirmSettingsBtn.addEventListener('click', () => {
-                this.settings.speed = parseFloat(document.getElementById('speed-select').value);
-                this.settings.voice = document.getElementById('voice-select').value;
-                this.showMessage('تنظیمات ذخیره شد', 'success');
-            });
-        }
-
-        // Q&A
-        const askQuestionBtn = document.getElementById('ask-question');
-        if (askQuestionBtn) {
-            askQuestionBtn.addEventListener('click', () => {
-                this.askQuestion();
-            });
-        }
-
-        console.log('Event listeners setup complete');
-    }
-
-    async loadGrammarContent() {
         try {
-            console.log('Loading grammar content from AI-generated data...');
-
-            // Load content directly from the template's AI-generated data
-            const contentData = {{ part.content_data|safe|default:"{}" }};
-
-            if (!contentData || Object.keys(contentData).length === 0) {
-                this.showMessage('محتوای گرامر یافت نشد', 'warning');
-                return;
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', () => {
+                    this.toggleTheme();
+                });
             }
 
-            this.displayRules(contentData.rules || []);
-            this.displayExamples(contentData.examples || []);
-            this.displayExercises(contentData.exercises || []);
-            this.updateOverallProgress();
+            // TTS button event listener
+            const pronounceBtn = document.getElementById('pronounce-button');
+            if (pronounceBtn) {
+                pronounceBtn.addEventListener('click', () => {
+                    this.playGrammarExplanationWithTTS();
+                });
+            }
 
+            // Voice recording event listeners
+            this.initVoiceRecording();
+
+            // Attach dynamic event listeners when content is rendered
+            console.log('Event listeners setup for dynamic content');
         } catch (error) {
-            console.error('Error loading grammar content:', error);
-            this.showMessage('خطا در بارگذاری محتوای گرامر', 'error');
+            console.error('Error setting up event listeners:', error);
         }
     }
 
-    displayRules(rules) {
-        const container = document.getElementById('rules-container');
-
-        if (!rules || rules.length === 0) {
-            container.innerHTML = `
-                <div class="text-center py-5">
-                    <i class="fas fa-book fa-3x text-muted mb-3"></i>
-                    <h4 class="text-muted">هیچ قاعده گرامری یافت نشد</h4>
-                    <p class="text-muted">در حال حاضر هیچ قاعده گرامری برای این درس موجود نیست.</p>
-                </div>
-            `;
-            return;
-        }
-
-        let html = '<div class="rules-container">';
-
-        rules.forEach((rule, index) => {
-            html += `
-                <div class="rule-card">
-                    <div class="rule-header">
-                        <h5 class="rule-title">
-                            <i class="fas fa-graduation-cap me-2"></i>
-                            ${rule.title}
-                        </h5>
-                        ${rule.pattern ? `<div class="rule-pattern">${rule.pattern}</div>` : ''}
-                    </div>
-                    <div class="rule-body">
-                        <div class="rule-explanation">
-                            ${rule.explanation}
-                        </div>
-
-                        ${rule.common_mistakes && rule.common_mistakes.length > 0 ? `
-                            <div class="common-mistakes">
-                                <h6><i class="fas fa-exclamation-triangle me-2"></i>اشتباهات رایج</h6>
-                                ${rule.common_mistakes.map(mistake => `<div class="mistake-item">${mistake}</div>`).join('')}
-                            </div>
-                        ` : ''}
-
-                        ${rule.tips && rule.tips.length > 0 ? `
-                            <div class="tips-section">
-                                <h6><i class="fas fa-lightbulb me-2"></i>نکات مفید</h6>
-                                ${rule.tips.map(tip => `<div class="tip-item">${tip}</div>`).join('')}
-                            </div>
-                        ` : ''}
-
-                        ${rule.exceptions && rule.exceptions.length > 0 ? `
-                            <div class="exceptions-section">
-                                <h6><i class="fas fa-exclamation-circle me-2"></i>استثناها</h6>
-                                ${rule.exceptions.map(exception => `<div class="exception-item">${exception}</div>`).join('')}
-                            </div>
-                        ` : ''}
-
-                        ${rule.examples && rule.examples.length > 0 ? `
-                            <div class="rule-examples mt-3">
-                                <h6 class="text-primary mb-3"><i class="fas fa-list me-2"></i>مثال‌ها</h6>
-                                ${rule.examples.map(example => `
-                                    <div class="example-card">
-                                        <div class="example-sentence">${example.sentence}</div>
-                                        <div class="example-translation">${example.translation}</div>
-                                        ${example.context ? `<div class="example-context">${example.context}</div>` : ''}
-                                        ${example.highlight ? `<div class="example-highlight">${example.highlight}</div>` : ''}
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-                </div>
-            `;
-        });
-
-        html += '</div>';
-        container.innerHTML = html;
-    }
-
-    displayExamples(examples) {
-        const container = document.getElementById('examples-container');
-
-        if (!examples || examples.length === 0) {
-            container.innerHTML = `
-                <div class="text-center py-5">
-                    <i class="fas fa-lightbulb fa-3x text-muted mb-3"></i>
-                    <h4 class="text-muted">هیچ مثالی یافت نشد</h4>
-                    <p class="text-muted">در حال حاضر هیچ مثالی برای این درس موجود نیست.</p>
-                </div>
-            `;
-            return;
-        }
-
-        let html = '<div class="examples-container">';
-
-        examples.forEach((example, index) => {
-            const difficultyClass = this.getDifficultyClass(example.difficulty);
-            html += `
-                <div class="example-card">
-                    <div class="example-sentence">${example.sentence}</div>
-                    <div class="example-translation">${example.translation}</div>
-                    ${example.context ? `<div class="example-context">${example.context}</div>` : ''}
-                    <span class="example-difficulty ${difficultyClass}">
-                        ${this.getDifficultyText(example.difficulty)}
-                    </span>
-                </div>
-            `;
-        });
-
-        html += '</div>';
-        container.innerHTML = html;
-    }
-
-    displayExercises(exercises) {
-        const container = document.getElementById('exercises-container');
-
-        if (!exercises || exercises.length === 0) {
-            container.innerHTML = `
-                <div class="text-center py-5">
-                    <i class="fas fa-pencil-alt fa-3x text-muted mb-3"></i>
-                    <h4 class="text-muted">هیچ تمرینی یافت نشد</h4>
-                    <p class="text-muted">در حال حاضر هیچ تمرینی برای این درس موجود نیست.</p>
-                </div>
-            `;
-            return;
-        }
-
-        let html = '<div class="exercises-container">';
-
-        exercises.forEach((exercise, index) => {
-            html += `
-                <div class="exercise-card">
-                    <div class="exercise-header">
-                        <h5 class="exercise-title">
-                            <i class="fas fa-pencil-alt me-2"></i>
-                            ${exercise.title}
-                        </h5>
-                    </div>
-                    <div class="exercise-instruction">
-                        ${exercise.instruction}
-                    </div>
-                    <div class="exercise-body">
-                        ${exercise.examples && exercise.examples.length > 0 ? `
-                            <div class="exercise-examples">
-                                <strong>مثال‌ها:</strong>
-                                ${exercise.examples.map(example => `<div class="exercise-example">${example}</div>`).join('')}
-                            </div>
-                        ` : ''}
-
-                        <div class="exercise-items">
-                            ${this.generateExerciseItems(exercise)}
-                        </div>
-                    </div>
-                </div>
-            `;
-        });
-
-        html += '</div>';
-        container.innerHTML = html;
-    }
-
-    generateExerciseItems(exercise) {
-        if (!exercise.items || exercise.items.length === 0) {
-            return '<p class="text-muted">هیچ آیتمی برای این تمرین موجود نیست.</p>';
-        }
-
-        let html = '';
-
-        exercise.items.forEach((item, index) => {
-            if (exercise.type === 'mcq' && item.options) {
-                html += `
-                    <div class="exercise-item">
-                        <div class="exercise-question">${index + 1}. ${item.q}</div>
-                        <div class="exercise-options">
-                            ${item.options.map((option, optIndex) => `
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="exercise-${exercise.id}-item-${index}" value="${optIndex}" id="opt-${index}-${optIndex}">
-                                    <label class="form-check-label" for="opt-${index}-${optIndex}">
-                                        ${String.fromCharCode(65 + optIndex)}. ${option}
-                                    </label>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            } else if (exercise.type === 'fill_blank') {
-                html += `
-                    <div class="exercise-item">
-                        <div class="exercise-question">${index + 1}. ${item.sentence}</div>
-                        <input type="text" class="exercise-input" placeholder="پاسخ خود را وارد کنید" data-answer="${item.answer || ''}">
-                    </div>
-                `;
-            } else {
-                html += `
-                    <div class="exercise-item">
-                        <div class="exercise-question">${index + 1}. ${item.q || item.sentence || 'سوال'}</div>
-                        <input type="text" class="exercise-input" placeholder="پاسخ خود را وارد کنید">
-                    </div>
-                `;
-            }
-        });
-
-        return html;
-    }
-
-    getDifficultyClass(difficulty) {
-        if (!difficulty) return 'easy';
-        const diff = difficulty.toLowerCase();
-        if (diff.includes('سخت') || diff.includes('hard')) return 'hard';
-        if (diff.includes('متوسط') || diff.includes('medium')) return 'medium';
-        return 'easy';
-    }
-
-    getDifficultyText(difficulty) {
-        if (!difficulty) return 'آسان';
-        const diff = difficulty.toLowerCase();
-        if (diff.includes('سخت') || diff.includes('hard')) return 'سخت';
-        if (diff.includes('متوسط') || diff.includes('medium')) return 'متوسط';
-        return 'آسان';
-    }
-
-    updateOverallProgress() {
-        const contentData = {{ part.content_data|safe|default:"{}" }};
-        const rules = contentData.rules || [];
-        const examples = contentData.examples || [];
-        const exercises = contentData.exercises || [];
-
-        const totalItems = rules.length + examples.length + exercises.length;
-        const completedItems = Math.floor(totalItems * 0.5); // Mock completion
-
-        const progressBar = document.getElementById('overall-progress');
-        const masteredCount = document.getElementById('mastered-count');
-        const totalCount = document.getElementById('total-count');
-
-        if (progressBar) {
-            const progress = totalItems > 0 ? (completedItems / totalItems) * 100 : 0;
-            progressBar.style.width = `${progress}%`;
-        }
-
-        if (masteredCount) {
-            masteredCount.textContent = completedItems;
-        }
-
-        if (totalCount) {
-            totalCount.textContent = totalItems;
+    // Navigation methods
+    previousLesson() {
+        if (this.currentLessonIndex > 0) {
+            this.currentLessonIndex--;
+            this.saveCurrentProgress();
+            this.displayLesson();
         }
     }
 
-    async askQuestion() {
-        const questionInput = document.getElementById('question-input');
-        const question = questionInput.value.trim();
-
-        if (!question) {
-            this.showMessage('لطفاً سوال خود را وارد کنید', 'warning');
-            return;
+    nextLesson() {
+        if (this.currentLessonIndex < this.grammarLessons.length - 1) {
+            this.currentLessonIndex++;
+            this.saveCurrentProgress();
+            this.displayLesson();
+            this.renderSidePanelControls();
+        } else {
+            this.showLessonResults();
         }
-
-        try {
-            this.showMessage('در حال دریافت پاسخ...', 'info');
-
-            const response = await fetch('/assessments/api/grammar/{{ season.id }}/ask/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': this.getCSRFToken()
-                },
-                body: JSON.stringify({ question: question })
-            });
-
-            const data = await response.json();
-
-            if (data.ok) {
-                const aiAnswer = document.getElementById('ai-answer');
-                const qaResponse = document.getElementById('qa-response');
-
-                if (aiAnswer) {
-                    aiAnswer.innerHTML = data.answer || data.data?.answer || 'پاسخی دریافت نشد';
-                }
-
-                if (qaResponse) {
-                    qaResponse.style.display = 'block';
-                }
-
-                this.showMessage('پاسخ دریافت شد', 'success');
-            } else {
-                this.showMessage(data.error || 'خطا در دریافت پاسخ', 'error');
-            }
-
-        } catch (error) {
-            console.error('Error asking question:', error);
-            this.showMessage('خطا در دریافت پاسخ', 'error');
-        }
-    }
-
-    showMessage(message, type) {
-        // Simple message display - you can enhance this
-        console.log(`${type}: ${message}`);
-
-        // Create a temporary status message
-        const statusMessage = document.createElement('div');
-        statusMessage.className = `status-message ${type}`;
-        statusMessage.textContent = message;
-        statusMessage.style.position = 'fixed';
-        statusMessage.style.top = '20px';
-        statusMessage.style.left = '50%';
-        statusMessage.style.transform = 'translateX(-50%)';
-        statusMessage.style.zIndex = '1000';
-
-        document.body.appendChild(statusMessage);
-
-        setTimeout(() => {
-            if (statusMessage.parentNode) {
-                statusMessage.parentNode.removeChild(statusMessage);
-            }
-        }, 3000);
     }
 
     getCSRFToken() {
+        // Get CSRF token from cookies
         const name = 'csrftoken';
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -1135,12 +738,356 @@ class GrammarLearning {
         }
         return cookieValue;
     }
+
+    updateOverallProgress() {
+        // Update overall progress display
+        const totalLessons = this.grammarLessons.length;
+        const completedLessons = this.grammarLessons.filter(lesson => lesson.completed).length;
+        const progressPercentage = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
+
+        // Update progress bar
+        const progressFill = document.getElementById('overall-progress');
+        const progressText = document.getElementById('overall-percentage');
+
+        if (progressFill) {
+            progressFill.style.width = progressPercentage + '%';
+        }
+
+        if (progressText) {
+            progressText.textContent = Math.round(progressPercentage) + '%';
+        }
+
+        // Update counters
+        const masteredCount = document.getElementById('mastered-count');
+        if (masteredCount) {
+            masteredCount.textContent = completedLessons;
+        }
+    }
+
+    async loadSavedProgress() {
+        try {
+            if (!this.partId) return;
+
+            const response = await fetch(`/course/part/${this.partId}/grammar/progress/`, {
+                method: 'GET',
+                headers: {
+                    'X-CSRFToken': this.getCSRFToken(),
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                const progressData = await response.json();
+                if (progressData.current_lesson_index !== undefined) {
+                    this.currentLessonIndex = progressData.current_lesson_index;
+                }
+            }
+        } catch (error) {
+            console.error('Error loading saved progress:', error);
+        }
+    }
+
+    saveCurrentProgress() {
+        if (!this.partId) return;
+
+        const payload = {
+            current_lesson_index: this.currentLessonIndex,
+            lesson_id: this.lessonId,
+            course_id: this.courseId,
+            progress_data: {
+                lessons_viewed: Array.from(this.sessionProgress.lessonsViewed),
+                questions_answered: this.sessionProgress.questionsAnswered,
+                correct_answers: this.sessionProgress.correctAnswers,
+                questions_asked: this.sessionProgress.questionsAsked
+            }
+        };
+
+        fetch(`/course/part/${this.partId}/grammar/progress/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.getCSRFToken(),
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        }).catch(error => console.error('Failed to save progress:', error));
+    }
+
+    toggleTheme() {
+        const body = document.body;
+        const isDark = body.classList.toggle('dark-theme');
+        const themeIcon = document.querySelector('#theme-toggle-btn i');
+
+        if (isDark) {
+            body.classList.remove('light-theme');
+            themeIcon.className = 'fas fa-sun';
+            localStorage.setItem('grammar-theme', 'dark');
+            this.showMessage('تم تیره فعال شد', 'info');
+        } else {
+            body.classList.add('light-theme');
+            body.classList.remove('dark-theme');
+            themeIcon.className = 'fas fa-moon';
+            localStorage.setItem('grammar-theme', 'light');
+            this.showMessage('تم روشن فعال شد', 'info');
+        }
+    }
+
+    applySavedTheme() {
+        const savedTheme = localStorage.getItem('grammar-theme') || 'light';
+        const body = document.body;
+        const themeIcon = document.querySelector('#theme-toggle-btn i');
+
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-theme');
+            body.classList.remove('light-theme');
+            themeIcon.className = 'fas fa-sun';
+        } else {
+            body.classList.add('light-theme');
+            body.classList.remove('dark-theme');
+            themeIcon.className = 'fas fa-moon';
+        }
+    }
+
+    async playGrammarExplanation() {
+        try {
+            if (!this.currentLesson.explanation) {
+                this.showMessage('توضیحاتی برای این درس موجود نیست.', 'warning');
+                return;
+            }
+
+            // Show loading message
+            this.showMessage('در حال تولید صدا...', 'info');
+
+            // Get selected speed
+            const speedSelect = document.getElementById('voice-speed');
+            const speed = speedSelect ? parseFloat(speedSelect.value) : this.settings.speed;
+
+            // Call TTS API to generate audio
+            const response = await fetch('/config/text-to-speech/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.getCSRFToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text: this.currentLesson.explanation,
+                    voice: 'female',
+                    speed: speed
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to generate TTS audio');
+            }
+
+            const data = await response.json();
+
+            if (data.audio_url) {
+                // Play the audio
+                const audio = new Audio(data.audio_url);
+                audio.playbackRate = speed;
+
+                audio.play().then(() => {
+                    this.showMessage('در حال پخش توضیحات...', 'success');
+                }).catch(error => {
+                    console.error('Audio play error:', error);
+                    this.showMessage('خطا در پخش صدا', 'error');
+                });
+            } else if (data.audio_base64) {
+                // Play base64 audio
+                const audio = new Audio('data:audio/mpeg;base64,' + data.audio_base64);
+                audio.playbackRate = speed;
+
+                audio.play().then(() => {
+                    this.showMessage('در حال پخش توضیحات...', 'success');
+                }).catch(error => {
+                    console.error('Audio play error:', error);
+                    this.showMessage('خطا در پخش صدا', 'error');
+                });
+            } else {
+                throw new Error('No audio data received');
+            }
+
+        } catch (error) {
+            console.error('Error playing grammar explanation:', error);
+            this.showMessage('خطا در تولید صدا: ' + error.message, 'error');
+        }
+    }
+
+
+
+    async askGrammarQuestion() {
+        const qaInput = document.getElementById('qa-input');
+        const qaAnswer = document.getElementById('qa-answer');
+        const qaResponse = document.getElementById('qa-response');
+
+        const question = qaInput.value.trim();
+
+        if (!question) {
+            this.showMessage('لطفاً سؤال خود را وارد کنید.', 'warning');
+            return;
+        }
+
+        try {
+            this.showAILoading();
+
+            const response = await fetch(`/course/part/${this.partId}/grammar/ask/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.getCSRFToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    question: question,
+                    current_lesson: this.currentLesson ? this.currentLesson.id : null
+                })
+            });
+
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('No data has been uploaded by the teacher for this part.');
+                }
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            this.hideAILoading();
+
+            qaAnswer.innerHTML = data.answer || 'پاسخی دریافت نشد از مطالب آپلود شده.';
+            qaResponse.classList.remove('hidden');
+            qaInput.value = '';
+
+            this.sessionProgress.questionsAsked++;
+            this.showMessage('پاسخ دریافت شد', 'success');
+
+        } catch (error) {
+            console.error('Error asking grammar question:', error);
+            this.hideAILoading();
+
+            qaAnswer.innerHTML = error.message || 'خطا در دریافت پاسخ از مطالب آپلود شده.';
+            qaResponse.classList.remove('hidden');
+            this.showMessage('خطا در دریافت پاسخ', 'error');
+        }
+    }
+
+    // ==================== TTS and Voice Methods ====================
+
+    async playGrammarExplanationWithTTS() {
+        try {
+            if (!this.currentLesson.explanation) {
+                this.showMessage('توضیحاتی برای این درس موجود نیست.', 'warning');
+                return;
+            }
+
+            const speedSelect = document.getElementById('speed-select');
+            const voiceSelect = document.getElementById('voice-select');
+
+            const speed = speedSelect ? parseFloat(speedSelect.value) : 1.0;
+            const voiceType = voiceSelect ? voiceSelect.value : 'alloy';
+
+            this.showMessage('در حال تولید صدا...', 'info');
+
+            // Call our new TTS endpoint
+            const response = await fetch(`/course/part/${this.partId}/grammar/tts/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.getCSRFToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text_type: 'explanation',
+                    lesson_index: this.currentLessonIndex,
+                    voice_type: voiceType,
+                    speed: speed
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to generate TTS audio');
+            }
+
+            const result = await response;
+
+            // If response is not JSON, it's audio data
+            if (!response.headers.get('content-type').includes('json')) {
+                const arrayBuffer = await result.arrayBuffer();
+                const blob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+                const audioUrl = URL.createObjectURL(blob);
+
+                const audio = new Audio(audioUrl);
+                audio.playbackRate = speed;
+
+                audio.play().then(() => {
+                    this.showMessage('در حال پخش توضیحات...', 'success');
+                }).catch(error => {
+                    console.error('Audio play error:', error);
+                    this.showMessage('خطا در پخش صدا', 'error');
+                });
+
+                // Clean up when done
+                audio.onended = () => {
+                    URL.revokeObjectURL(audioUrl);
+                };
+            } else {
+                // JSON error response
+                const errorData = await result.json();
+                throw new Error(errorData.error || 'TTS generation failed');
+            }
+
+        } catch (error) {
+            console.error('Error in TTS:', error);
+            this.showMessage('خطا در تولید صدا: ' + error.message, 'error');
+        }
+    }
+
+    // ==================== Voice Recording Methods ====================
+
+    initVoiceRecording() {
+        this.mediaRecorder = null;
+        this.audioChunks = [];
+        this.isRecording = false;
+
+        // Setup voice recording events
+        const startVoiceBtn = document.getElementById('start-voice-recording');
+        const stopVoiceBtn = document.getElementById('stop-voice-recording');
+
+        if (startVoiceBtn) {
+            startVoiceBtn.addEventListener('click', () => this.startVoiceRecording());
+        }
+
+        if (stopVoiceBtn) {
+            stopVoiceBtn.addEventListener('click', () => this.stopVoiceRecording());
+        }
+
+        // Setup other dynamic events
+        grammarLearning.currentLessonIndex = 0;
+        grammarLearning.grammarLessons.forEach(lesson => {
+            lesson.completed = false;
+        });
+
+        grammarLearning.sessionProgress = {
+            lessonsViewed: new Set(),
+            questionsAnswered: 0,
+            correctAnswers: 0,
+            questionsAsked: 0,
+            startTime: Date.now(),
+            currentQuestionIndex: 0,
+            currentAnswers: []
+        };
+
+        grammarLearning.displayGrammarContent();
+        grammarLearning.updateOverallProgress();
+        grammarLearning.showMessage('درس دوباره شروع شد!', 'success');
+        closeResultsModal();
+    }
 }
 
-// Initialize when page loads
+// Global variable for grammar learning instance
+let grammarLearning;
+
 document.addEventListener('DOMContentLoaded', async () => {
-    const grammarLearning = new GrammarLearning();
+    grammarLearning = new GrammarLearning();
     await grammarLearning.init();
 });
-</script>
-{% endblock script %}
+  </script>
+{% endblock extra_js %}

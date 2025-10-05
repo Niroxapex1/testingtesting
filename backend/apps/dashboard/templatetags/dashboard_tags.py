@@ -1,6 +1,7 @@
 from django import template
 from django.urls import reverse
 from django.utils.safestring import mark_safe
+import json
 
 register = template.Library()
 
@@ -171,6 +172,12 @@ def to_persian_date(date):
     return date.strftime('%Y/%m/%d')
 
 
+@register.filter
+def tojson(value):
+    """Convert Python object to JSON string"""
+    return json.dumps(value)
+
+
 @register.simple_tag
 def get_part_url(part):
     """Get appropriate URL for a part based on its type"""
@@ -181,11 +188,12 @@ def get_part_url(part):
         'Grammar': 'course:grammar_practice',
         'Writing': 'course:writing_practice',
         'Listening': 'course:listening_practice',
+        'Reading': 'course:reading_practice',
         'Conversation': 'course:conversation_practice',
         'Question': 'course:question_assessment',
         'Vocabulary Exercise': 'course:vocabulary_exercise',
         'Word Pronunciation': 'course:word_pronunciation',
-        # Note: Reading and Test part types don't have URL patterns yet
+        # Note: Test part type doesn't have URL patterns yet
         # They will be handled when those views are implemented
     }
 

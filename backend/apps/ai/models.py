@@ -2,11 +2,41 @@ from django.db import models
 import PyPDF2
 import pytesseract
 from PIL import Image
+from pydub import AudioSegment
 import json
 import logging
 import os
 from django.core.files.storage import default_storage
 from django.core.exceptions import ValidationError
+from docx import Document
+
+class ContentFile(models.Model):
+    """Individual files uploaded for AI content processing"""
+    FILE_TYPES = (
+        ('PDF', 'pdf'),
+        ('DOCX', 'docx'),
+        ('IMAGE', 'image'),
+        ('AUDIO', 'audio'),
+    )
+
+    processor = models.ForeignKey('AiContentProcessor', on_delete=models.CASCADE, related_name='content_files')
+    file = models.FileField(upload_to='ai_content/')
+    file_type = models.CharField(max_length=10, choices=FILE_TYPES)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        if self.file:
+            if self.file_type == 'PDF' and not self.file.name.endswith('.pdf'):
+                raise ValidationError('Please upload a PDF file.')
+            elif self.file_type == 'DOCX' and not self.file.name.endswith('.docx'):
+                raise ValidationError('Please upload a DOCX file.')
+            elif self.file_type == 'IMAGE' and not any(self.file.name.lower().endswith(ext) for ext in ['.jpg', '.jpeg', '.png']):
+                raise ValidationError('Please upload a valid image file (jpg, jpeg, png).')
+            elif self.file_type == 'AUDIO' and not any(self.file.name.lower().endswith(ext) for ext in ['.mp3', '.wav']):
+                raise ValidationError('Please upload a valid audio file (mp3, wav).')
+
+    class Meta:
+        ordering = ['uploaded_at']
 from config.aiapi import (
     analyze_vocabulary_content, create_vocabulary_questions, analyze_content_type,
     analyze_grammar_content, analyze_writing_content, analyze_listening_content,
@@ -17,7 +47,6 @@ from config.aiapi import (
 from apps.course.models import PartsModel, QuestionsModel, LessonsModel, TrainingsModel
 from apps.assessment.models import AssessmentModel
 from django.conf import settings
-from pydub import AudioSegment
 
 logger = logging.getLogger(__name__)
 
@@ -54,12 +83,6 @@ LOGGING = {
 
 class AiContentProcessor(models.Model):
     """Process different types of content and create corresponding course parts"""
-    CONTENT_TYPES = (
-        ('PDF', 'pdf'),
-        ('IMAGE', 'image'),
-        ('AUDIO', 'audio'),
-    )
-
     PART_TYPES = (
         ('Vocabulary', 'vocabulary'),
         ('Grammar', 'grammar'),
@@ -71,13 +94,11 @@ class AiContentProcessor(models.Model):
         ('Vocabulary Exercise', 'vocabulary_exercise'),
         ('Word Pronunciation', 'word_pronunciation'),
     )
-    
+
     lesson = models.ForeignKey(LessonsModel, on_delete=models.CASCADE)
-    content_type = models.CharField(max_length=10, choices=CONTENT_TYPES)
     part_type = models.CharField(max_length=20, choices=PART_TYPES, null=True, blank=True)
-    file = models.FileField(upload_to='ai_content/')
     ai_hint = models.TextField(
-        null=True, 
+        null=True,
         blank=True,
         help_text="Optional hint to help AI better understand the content (e.g., 'This PDF contains vocabulary with example sentences' or 'Audio file for pronunciation practice')"
     )
@@ -91,13 +112,8 @@ class AiContentProcessor(models.Model):
         return f"{type_display} Content for {self.lesson.title}"
 
     def clean(self):
-        if self.file:
-            if self.content_type == 'PDF' and not self.file.name.endswith('.pdf'):
-                raise ValidationError('Please upload a PDF file.')
-            elif self.content_type == 'IMAGE' and not any(self.file.name.lower().endswith(ext) for ext in ['.jpg', '.jpeg', '.png']):
-                raise ValidationError('Please upload a valid image file (jpg, jpeg, png).')
-            elif self.content_type == 'AUDIO' and not any(self.file.name.lower().endswith(ext) for ext in ['.mp3', '.wav']):
-                raise ValidationError('Please upload a valid audio file (mp3, wav).')
+        # Validation is now handled by ContentFile model
+        pass
 
     def detect_content_type(self):
         """Use AI to detect the type of content"""
@@ -161,15 +177,36 @@ class AiContentProcessor(models.Model):
             raise ValidationError(f"Content processing failed: {str(e)}")
 
     def _extract_text_content(self):
-        """Extract text from PDF or Image"""
-        if self.content_type == 'PDF':
-            with default_storage.open(self.file.name, 'rb') as pdf_file:
-                pdf_reader = PyPDF2.PdfReader(pdf_file)
-                return " ".join(page.extract_text() for page in pdf_reader.pages)
-        elif self.content_type == 'IMAGE':
-            image = Image.open(default_storage.open(self.file.name))
-            return pytesseract.image_to_string(image)
-        return ""
+        """Extract text from all uploaded files (PDF, DOCX, IMAGE)"""
+        texts = []
+
+        for content_file in self.content_files.all():
+            try:
+                if content_file.file_type == 'PDF':
+                    with default_storage.open(content_file.file.name, 'rb') as pdf_file:
+                        pdf_reader = PyPDF2.PdfReader(pdf_file)
+                        text = " ".join(page.extract_text() for page in pdf_reader.pages)
+                        texts.append(f"[PDF: {content_file.file.name}] {text}")
+
+                elif content_file.file_type == 'DOCX':
+                    document = Document(default_storage.open(content_file.file.name))
+                    doc_text = []
+                    for paragraph in document.paragraphs:
+                        if paragraph.text.strip():
+                            doc_text.append(paragraph.text)
+                    text = "\n".join(doc_text)
+                    texts.append(f"[DOCX: {content_file.file.name}] {text}")
+
+                elif content_file.file_type == 'IMAGE':
+                    image = Image.open(default_storage.open(content_file.file.name))
+                    text = pytesseract.image_to_string(image)
+                    texts.append(f"[IMAGE: {content_file.file.name}] {text}")
+
+            except Exception as e:
+                logger.warning(f"Error extracting text from {content_file.file.name}: {str(e)}")
+                continue
+
+        return "\n\n".join(texts)
 
     def _process_vocabulary(self):
         """Process vocabulary content"""
@@ -263,14 +300,60 @@ class AiContentProcessor(models.Model):
 
     def _process_listening(self):
         """Process listening content"""
-        if self.content_type != 'AUDIO':
+        # Check if we have audio files
+        audio_files = self.content_files.filter(file_type='AUDIO')
+        if not audio_files.exists():
             raise ValidationError("Listening exercises require audio content")
 
-        listening_data = json.loads(self._analyze_listening_content())
+        # For now, use the first audio file - in future we could support multiple
+        audio_file = audio_files.first()
 
-        # Create audio speed variants for listening practice
-        speed_variants = self._create_audio_speed_variants(self.file.path)
-        listening_data['audio_variants'] = speed_variants
+        # Initialize combined listening data
+        all_listening_data = []
+        combined_transcript = ""
+        all_audio_variants = {}
+
+        # Process each audio file
+        for audio_file in audio_files:
+            try:
+                # Analyze individual audio file
+                individual_data = json.loads(self._analyze_listening_content_individual(audio_file))
+
+                # Create audio speed variants for each file
+                speed_variants = self._create_audio_speed_variants(audio_file.file.path)
+                all_audio_variants[audio_file.file.name] = speed_variants
+
+                individual_data['audio_variants'] = speed_variants
+                all_listening_data.append(individual_data)
+
+                # Combine transcripts
+                if 'transcript' in individual_data:
+                    combined_transcript += f"[Audio: {audio_file.file.name}] {individual_data['transcript']}\n\n"
+
+                logger.info(f"Successfully processed audio file: {audio_file.file.name}")
+
+            except Exception as e:
+                logger.error(f"Error processing audio file {audio_file.file.name}: {str(e)}")
+                continue
+
+        # Combine all listening data
+        if all_listening_data:
+            combined_data = all_listening_data[0]  # Use first one as base
+            combined_data['transcript'] = combined_transcript.strip()
+            combined_data['audio_variants'] = all_audio_variants
+
+            # Combine questions from all audio files
+            all_questions = []
+            for data in all_listening_data:
+                if 'questions' in data:
+                    all_questions.extend(data['questions'])
+            combined_data['questions'] = all_questions
+
+            listening_data = combined_data
+        else:
+            # Fallback to processing without specific audio files
+            content = self._extract_text_content()
+            listening_data = json.loads(self._analyze_listening_content_from_text(content))
 
         part = PartsModel.objects.create(
             lesson=self.lesson,
@@ -281,17 +364,20 @@ class AiContentProcessor(models.Model):
 
         # Create comprehension questions with audio variants
         for question in listening_data.get('questions', []):
-            # Add audio variants to each question for replay options
+            # Add audio variants information to each question
             question_data = {
                 'question_text': question['text'],
-                'audio_variants': speed_variants
+                'audio_variants': all_audio_variants if all_audio_variants else {}
             }
+
+            # Link to first audio file for voice field (legacy compatibility)
+            first_audio = audio_files.first() if audio_files.exists() else None
 
             QuestionsModel.objects.create(
                 part=part,
                 question_text=json.dumps(question_data),  # Store structured data
                 answer=question['answer'],
-                voice=self.file
+                voice=first_audio.file if first_audio else None
             )
 
     def _process_conversation(self):
@@ -328,14 +414,18 @@ class AiContentProcessor(models.Model):
         content = self._extract_text_content()
         reading_data = json.loads(self._analyze_reading_content(content))
 
-        # Enhance with audio processing if audio file provided
-        if hasattr(self, 'file') and self.file and self.content_type == 'AUDIO':
+        # Enhance with audio processing if audio files are provided
+        audio_files = self.content_files.filter(file_type='AUDIO')
+        if audio_files.exists():
+            # Use first audio file for now - could be extended to support multiple
+            first_audio = audio_files.first()
+
             # Create audio speed variants
-            speed_variants = self._create_audio_speed_variants(self.file.path)
+            speed_variants = self._create_audio_speed_variants(first_audio.file.path)
             reading_data['audio_variants'] = speed_variants
 
             # Create line-by-line audio segments
-            line_segments = self._create_line_audio_segments(content, self.file.path)
+            line_segments = self._create_line_audio_segments(content, first_audio.file.path)
             if line_segments:
                 reading_data['line_segments'] = line_segments
 
@@ -450,18 +540,46 @@ class AiContentProcessor(models.Model):
         """Analyze writing content using AI"""
         return analyze_writing_content(content)
 
-    def _analyze_listening_content(self):
-        """Analyze listening content using AI"""
-        # Transcribe the audio file first
-        import whisper
-        model = whisper.load_model("base")
-        transcript = model.transcribe(str(self.file.file))
-        transcript_text = transcript["text"]
+    def _analyze_listening_content_individual(self, audio_file):
+        """Analyze individual listening content using AI"""
+        try:
+            # Transcribe the audio file first
+            import whisper
+            model = whisper.load_model("base")
+            transcript = model.transcribe(str(audio_file.file.file))
+            transcript_text = transcript["text"]
 
-        # Then generate questions from the transcript
-        listening_data = json.loads(generate_listening_questions(transcript_text))
-        listening_data['transcript'] = transcript_text
-        return json.dumps(listening_data)
+            # Then generate questions from the transcript
+            listening_data = json.loads(generate_listening_questions(transcript_text))
+            listening_data['transcript'] = transcript_text
+            return json.dumps(listening_data)
+        except Exception as e:
+            logger.error(f"Error in listening analysis for {audio_file.file.name}: {str(e)}")
+            return json.dumps({
+                'questions': [],
+                'transcript': 'Error processing audio',
+                'error': str(e)
+            })
+
+    def _analyze_listening_content(self):
+        """Analyze listening content using AI (legacy method for backward compatibility)"""
+        # This method is kept for backward compatibility but should not be used
+        # with the new multi-file system
+        audio_files = self.content_files.filter(file_type='AUDIO')
+        if audio_files.exists():
+            return self._analyze_listening_content_individual(audio_files.first())
+        return json.dumps({'questions': [], 'transcript': '', 'error': 'No audio files'})
+
+    def _analyze_listening_content_from_text(self, content):
+        """Analyze listening content from text when no audio files are present"""
+        # This is a fallback for text-based listening exercises
+        try:
+            # Generate questions from text content
+            listening_data = json.loads(generate_listening_questions(content))
+            listening_data['transcript'] = content
+            return json.dumps(listening_data)
+        except Exception as e:
+            return json.dumps({'questions': [], 'transcript': content, 'error': str(e)})
 
     def _analyze_conversation_content(self, content):
         """Analyze conversation content using AI"""

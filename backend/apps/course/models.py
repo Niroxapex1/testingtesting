@@ -26,7 +26,7 @@ class CoursesModel(models.Model):
     # Removed user field - only admins can create courses now
     title = models.CharField(max_length=100)
     description = models.TextField()
-    poster = models.ImageField(upload_to='courses/posters/')
+    poster = models.ImageField(upload_to='courses/posters/', null=True, blank=True)
 
     # Course categorization
     level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default='beginner')
@@ -54,6 +54,11 @@ class CoursesModel(models.Model):
         if self.is_free:
             return 'Free'
         return f"${self.price}"
+
+    @property
+    def lesson_count(self):
+        """Get the number of lessons in this course"""
+        return self.lessons.count()
 
     def __str__(self):
         return f"{self.title} - {self.display_price}"
@@ -113,8 +118,42 @@ class CourseEnrollment(models.Model):
             self.save()
 
 
+class CourseComment(models.Model):
+    """Course comments and ratings from students"""
+    course = models.ForeignKey(CoursesModel, on_delete=models.CASCADE, related_name='comments')
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='course_comments')
+    rating = models.IntegerField(choices=[(i, i) for i in range(1, 6)])  # 1-5 stars
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ['course', 'user']  # One comment per user per course
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} - {self.course.title} - {self.rating} stars"
+
+
+class CourseFAQ(models.Model):
+    """Frequently Asked Questions for courses"""
+    course = models.ForeignKey(CoursesModel, on_delete=models.CASCADE, related_name='faq')
+    question = models.CharField(max_length=255)
+    answer = models.TextField()
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ['course', 'order']
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"FAQ: {self.course.title} - {self.question[:50]}"
+
+
 class LessonsModel(models.Model):
-    course = models.ForeignKey(CoursesModel, on_delete=models.CASCADE)
+    course = models.ForeignKey(CoursesModel, on_delete=models.CASCADE, related_name='lessons')
     title = models.CharField(max_length=100)
     order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -122,6 +161,11 @@ class LessonsModel(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def parts(self):
+        """Get parts for this lesson"""
+        return PartsModel.objects.filter(lesson=self)
 
     class Meta:
         ordering = ['-created_at']
@@ -149,7 +193,7 @@ class PartsModel(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.title
+        return f'{self.lesson.course.title} - {self.title}'
 
     class Meta:
         ordering = ['-created_at']
@@ -273,61 +317,112 @@ class VocabularyEvaluator(PartEvaluator):
     """Evaluation logic specific to Vocabulary parts"""
 
     def evaluate(self, audio_file, target_word, attempt_number=1):
-        """Evaluate pronunciation with attempt tracking"""
+        """Evaluate pronunciation with attempt tracking and word progress saving"""
         from config.aiapi import evaluate_pronunciation
-        from apps.assessment.models import UserAttempt, PronunciationAssessment
-
-        # Check if user can attempt
-        attempt, created = UserAttempt.objects.get_or_create(
-            user=self.user,
-            part=self.part,
-            defaults={'attempt_count': 0}
-        )
-
-        if not attempt.can_attempt():
-            return {
-                'can_attempt': False,
-                'next_attempt': attempt.next_attempt_available,
-                'message': 'Please wait before trying again'
-            }
+        from apps.assessment.models import VocabularyWordProgress
 
         # Evaluate pronunciation
         result = json.loads(evaluate_pronunciation(audio_file, target_word))
 
-        # Record the attempt
-        attempt.record_attempt(cooldown_minutes=5 if result.get('score', 0) < 70 else None)
+        # Extract scores for progress tracking
+        overall_score = result.get('overall_score', 0)
+        pronunciation_score = result.get('pronunciation_accuracy', overall_score)
+        accent_score = result.get('accent_quality', overall_score)
+        reading_score = result.get('fluency_score', overall_score)
 
-        # Create assessment record
-        assessment = PronunciationAssessment.objects.create(
+        # Get or create word progress record
+        word_progress, created = VocabularyWordProgress.objects.get_or_create(
             user=self.user,
             part=self.part,
-            word=target_word,
-            pronunciation_score=result.get('score', 0),
-            accent_feedback=json.dumps(result),
-            recorded_audio=audio_file
+            word=target_word.lower(),
+            defaults={
+                'meaning': self._get_word_meaning(target_word),  # Get from part content
+                'attempts_count': 0,
+                'correct_pronunciation_count': 0
+            }
         )
 
-        # Calculate overall score for the part
+        # Record this attempt
+        is_mastered = word_progress.record_attempt(
+            pronunciation_score=int(pronunciation_score),
+            accent_score=int(accent_score),
+            reading_score=int(reading_score)
+        )
+
+        # Calculate part-level score (average of mastered words * individual attempts)
         part_score = self._calculate_part_score()
 
         return {
-            'can_attempt': True,
+            'can_attempt': not is_mastered or word_progress.attempts_count < 3,
             'evaluation': result,
-            'attempt_number': attempt.attempt_count,
-            'part_score': part_score,
-            'improvement_hints': self._get_improvement_hints(result)
+            'word_progress': {
+                'attempts_count': word_progress.attempts_count,
+                'correct_pronunciation_count': word_progress.correct_pronunciation_count,
+                'is_mastered': word_progress.is_mastered,
+                'avg_pronunciation_score': word_progress.avg_pronunciation_score,
+                'part_score': part_score
+            },
+            'attempt_number': attempt_number,
+            'improvement_hints': self._get_improvement_hints(result),
+            'part_score': part_score  # Overall part progress score
         }
 
+    def _get_word_meaning(self, target_word):
+        """Get the Persian meaning for a word from trainings data"""
+        # Look through trainings to find the word and its meaning
+        trainings = self.part.trainings.all()
+        target_word_lower = target_word.lower()
+
+        for training in trainings:
+            # Parse training content
+            content = training.content
+            if isinstance(content, str):
+                try:
+                    content = json.loads(content)
+                except json.JSONDecodeError:
+                    continue
+
+            # Check if this training contains the target word
+            word_in_content = content.get('word', '').lower()
+            if word_in_content == target_word_lower:
+                return content.get('meaning', target_word)
+
+            # Alternative: check training title format like "Word: album"
+            title_parts = training.title.split(':')
+            if len(title_parts) > 1 and title_parts[1].strip().lower() == target_word_lower:
+                return content.get('meaning', target_word) if isinstance(content, dict) else title_parts[1].strip()
+
+        return target_word  # Fallback to the word itself
+
     def _calculate_part_score(self):
-        """Calculate overall score for vocabulary part"""
-        assessments = self.part.pronunciation_assessments.filter(user=self.user)
-        if not assessments:
+        """Calculate overall part score based on mastered words progress"""
+        from apps.assessment.models import VocabularyWordProgress
+
+        # Get all words in this part
+        all_words = VocabularyWordProgress.objects.filter(
+            user=self.user,
+            part=self.part
+        )
+
+        if not all_words.exists():
             return 0
-        return sum(a.pronunciation_score for a in assessments) / len(assessments)
+
+        # Calculate weighted score based on mastery and attempts
+        total_score = 0
+        total_weight = 0
+
+        for word_progress in all_words:
+            # Weight mastered words higher (they're fully learned)
+            weight = 3 if word_progress.is_mastered else min(word_progress.attempts_count, 3)
+            total_weight += weight
+            total_score += word_progress.avg_pronunciation_score * weight
+
+        # Return weighted average
+        return int(total_score / total_weight) if total_weight > 0 else 0
 
     def _get_improvement_hints(self, result):
         """Generate improvement hints based on evaluation"""
-        score = result.get('score', 0)
+        score = result.get('overall_score', 0)
         hints = []
 
         if score < 50:
@@ -575,18 +670,9 @@ class WordPronunciationEvaluator(PartEvaluator):
     def evaluate(self, audio_file, target_word):
         """Evaluate word pronunciation"""
         from config.aiapi import evaluate_pronunciation
-        from apps.assessment.models import AssessmentModel
 
         # Evaluate pronunciation
         result = json.loads(evaluate_pronunciation(audio_file, target_word))
-
-        # Create assessment record
-        AssessmentModel.objects.create(
-            user=self.user,
-            part=self.part,
-            score=result.get('score', 0),
-            feedback=json.dumps(result)
-        )
 
         return {
             'evaluation': result,
@@ -595,7 +681,7 @@ class WordPronunciationEvaluator(PartEvaluator):
 
     def _get_pronunciation_hints(self, result):
         """Generate pronunciation-specific improvement hints"""
-        score = result.get('score', 0)
+        score = result.get('overall_score', 0)
         hints = []
 
         if score < 50:

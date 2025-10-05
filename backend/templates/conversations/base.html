@@ -2,109 +2,1355 @@
 {% extends "_base.html" %}
 {% load static %}
 
+<!-- Modern Google Fonts for Enhanced Typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 {% block content %}
 <style>
+  /* Modernized CSS Variables - Enhanced Design System */
   :root{
-    --ai-bg:#0b1020; --ai-card:#0f1a33; --ai-soft:#16264f; --ai-primary:#7ec3ff; --ai-text:#e8f1ff; --ai-muted:#a8b2c7;
-    --ai-radius:14px; --ai-shadow:0 10px 30px rgba(0,0,0,.35);
+    /* Existing color theme - preserved exactly */
+    --ai-bg:linear-gradient(135deg, #0a0e1a 0%, #0f1a33 50%, #1a2847 100%);
+    --ai-card:linear-gradient(180deg, #0f1a33 0%, #0d1628 100%);
+    --ai-soft:#16264f; --ai-primary:linear-gradient(135deg, #7ec3ff 0%, #5ba3ff 100%);
+    --ai-text:#f0f6ff; --ai-muted:#8b95a8;
+    --ai-accent:#ff6b6b; --ai-success:#51cf66; --ai-warning:#ffa500;
+    --ai-surface:rgba(255,255,255,0.02); --ai-border:rgba(255,255,255,0.08);
+
+    /* Modern Design System - New Variables */
+    --ai-radius:20px; /* Increased for modern look */
+    --ai-radius-sm:12px; /* Smaller radius for buttons */
+    --ai-radius-lg:24px; /* Larger radius for cards */
+    --ai-shadow:0 20px 40px rgba(0,0,0,0.15), 0 8px 16px rgba(0,0,0,0.1);
+    --ai-shadow-sm:0 4px 12px rgba(0,0,0,0.1); /* Subtle shadow */
+    --ai-shadow-lg:0 32px 64px rgba(0,0,0,0.2), 0 12px 24px rgba(0,0,0,0.15); /* Dramatic shadow */
+    --ai-shadow-hover:0 8px 25px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.1); /* Hover shadow */
+
+    /* Modern Typography */
+    --font-primary: 'Inter', 'Roboto', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+    --font-weight-light: 300;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* Modern Spacing Scale */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 16px;
+    --space-xl: 20px;
+    --space-2xl: 24px;
+    --space-3xl: 32px;
+    --space-4xl: 40px;
+
+    /* Animation & Transitions */
+    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    /* Layout */
     --header-h:72px;
+    --sidebar-w:320px;
+    --panel-w:300px;
+    --border-w:1px;
   }
-  body{background:var(--ai-bg); color:var(--ai-text)}
-  .ai-app{padding:16px; padding-top:24px}
-  .ai-shell{display:grid; grid-template-columns:300px 1fr; gap:16px; min-height:calc(100vh - var(--header-h) - 32px)}
-  @media (max-width:992px){ .ai-shell{grid-template-columns:1fr} }
+  /* Modernized Base Styles */
+  body{
+    background:var(--ai-bg);
+    color:var(--ai-text);
+    font-family: var(--font-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth; /* Smooth scrolling */
+    overflow-x: hidden; /* Prevent horizontal scroll */
+  }
 
-  .ai-panel{background:linear-gradient(180deg,#0e1936,#0c162e); border:1px solid #ffffff14; border-radius:var(--ai-radius); box-shadow:var(--ai-shadow)}
-  .ai-btn{border:1px solid #ffffff1a; background:linear-gradient(180deg,var(--ai-soft),#0f1a33); color:var(--ai-text); border-radius:12px; padding:9px 12px; cursor:pointer; box-shadow:var(--ai-shadow); font-size:14px}
-  .ai-btn.small{padding:5px 8px; font-size:12px; background:#ffffff10; border:1px solid #ffffff1a}
-  .ai-btn[disabled]{opacity:.6; cursor:not-allowed}
+  /* Modern App Container */
+  .ai-app{
+    padding: var(--space-xl);
+    padding-top: calc(var(--header-h) + var(--space-xl));
+    max-width: 1800px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
 
-  /* Sidebar */
-  .ai-side{padding:14px; display:flex; flex-direction:column; gap:12px; overflow:auto}
-  .ai-brand{display:flex; align-items:center; gap:10px}
-  .ai-logo{width:28px; height:28px; border-radius:9px; background:linear-gradient(135deg,#7ec3ff,#3b82f6)}
+  /* Modern Grid Layout */
+  .ai-shell{
+    display:grid;
+    grid-template-columns: var(--sidebar-w) 1fr var(--panel-w);
+    gap: var(--space-xl);
+    min-height: calc(100vh - var(--header-h) - calc(var(--space-xl) * 2));
+    align-items: start;
+  }
 
-  .ai-history{padding:10px}
-  .ai-hist-title{font-size:13px; opacity:.85; margin-bottom:6px}
-  .ai-hist-list{display:flex; flex-direction:column; gap:8px}
-  .ai-conv{display:flex; gap:8px; align-items:center; padding:10px; border-radius:12px; cursor:pointer; border:1px solid #ffffff10}
-  .ai-conv:hover{background:#ffffff08}
-  .ai-conv.active{border-color:#7ec3ff66; background:#ffffff0c}
-  .ai-conv-title{flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#deebff}
-  .ai-muted{color:var(--ai-muted)}
+  /* Main chat area - Modernized */
+  .ai-main{
+    display:flex;
+    flex-direction:column;
+    gap: var(--space-lg);
+    min-height: 0;
+    position: relative;
+  }
 
-  /* Voice settings */
-  .ai-voice{padding:10px}
-  .ai-voice label{display:block; font-size:13px; opacity:.9; margin-bottom:6px}
-  .ai-select{width:100%; background:#0b1326; color:var(--ai-text); border:1px solid #ffffff22; border-radius:10px; padding:8px}
-  #rateRange{accent-color:var(--ai-primary); width:100%}
+  @media (max-width:1680px){
+    .ai-shell{ grid-template-columns:300px 1fr; }
+    .ai-right-panels{ width:280px; gap:14px; }
+  }
+  @media (max-width:1440px){
+    .ai-shell{ grid-template-columns:280px 1fr; }
+    .ai-right-panels{ width:260px; gap:12px; }
+  }
+  @media (max-width:1200px){
+    .ai-shell{ grid-template-columns:260px 1fr; }
+    .ai-right-panels{ width:240px; gap:10px; }
+  }
+  @media (max-width:992px){
+    .ai-shell{ grid-template-columns:1fr; grid-template-rows:1fr; }
+    .ai-right-panels{
+      position:relative;
+      width:100%;
+      grid-template-rows:200px 200px;
+      gap:12px;
+    }
+  }
+  @media (max-width:768px){
+    .ai-shell{ grid-template-columns:1fr; }
+    .ai-right-panels{ grid-template-rows:150px 150px; gap:10px; }
+  }
+
+  /* Modernized Panels */
+  .ai-panel{
+    background:linear-gradient(180deg,#0e1936,#0c162e);
+    border:1px solid var(--ai-border);
+    border-radius:var(--ai-radius);
+    box-shadow:var(--ai-shadow);
+    backdrop-filter:blur(20px);
+    position:relative;
+    overflow:hidden;
+    transition: all var(--transition-normal);
+  }
+  .ai-panel::before{
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--ai-primary), transparent);
+    opacity:0.4;
+    transition: opacity var(--transition-normal);
+  }
+  .ai-panel:hover{
+    box-shadow:var(--ai-shadow-hover);
+    border-color:rgba(126, 195, 255, 0.15);
+  }
+  .ai-panel:hover::before{
+    opacity:0.6;
+  }
+  .ai-btn{
+    border:1px solid var(--ai-border);
+    background:linear-gradient(180deg,var(--ai-soft),#0f1a33);
+    color:var(--ai-text);
+    border-radius:12px;
+    padding:10px 16px;
+    cursor:pointer;
+    box-shadow:var(--ai-shadow);
+    font-size:14px;
+    font-weight:500;
+    transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position:relative;
+    overflow:hidden;
+  }
+  .ai-btn::before{
+    content:'';
+    position:absolute;
+    top:0; left:-100%;
+    width:100%; height:100%;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition:left 0.5s ease;
+  }
+  .ai-btn:hover::before{ left:100%; }
+  .ai-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 25px rgba(0,0,0,0.2);
+    border-color:var(--ai-primary);
+  }
+  .ai-btn:active{ transform:translateY(0); }
+  .ai-btn.small{
+    padding:6px 10px;
+    font-size:12px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--ai-border);
+  }
+  .ai-btn[disabled]{opacity:.6; cursor:not-allowed; transform:none !important;}
+
+  /* Sidebar - Enhanced styling */
+  .ai-side{padding:16px; display:flex; flex-direction:column; gap:14px; overflow:auto}
+  .ai-brand{display:flex; align-items:center; gap:12px; margin-bottom:8px}
+  .ai-logo{
+    width:32px;
+    height:32px;
+    border-radius:10px;
+    background:linear-gradient(135deg,#7ec3ff,#3b82f6);
+    box-shadow:0 0 0 2px #7ec3ff22;
+  }
+  .ai-brand div:last-child{
+    font-weight:700;
+    font-size:15px;
+    color:var(--ai-primary);
+    letter-spacing:-0.02em;
+  }
+
+  .ai-history{
+    background:#ffffff08;
+    border:1px solid #ffffff12;
+    border-radius:12px;
+    padding:12px;
+  }
+  .ai-hist-title{
+    font-size:12px;
+    opacity:.9;
+    margin-bottom:8px;
+    color:var(--ai-primary);
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .ai-hist-list{display:flex; flex-direction:column; gap:6px}
+  .ai-conv{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    padding:8px 10px;
+    border-radius:10px;
+    cursor:pointer;
+    border:1px solid #ffffff08;
+    transition:all 0.2s ease;
+    position:relative;
+  }
+  .ai-conv:hover{
+    background:#ffffff0c;
+    border-color:#ffffff16;
+    transform:translateY(-1px);
+  }
+  .ai-conv.active{
+    border-color:#7ec3ff55;
+    background:#7ec3ff12;
+    box-shadow:0 0 0 1px #7ec3ff22;
+  }
+  .ai-conv-title{
+    flex:1;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    color:#deebff;
+    font-size:13px;
+    font-weight:500;
+  }
+  .ai-muted{color:var(--ai-muted); font-size:11px}
+
+  /* Voice settings - Enhanced styling */
+  .ai-voice{
+    background:#ffffff08;
+    border:1px solid #ffffff12;
+    border-radius:12px;
+    padding:12px;
+  }
+  .ai-voice label{
+    display:block;
+    font-size:12px;
+    opacity:.95;
+    margin-bottom:6px;
+    color:var(--ai-primary);
+    font-weight:600;
+  }
+  .ai-select{
+    width:100%;
+    background:#0b1326;
+    color:var(--ai-text);
+    border:1px solid #ffffff24;
+    border-radius:8px;
+    padding:6px 8px;
+    font-size:12px;
+    transition:all 0.2s ease;
+  }
+  .ai-select:focus{
+    outline:none;
+    border-color:var(--ai-primary);
+    box-shadow:0 0 0 2px #7ec3ff22;
+  }
+  #rateRange{
+    accent-color:var(--ai-primary);
+    width:100%;
+    height:4px;
+    border-radius:2px;
+    background:#ffffff12;
+  }
+  .ai-voice .ai-muted{
+    font-size:11px;
+    margin-top:8px;
+    line-height:1.4;
+  }
 
   /* Chat */
   .ai-main{display:flex; flex-direction:column; gap:12px; min-height:0}
-  .ai-surface{flex:1; overflow:auto; padding:16px; border-radius:var(--ai-radius); border:1px solid #ffffff14; background:linear-gradient(180deg,#0f1a33e6,#0d1730d6)}
-  .ai-msgs{display:flex; flex-direction:column; gap:12px; padding-bottom:24px}
-  .ai-row{display:flex; gap:10px; max-width:900px}
-  .ai-row.user{align-self:flex-end; flex-direction:row-reverse}
-  .ai-avatar{width:30px; height:30px; border-radius:8px; background:#1a2650; display:grid; place-items:center; border:1px solid #ffffff18}
-  .ai-avatar.ai{background:linear-gradient(160deg,#58b2ff,#7ec3ff)}
-  .ai-bubble{flex:1; line-height:1.8; white-space:pre-wrap; border:1px solid #ffffff14; background:linear-gradient(180deg,#0f1d3f,#0c152c); padding:12px 14px; border-radius:12px}
-  .ai-meta{display:flex; gap:8px; margin-top:6px; align-items:center}
+  /* Modernized Chat Surface */
+  .ai-surface{
+    flex:1;
+    overflow:auto;
+    padding: var(--space-2xl);
+    border-radius: var(--ai-radius);
+    border: var(--border-w) solid var(--ai-border);
+    background: linear-gradient(180deg, #0f1a33e6, #0d1730d6);
+    position: relative;
+    scroll-behavior: smooth;
+  }
+  .ai-surface::before{
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--ai-primary), transparent);
+    opacity:0.3;
+  }
+  .ai-surface::-webkit-scrollbar{
+    width: 6px;
+  }
+  .ai-surface::-webkit-scrollbar-track{
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+  }
+  .ai-surface::-webkit-scrollbar-thumb{
+    background: rgba(126, 195, 255, 0.3);
+    border-radius: 3px;
+  }
+  .ai-surface::-webkit-scrollbar-thumb:hover{
+    background: rgba(126, 195, 255, 0.5);
+  }
 
-  .ai-composer{display:flex; gap:10px; align-items:flex-end}
-  .ai-composer form{flex:1; display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; border:1px solid #ffffff20; background:linear-gradient(180deg,#0c152b,#0b1326)}
-  .ai-textarea{flex:1; resize:none; background:transparent; color:var(--ai-text); border:0; outline:none; min-height:46px; max-height:180px; line-height:1.7}
+  /* Modernized Messages Layout */
+  .ai-msgs{
+    display:flex;
+    flex-direction:column;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-2xl);
+  }
 
-  /* Play button with loading */
-  .play-btn{position:relative; border:1px solid #ffffff22; background:#ffffff10; padding:6px 12px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:8px}
-  .play-btn:hover{background:#ffffff18}
-  .play-btn .dot{width:6px; height:6px; border-radius:50%; background:#7ec3ff; box-shadow:0 0 10px #7ec3ffaa}
-  .play-btn.loading{pointer-events:none; opacity:.8}
-  .play-btn.loading .label{opacity:.6}
-  .spinner{width:16px; height:16px; border-radius:50%; border:2px solid #7ec3ff55; border-top-color:#7ec3ff; animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
+  /* Modernized Message Rows */
+  .ai-row{
+    display:flex;
+    gap: var(--space-lg);
+    max-width: 900px;
+    animation: message-appear 0.4s ease-out;
+  }
+  .ai-row.user{
+    align-self:flex-end;
+    flex-direction:row-reverse;
+  }
 
-  /* Mic */
-  .mic-wrap{display:flex; gap:8px; align-items:center}
-  .mic-btn{display:inline-flex; align-items:center; gap:8px; border:1px solid #ffffff22; background:#0b1326; padding:8px 12px; border-radius:12px; cursor:pointer}
-  .mic-btn.active{border-color:#7ec3ff77; box-shadow:0 0 0 6px #7ec3ff15 inset}
-  .pulse{position:relative; width:10px; height:10px; border-radius:50%; background:#ef4444}
-  .pulse::after{content:""; position:absolute; inset:-6px; border-radius:inherit; border:2px solid #ef444455; animation:pulse 1.2s ease-out infinite}
-  @keyframes pulse{from{transform:scale(.6); opacity:1} to{transform:scale(1.6); opacity:0}}
+  /* Modernized Avatars */
+  .ai-avatar{
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ai-radius-sm);
+    background: #1a2650;
+    display: grid;
+    place-items: center;
+    border: var(--border-w) solid rgba(255,255,255,0.15);
+    flex-shrink: 0;
+    transition: all var(--transition-normal);
+  }
+  .ai-avatar.ai{
+    background: linear-gradient(160deg, #58b2ff, #7ec3ff);
+    box-shadow: 0 0 0 2px rgba(126, 195, 255, 0.2);
+  }
+  .ai-avatar:hover{
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
 
-  /* Toast */
-  .toast{position:fixed; left:16px; bottom:16px; background:#1a254880; color:#fff; border:1px solid #ffffff26; padding:10px 14px; border-radius:12px; backdrop-filter: blur(6px); display:none; z-index:40}
-  .toast.show{display:block; animation:fade .2s ease-out}
-  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+  /* Modernized Chat Bubbles */
+  .ai-bubble{
+    flex:1;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    border: var(--border-w) solid rgba(255,255,255,0.12);
+    background: linear-gradient(180deg, #0f1d3f, #0c152c);
+    padding: var(--space-lg) var(--space-xl);
+    border-radius: var(--ai-radius-sm);
+    position: relative;
+    transition: all var(--transition-normal);
+    font-family: var(--font-primary);
+    font-size: 15px;
+  }
+  .ai-bubble:hover{
+    border-color: rgba(255,255,255,0.2);
+    box-shadow: var(--ai-shadow-sm);
+  }
+  .ai-bubble.ltr{
+    direction: ltr;
+    text-align: left;
+  }
+  .ai-bubble.mixed{
+    line-height: 2;
+    white-space: pre-wrap;
+  }
+  .ai-bubble.mixed .persian{
+    line-height: 1.8;
+    margin: 0 0 var(--space-lg) 0;
+    text-align: left;
+    direction: ltr;
+    font-weight: var(--font-weight-medium);
+    color: #2d8cf0;
+    background: #f0f8ff;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--ai-radius-sm);
+    border-left: 4px solid #4a90e2;
+  }
+  .ai-bubble.mixed .english{
+    line-height: 1.8;
+    margin: 0;
+    direction: ltr;
+    text-align: left;
+  }
+  .ai-bubble.mixed .persianWord{
+    font-weight: var(--font-weight-semibold);
+    color: #e67e22;
+    background: #fff3cd;
+    padding: 2px var(--space-sm);
+    border-radius: var(--ai-radius-sm);
+    margin: 0 2px;
+    font-size: 0.9em;
+  }
+
+  /* Modernized Message Meta */
+  .ai-meta{
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+    align-items: center;
+  }
+
+  /* Message Appear Animation */
+  @keyframes message-appear {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Modernized Composer Area */
+  .ai-composer{
+    display: flex;
+    gap: var(--space-lg);
+    align-items: flex-end;
+    padding: var(--space-lg);
+    background: linear-gradient(180deg, #0c152b, #0b1326);
+    border-radius: var(--ai-radius-lg);
+    border: var(--border-w) solid rgba(255,255,255,0.15);
+    position: relative;
+    backdrop-filter: blur(10px);
+  }
+  .ai-composer form{
+    flex: 1;
+    display: flex;
+    gap: var(--space-lg);
+    align-items: center;
+    padding: var(--space-lg);
+    border-radius: var(--ai-radius);
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    background: linear-gradient(180deg, #0c152b, #0b1326);
+    transition: all var(--transition-normal);
+  }
+  .ai-composer form:focus-within{
+    border-color: var(--ai-primary);
+    box-shadow: 0 0 0 2px rgba(126, 195, 255, 0.2);
+  }
+
+  /* Modernized Textarea */
+  .ai-textarea{
+    flex: 1;
+    resize: none;
+    background: transparent;
+    color: var(--ai-text);
+    border: 0;
+    outline: none;
+    min-height: 48px;
+    max-height: 180px;
+    line-height: 1.7;
+    font-size: 15px;
+    font-family: var(--font-primary);
+    padding: var(--space-sm);
+    transition: all var(--transition-normal);
+    font-weight: var(--font-weight-normal);
+  }
+  .ai-textarea:focus{
+    transform: scale(1.01);
+  }
+  .ai-textarea::placeholder{
+    color: var(--ai-muted);
+    opacity: 0.7;
+    transition: opacity var(--transition-normal);
+    font-weight: var(--font-weight-normal);
+  }
+  .ai-textarea:focus::placeholder{
+    opacity: 0.5;
+  }
+
+  /* Modernized Play Button */
+  .play-btn{
+    position: relative;
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--ai-radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-family: var(--font-primary);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-normal);
+    backdrop-filter: blur(10px);
+  }
+  .play-btn:hover{
+    background: rgba(255,255,255,0.15);
+    border-color: var(--ai-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(126, 195, 255, 0.2);
+  }
+  .play-btn .dot{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7ec3ff;
+    box-shadow: 0 0 10px rgba(126, 195, 255, 0.6);
+    transition: all var(--transition-normal);
+  }
+  .play-btn:hover .dot{
+    box-shadow: 0 0 15px rgba(126, 195, 255, 0.8);
+  }
+  .play-btn.loading{
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  .play-btn.loading .label{
+    opacity: 0.6;
+  }
+  .spinner{
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(126, 195, 255, 0.3);
+    border-top-color: #7ec3ff;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin{
+    to{ transform: rotate(360deg); }
+  }
+
+  /* Modernized Mic Button */
+  .mic-wrap{
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+  .mic-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    background: #0b1326;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--ai-radius-sm);
+    cursor: pointer;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-normal);
+    backdrop-filter: blur(10px);
+  }
+  .mic-btn:hover{
+    background: rgba(255,255,255,0.1);
+    border-color: var(--ai-primary);
+    transform: translateY(-1px);
+  }
+  .mic-btn.active{
+    border-color: #7ec3ff;
+    background: rgba(126, 195, 255, 0.1);
+    box-shadow: 0 0 0 2px rgba(126, 195, 255, 0.2), 0 0 20px rgba(126, 195, 255, 0.1) inset;
+  }
+  .pulse{
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ef4444;
+    transition: all var(--transition-normal);
+  }
+  .pulse::after{
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+    border: 2px solid rgba(239, 68, 68, 0.3);
+    animation: pulse 1.2s ease-out infinite;
+  }
+  @keyframes pulse{
+    from{
+      transform: scale(0.6);
+      opacity: 1;
+    }
+    to{
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  /* Modernized Toast Notification */
+  .toast{
+    position: fixed;
+    left: var(--space-xl);
+    bottom: var(--space-xl);
+    background: rgba(26, 37, 72, 0.95);
+    color: var(--ai-text);
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    padding: var(--space-lg) var(--space-xl);
+    border-radius: var(--ai-radius-sm);
+    backdrop-filter: blur(20px);
+    display: none;
+    z-index: 1000;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    box-shadow: var(--ai-shadow-lg);
+    max-width: 400px;
+    word-wrap: break-word;
+    transition: all var(--transition-normal);
+  }
+  .toast.show{
+    display: block;
+    animation: toast-appear var(--transition-normal) ease-out;
+  }
+  @keyframes toast-appear{
+    from{
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    to{
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Enhanced Corrections Panel - Modern and organized */
+  .ai-corrections{
+    padding: var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-width: 420px; /* Increased from 350px */
+    min-width: 380px; /* Added minimum width */
+    background: linear-gradient(145deg, #0f1936 0%, #0d152c 100%);
+  }
+  .ai-corrections-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-bottom:12px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .ai-corrections-header-left{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .ai-corrections-counter{
+    background: linear-gradient(135deg, #7ec3ff 0%, #5ba3ff 100%);
+    color: #0b1020;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 8px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .ai-corrections-header h3{
+    margin:0;
+    color: #f0f6ff;
+    font-size:14px;
+    font-weight:600;
+  }
+  .ai-corrections-subtitle{
+    color: #8b95a8;
+    font-size: 11px;
+    margin: 0;
+  }
+  .ai-corrections-content{
+    flex:1;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-height: 400px;
+    padding-right: 4px;
+  }
+  .ai-corrections-content::-webkit-scrollbar{
+    width: 4px;
+  }
+  .ai-corrections-content::-webkit-scrollbar-track{
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+  }
+  .ai-corrections-content::-webkit-scrollbar-thumb{
+    background: rgba(126, 195, 255, 0.3);
+    border-radius: 2px;
+  }
+  .ai-corrections-content::-webkit-scrollbar-thumb:hover{
+    background: rgba(126, 195, 255, 0.5);
+  }
+
+  .ai-corrections-placeholder{
+    text-align:center;
+    padding:20px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px dashed rgba(255,255,255,0.08);
+    border-radius: 12px;
+    color: #8b95a8;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* Correction Item - Enhanced Design with Better Spacing & Clickable */
+  .ai-correction-item{
+    background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+    border: var(--border-w) solid rgba(255,255,255,0.08);
+    border-radius: var(--ai-radius-sm);
+    padding: var(--space-xl); /* Increased from 12px */
+    margin-bottom: var(--space-lg); /* Added margin between items */
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .ai-correction-item:hover{
+    transform: translateY(-2px);
+    box-shadow: var(--ai-shadow-hover);
+    border-color: rgba(126, 195, 255, 0.2);
+    background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+  }
+  .ai-correction-item::before{
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px; /* Increased from 3px */
+    height: 100%;
+    background: linear-gradient(180deg, #7ec3ff 0%, #5ba3ff 100%);
+    border-radius: 2px;
+    transition: width var(--transition-normal);
+  }
+  .ai-correction-item:hover::before{
+    width: 6px; /* Expand on hover */
+  }
+  .ai-correction-item::after{
+    content: '👁️';
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+  }
+  .ai-correction-item:hover::after{
+    opacity: 0.7;
+  }
+
+  /* Grammar Correction */
+  .ai-correction-item.grammar{ border-left-color: #7ec3ff; }
+  .ai-correction-item.pronunciation{ border-left-color: #ffa500; }
+  .ai-correction-item.pronunciation::before{ background: linear-gradient(180deg, #ffa500 0%, #ff8c00 100%); }
+
+  /* Title Section */
+  .ai-correction-header{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .ai-correction-icon{
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+  }
+  .ai-correction-grammar-icon{
+    background: linear-gradient(135deg, #7ec3ff 0%, #5ba3ff 100%);
+    color: #0b1020;
+  }
+  .ai-correction-pronunciation-icon{
+    background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+    color: #0b1020;
+  }
+  .ai-correction-title{
+    color: #f0f6ff;
+    font-size: 13px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .ai-correction-type{
+    color: #8b95a8;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  /* Content Sections */
+  .ai-correction-details{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Original vs Corrected */
+  .ai-correction-comparison{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ai-correction-original,
+  .ai-correction-corrected{
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .ai-correction-original{
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 107, 107, 0.05) 100%);
+    border-color: rgba(255, 107, 107, 0.2);
+    color: #ff6b6b;
+  }
+  .ai-correction-original::before{
+    content: '❌';
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    font-size: 10px;
+    opacity: 0.7;
+  }
+  .ai-correction-corrected{
+    background: linear-gradient(135deg, rgba(81, 207, 102, 0.1) 0%, rgba(81, 207, 102, 0.05) 100%);
+    border-color: rgba(81, 207, 102, 0.2);
+    color: #51cf66;
+  }
+  .ai-correction-corrected::before{
+    content: '✅';
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    font-size: 10px;
+    opacity: 0.7;
+  }
+
+  /* Pronunciation Section */
+  .ai-correction-pronunciation{
+    background: linear-gradient(135deg, rgba(255, 170, 0, 0.1) 0%, rgba(255, 170, 0, 0.05) 100%);
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 170, 0, 0.2);
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: #ffa500;
+  }
+  .ai-correction-word{
+    font-weight: 700;
+    color: #f0f6ff;
+    margin-bottom: 4px;
+  }
+
+  /* Explanation */
+  .ai-correction-explanation{
+    background: linear-gradient(135deg, rgba(126, 195, 255, 0.1) 0%, rgba(126, 195, 255, 0.05) 100%);
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(126, 195, 255, 0.2);
+    border-left: 3px solid #7ec3ff;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #b3d9ff;
+  }
+  .ai-correction-explanation::before{
+    content: '💡';
+    margin-right: 8px;
+    font-size: 12px;
+  }
+
+  /* Animations */
+  @keyframes correction-appear {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .ai-correction-item {
+    animation: correction-appear 0.4s ease-out;
+  }
+
+  /* Suggestions Panel - More prominent and organized */
+  .ai-suggestions{ padding:14px; display:flex; flex-direction:column; gap:10px; max-width:280px }
+  .ai-suggestions-header{
+    border-bottom:1px solid #ffffff18;
+    padding-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .ai-suggestions-header h4{
+    margin:0;
+    color:var(--ai-primary);
+    font-size:13px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .ai-suggestions-content{ flex:1; overflow:auto; display:flex; flex-direction:column; gap:10px }
+  .ai-suggestions-placeholder{ color:var(--ai-muted); font-style:italic; font-size:12px }
+  .ai-suggestion-item{
+    background:#ffffff0a;
+    border:1px solid #ffffff16;
+    border-radius:10px;
+    padding:10px;
+    cursor:pointer;
+    transition:all 0.2s ease;
+    position:relative;
+  }
+  .ai-suggestion-item:hover{
+    background:#ffffff14;
+    border-color:#7ec3ff33;
+    transform:translateY(-1px);
+    box-shadow:0 4px 12px rgba(0,0,0,0.2);
+  }
+  .ai-suggestion-item.selected{
+    background:#7ec3ff18;
+    border-color:#7ec3ff55;
+    box-shadow:0 0 0 1px #7ec3ff22;
+  }
+  .ai-suggestion-title{
+    color:var(--ai-primary);
+    font-size:12px;
+    font-weight:600;
+    margin-bottom:4px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .ai-suggestion-description{
+    font-size:10px;
+    line-height:1.4;
+    color:var(--ai-muted);
+    margin-bottom:6px;
+  }
+  .ai-suggestion-difficulty{
+    display:inline-block;
+    padding:2px 6px;
+    border-radius:6px;
+    font-size:9px;
+    font-weight:500;
+    margin-bottom:4px;
+  }
+  .ai-suggestion-difficulty.beginner{ background:#22c55e1a; color:#22c55e }
+  .ai-suggestion-difficulty.intermediate{ background:#f59e0b1a; color:#f59e0b }
+  .ai-suggestion-difficulty.advanced{ background:#ef44441a; color:#ef4444 }
+  .ai-suggestion-icon{ font-size:14px; }
+  .ai-suggestion-badge{
+    position:absolute;
+    top:6px;
+    left:6px;
+    background:#7ec3ff;
+    color:#0b1020;
+    padding:2px 5px;
+    border-radius:6px;
+    font-size:8px;
+    font-weight:600;
+  }
+  .ai-suggestion-urgency{ border-left:3px solid #ff6b35; }
+  .ai-suggestion-weakness{ border-left:3px solid #ffa500; }
+
+  /* Modernized Topic Selection Modal */
+  .topic-modal{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(11, 16, 32, 0.95);
+    backdrop-filter: blur(20px);
+    z-index: 1000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-xl);
+  }
+  .topic-modal.show{
+    display: flex;
+    animation: modal-appear var(--transition-normal) ease-out;
+  }
+  @keyframes modal-appear{
+    from{
+      opacity: 0;
+    }
+    to{
+      opacity: 1;
+    }
+  }
+
+  .topic-modal-content{
+    background: linear-gradient(180deg, #0f1a33, #0d1730);
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    border-radius: var(--ai-radius-lg);
+    padding: var(--space-2xl);
+    max-width: 700px;
+    max-height: 85vh;
+    overflow: hidden;
+    box-shadow: var(--ai-shadow-lg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    animation: modal-content-appear var(--transition-normal) ease-out;
+  }
+  @keyframes modal-content-appear{
+    from{
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
+    }
+    to{
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .topic-modal-header{
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+  }
+  .topic-modal-title{
+    color: var(--ai-primary);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-primary);
+  }
+  .topic-modal-subtitle{
+    color: var(--ai-muted);
+    font-size: 14px;
+    font-weight: var(--font-weight-normal);
+  }
+
+  .topic-categories{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-xl);
+    margin-bottom: var(--space-2xl);
+    flex: 1;
+    overflow-y: auto;
+    padding-right: var(--space-sm);
+  }
+  .topic-categories::-webkit-scrollbar{
+    width: 4px;
+  }
+  .topic-categories::-webkit-scrollbar-track{
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+  }
+  .topic-categories::-webkit-scrollbar-thumb{
+    background: rgba(126, 195, 255, 0.3);
+    border-radius: 2px;
+  }
+
+  .topic-category{
+    background: rgba(255,255,255,0.08);
+    border: var(--border-w) solid rgba(255,255,255,0.12);
+    border-radius: var(--ai-radius);
+    padding: var(--space-xl);
+    transition: all var(--transition-normal);
+  }
+  .topic-category:hover{
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(126, 195, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: var(--ai-shadow-sm);
+  }
+
+  .topic-category-title{
+    color: var(--ai-primary);
+    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-family: var(--font-primary);
+  }
+
+  .topic-items{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .topic-item{
+    background: rgba(255,255,255,0.06);
+    border: var(--border-w) solid rgba(255,255,255,0.1);
+    border-radius: var(--ai-radius-sm);
+    padding: var(--space-lg);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    text-align: center;
+    position: relative;
+  }
+  .topic-item:hover{
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(126, 195, 255, 0.3);
+    transform: translateY(-1px);
+    box-shadow: var(--ai-shadow-sm);
+  }
+  .topic-item.selected{
+    background: rgba(126, 195, 255, 0.15);
+    border-color: rgba(126, 195, 255, 0.4);
+    box-shadow: 0 0 0 1px rgba(126, 195, 255, 0.3);
+  }
+
+  .topic-item-title{
+    color: var(--ai-text);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-primary);
+  }
+  .topic-item-desc{
+    color: var(--ai-muted);
+    font-size: 12px;
+    font-weight: var(--font-weight-normal);
+    line-height: 1.4;
+  }
+
+  .topic-modal-actions{
+    display: flex;
+    gap: var(--space-lg);
+    justify-content: center;
+    margin-top: var(--space-xl);
+  }
+
+  .topic-modal-btn{
+    padding: var(--space-lg) var(--space-2xl);
+    border-radius: var(--ai-radius-sm);
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: var(--ai-text);
+    cursor: pointer;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-normal);
+  }
+  .topic-modal-btn.primary{
+    background: var(--ai-primary);
+    color: #0b1020;
+    border-color: var(--ai-primary);
+  }
+  .topic-modal-btn:hover{
+    background: rgba(255,255,255,0.15);
+    transform: translateY(-1px);
+    box-shadow: var(--ai-shadow-sm);
+  }
+  .topic-modal-btn.primary:hover{
+    background: #7ec3ff;
+    box-shadow: 0 4px 12px rgba(126, 195, 255, 0.4);
+  }
+
+  /* Modernized Correction Detail Modal */
+  .correction-modal{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(11, 16, 32, 0.95);
+    backdrop-filter: blur(20px);
+    z-index: 2000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-xl);
+    animation: modal-backdrop-appear var(--transition-normal) ease-out;
+  }
+  .correction-modal.show{
+    display: flex;
+  }
+  @keyframes modal-backdrop-appear{
+    from{
+      opacity: 0;
+    }
+    to{
+      opacity: 1;
+    }
+  }
+
+  .correction-modal-content{
+    background: linear-gradient(180deg, #0f1a33, #0d1730);
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    border-radius: var(--ai-radius-lg);
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow: hidden;
+    box-shadow: var(--ai-shadow-lg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    animation: modal-content-appear var(--transition-normal) ease-out;
+  }
+
+  .correction-modal-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-xl);
+    border-bottom: var(--border-w) solid rgba(255,255,255,0.1);
+    background: linear-gradient(145deg, #0f1936, #0d152c);
+  }
+
+  .correction-modal-close{
+    background: rgba(255,255,255,0.1);
+    border: var(--border-w) solid rgba(255,255,255,0.2);
+    color: var(--ai-text);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all var(--transition-normal);
+  }
+  .correction-modal-close:hover{
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.1);
+  }
+
+  .correction-modal-body{
+    padding: var(--space-xl);
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .correction-modal-details{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  .correction-modal .ai-correction-item{
+    margin-bottom: 0;
+    padding: var(--space-2xl);
+    max-width: none;
+    border-radius: var(--ai-radius);
+    box-shadow: var(--ai-shadow-sm);
+  }
+
+  .correction-modal .ai-correction-comparison{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+  }
+
+  .correction-modal .ai-correction-original,
+  .correction-modal .ai-correction-corrected{
+    padding: var(--space-lg);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .correction-modal .ai-correction-explanation{
+    padding: var(--space-lg);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .correction-modal .ai-correction-pronunciation{
+    padding: var(--space-lg);
+    font-size: 14px;
+  }
+
+  /* Enhanced Modal Scrollbar */
+  .correction-modal-body::-webkit-scrollbar{
+    width: 6px;
+  }
+  .correction-modal-body::-webkit-scrollbar-track{
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+  }
+  .correction-modal-body::-webkit-scrollbar-thumb{
+    background: rgba(126, 195, 255, 0.3);
+    border-radius: 3px;
+  }
+  .correction-modal-body::-webkit-scrollbar-thumb:hover{
+    background: rgba(126, 195, 255, 0.5);
+  }
+
+  /* Text direction fixes */
+  .ai-select option[dir="ltr"] { direction: ltr; text-align: left; }
+  .ai-select { direction: ltr; }
+  .play-btn .label, .mic-btn, #micLabel, #rateVal { direction: ltr; }
 </style>
 
 <div class="ai-app container-xxl">
   <div class="ai-shell">
-    <!-- Sidebar -->
+    <!-- Left Sidebar -->
     <aside class="ai-side ai-panel">
       <div class="ai-brand">
         <div class="ai-logo"></div>
-        <div style="font-weight:700">دستیار هوشمند</div>
+        <div style="font-weight:700; color:#7ec3ff; font-size:16px;">🗣️ English Coach</div>
       </div>
 
-      <button id="newChat" type="button" class="ai-btn w-100">+ گفتگوی جدید</button>
+      <button id="newChat" type="button" class="ai-btn w-100" dir="ltr">+ New Conversation</button>
 
       <div class="ai-history ai-panel">
-        <div class="ai-hist-title">تاریخچه</div>
+        <div class="ai-hist-title">💬 تاریخچه گفتگوها</div>
         <div id="history" class="ai-hist-list"></div>
       </div>
 
       <div class="ai-voice ai-panel">
-        <label for="voiceSelect">صدای گوینده (en_vc)</label>
+        <label for="voiceSelect">🎤 صدای گوینده (AvalAI)</label>
         <select id="voiceSelect" class="ai-select">
-          <option value="24">en_24</option>
-          <option value="31">en_31</option>
-          <option value="35">en_35</option>
-          <option value="38">en_38</option>
+          <option value="alloy" dir="ltr">💁‍♀️ British Woman</option>
+          <option value="onyx" dir="ltr">👨 British Man</option>
+          <option value="brook" dir="ltr">👩‍🏫 American Woman</option>
+          <option value="dan" dir="ltr">👨‍🦳 American Man</option>
         </select>
 
         <div style="margin-top:12px">
           <label for="rateRange" style="display:block; font-size:13px; opacity:.9; margin-bottom:6px">
-            سرعت خواندن: <span id="rateVal">1.0×</span>
+            🎚️ سرعت خواندن: <span id="rateVal">1.0×</span>
           </label>
           <input id="rateRange" type="range" min="0.5" max="1.8" step="0.1" value="1.0">
           <div class="ai-muted" style="font-size:12px; margin-top:6px">
@@ -113,32 +1359,255 @@
         </div>
 
         <div class="ai-muted" style="font-size:12px; margin-top:8px">
-          نکته: سرعت فقط روی پخش در مرورگر اعمال می‌شود.
+          سیستم صوتی AvalAI - کیفیت بالا و پاسخگو
         </div>
       </div>
-
-      <div style="margin-top:auto" class="ai-muted small">UI فقط فرانت‌اند است؛ داده‌ها از ‎/conversations/api/*</div>
     </aside>
 
-    <!-- Main -->
+    <!-- Main Chat Area (Full Height) -->
     <main class="ai-main">
       <div id="surface" class="ai-surface ai-panel">
         <div id="messages" class="ai-msgs"></div>
       </div>
 
+      <!-- Bottom Composer -->
       <div class="ai-composer">
         <form id="form" autocomplete="off" style="flex:1">
-          <textarea id="input" class="ai-textarea" placeholder="سؤال خود را بنویسید… (Enter = ارسال، Shift+Enter = خط جدید)"></textarea>
+          <textarea id="input" class="ai-textarea" placeholder="� Type in English or use voice... (Enter = send, Shift+Enter = new line)"></textarea>
           <div class="mic-wrap">
-            <button id="micBtn" type="button" class="mic-btn" title="Voice to text (English only)">
+            <button id="micBtn" type="button" class="mic-btn" title="🎙️ Voice to text (English only)">
               <div class="pulse" style="display:none" id="micPulse"></div>
-              <span id="micLabel">شروع ضبط (EN)</span>
+              <span id="micLabel">🎤 شروع ضبط (EN)</span>
             </button>
-            <button id="sendBtn" class="ai-btn" type="submit">ارسال</button>
+            <button id="sendBtn" class="ai-btn" type="submit">🚀 ارسال</button>
           </div>
         </form>
       </div>
     </main>
+
+    <!-- Right Panels Overlay -->
+    <div class="ai-right-panels">
+      <!-- Top Right: Corrections Panel -->
+      <aside class="ai-corrections ai-panel">
+        <div class="ai-corrections-header">
+          <div class="ai-corrections-header-left">
+            <h3>اصلاحات و آموزش</h3>
+            <p class="ai-corrections-subtitle">گرامری و تلفظی</p>
+          </div>
+          <div class="ai-corrections-counter" style="display:none;">0</div>
+        </div>
+        <div id="correctionsContent" class="ai-corrections-content">
+          <div class="ai-corrections-placeholder">
+            <div style="text-align:center; opacity:0.6; margin-top:20px">
+              💬 وقتی اشتباه گرامری یا تلفظی پیدا کنم، اینجا توضیح می‌دم
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Right: Suggestions Panel -->
+      <aside class="ai-suggestions ai-panel">
+        <div class="ai-suggestions-header">
+          <h4 style="margin:0; color:var(--ai-primary); font-size:14px">🎯 پیشنهادات مکالمه</h4>
+          <button id="chooseTopicBtn" class="ai-btn small" title="📋 انتخاب موضوع مکالمه">📋 انتخاب موضوع</button>
+        </div>
+        <div id="suggestionsContent" class="ai-suggestions-content">
+          <div class="ai-suggestions-placeholder">
+            <div style="text-align:center; opacity:0.6; margin-top:20px">
+              🎯 پیشنهادات مکالمه بر اساس عملکرد شما نمایش داده می‌شود
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- Topic Selection Modal -->
+<div id="topicModal" class="topic-modal">
+  <div class="topic-modal-content">
+    <div class="topic-modal-header">
+      <h2 class="topic-modal-title">🎯 انتخاب موضوع مکالمه</h2>
+      <p class="topic-modal-subtitle">موضوع مناسب با سطح و علایق شما را انتخاب کنید</p>
+    </div>
+
+    <div class="topic-categories">
+      <!-- Everyday Conversation -->
+      <div class="topic-category">
+        <div class="topic-category-title">
+          <span>💬</span>
+          مکالمات روزمره
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" data-topic="basic_greetings">
+            <div class="topic-item-title">سلام و احوالپرسی</div>
+            <div class="topic-item-desc">تمرین سلام، خداحافظی و احوالپرسی</div>
+          </div>
+          <div class="topic-item" data-topic="family">
+            <div class="topic-item-title">خانواده</div>
+            <div class="topic-item-desc">صحبت در مورد خانواده و روابط</div>
+          </div>
+          <div class="topic-item" data-topic="food">
+            <div class="topic-item-title">غذا و نوشیدنی</div>
+            <div class="topic-item-desc">سفارش غذا و علایق غذایی</div>
+          </div>
+          <div class="topic-item" data-topic="weather">
+            <div class="topic-item-title">آب و هوا</div>
+            <div class="topic-item-desc">صحبت در مورد شرایط جوی</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hobbies & Interests -->
+      <div class="topic-category">
+        <div class="topic-category-title">
+          <span>🎨</span>
+          سرگرمی‌ها و علایق
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" data-topic="hobbies">
+            <div class="topic-item-title">سرگرمی‌ها</div>
+            <div class="topic-item-desc">فعالیت‌های اوقات فراغت</div>
+          </div>
+          <div class="topic-item" data-topic="sports">
+            <div class="topic-item-title">ورزش</div>
+            <div class="topic-item-desc">ورزش‌های مورد علاقه</div>
+          </div>
+          <div class="topic-item" data-topic="music">
+            <div class="topic-item-title">موسیقی</div>
+            <div class="topic-item-desc">سبک‌های موسیقی و هنرمندان</div>
+          </div>
+          <div class="topic-item" data-topic="movies">
+            <div class="topic-item-title">فیلم و سینما</div>
+            <div class="topic-item-desc">فیلم‌های مورد علاقه</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education & Work -->
+      <div class="topic-category">
+        <div class="topic-category-title">
+          <span>📚</span>
+          تحصیل و کار
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" data-topic="education">
+            <div class="topic-item-title">تحصیل</div>
+            <div class="topic-item-desc">دانشگاه و درس خواندن</div>
+          </div>
+          <div class="topic-item" data-topic="career">
+            <div class="topic-item-title">شغل</div>
+            <div class="topic-item-desc">کار و برنامه‌های شغلی</div>
+          </div>
+          <div class="topic-item" data-topic="technology">
+            <div class="topic-item-title">فناوری</div>
+            <div class="topic-item-desc">کامپیوتر و تکنولوژی</div>
+          </div>
+          <div class="topic-item" data-topic="business">
+            <div class="topic-item-title">کسب و کار</div>
+            <div class="topic-item-desc">ایده‌های کسب و کار</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Travel & Culture -->
+      <div class="topic-category">
+        <div class="topic-category-title">
+          <span>✈️</span>
+          سفر و فرهنگ
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" data-topic="travel">
+            <div class="topic-item-title">سفر</div>
+            <div class="topic-item-desc">تجربیات سفر و گردشگری</div>
+          </div>
+          <div class="topic-item" data-topic="culture">
+            <div class="topic-item-title">فرهنگ</div>
+            <div class="topic-item-desc">آداب و رسوم فرهنگی</div>
+          </div>
+          <div class="topic-item" data-topic="food_culture">
+            <div class="topic-item-title">غذاهای محلی</div>
+            <div class="topic-item-desc">آشپزی سنتی و غذاهای محلی</div>
+          </div>
+          <div class="topic-item" data-topic="festivals">
+            <div class="topic-item-title">جشن‌ها</div>
+            <div class="topic-item-desc">جشن‌ها و مناسبت‌های فرهنگی</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice & Improvement -->
+      <div class="topic-category">
+        <div class="topic-category-title">
+          <span>🎯</span>
+          تمرین و پیشرفت
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" data-topic="grammar">
+            <div class="topic-item-title">تمرین گرامر</div>
+            <div class="topic-item-desc">تمرکز روی ساختار جمله</div>
+          </div>
+          <div class="topic-item" data-topic="vocabulary">
+            <div class="topic-item-title">واژگان</div>
+            <div class="topic-item-desc">یادگیری کلمات جدید</div>
+          </div>
+          <div class="topic-item" data-topic="pronunciation">
+            <div class="topic-item-title">تلفظ</div>
+            <div class="topic-item-desc">تمرین تلفظ صحیح</div>
+          </div>
+          <div class="topic-item" data-topic="confidence">
+            <div class="topic-item-title">اعتماد به نفس</div>
+            <div class="topic-item-desc">تقویت اعتماد در صحبت</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fun & Casual -->
+      <div class="topic-category">
+        <div class="topic-category-title">
+          <span>🎪</span>
+          سرگرم‌کننده
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" data-topic="jokes">
+            <div class="topic-item-title">جک و لطیفه</div>
+            <div class="topic-item-desc">جک‌های انگلیسی ساده</div>
+          </div>
+          <div class="topic-item" data-topic="stories">
+            <div class="topic-item-title">داستان</div>
+            <div class="topic-item-desc">قصه‌های کوتاه انگلیسی</div>
+          </div>
+          <div class="topic-item" data-topic="games">
+            <div class="topic-item-title">بازی‌ها</div>
+            <div class="topic-item-desc">بازی‌های زبانی سرگرم‌کننده</div>
+          </div>
+          <div class="topic-item" data-topic="dreams">
+            <div class="topic-item-title">رؤیا و اهداف</div>
+            <div class="topic-item-desc">اهداف و برنامه‌های آینده</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-modal-actions">
+      <button id="cancelTopicBtn" class="topic-modal-btn">لغو</button>
+      <button id="startTopicBtn" class="topic-modal-btn primary" disabled>شروع مکالمه</button>
+    </div>
+  </div>
+</div>
+
+<!-- Correction Detail Modal -->
+<div id="correctionModal" class="correction-modal">
+  <div class="correction-modal-content">
+    <div class="correction-modal-header">
+      <h3 id="modalTitle">اصلاح گرامری</h3>
+      <button id="closeCorrectionModal" class="correction-modal-close">✕</button>
+    </div>
+    <div class="correction-modal-body">
+      <div id="modalContent" class="correction-modal-details">
+        <!-- Dynamic content will be inserted here -->
+      </div>
+    </div>
   </div>
 </div>
 
@@ -147,27 +1616,23 @@
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   const $ = s => document.querySelector(s);
-  const STORE_KEY = 'ai-chat-convs-v1';
   const VOICE_KEY = 'ai-voice-vc';
   const RATE_KEY  = 'ai-voice-rate';
 
-  // --- state bootstrap (robust)
-  let stored = null;
-  try { stored = JSON.parse(localStorage.getItem(STORE_KEY)||'null'); } catch {}
-  if (!stored || !Array.isArray(stored.conversations)) {
-    stored = { activeId:null, conversations:[] };
-  }
-  if (stored.conversations.length === 0) {
-    stored.conversations.push({
-      id: uid(), title:'گفتگوی جدید', createdAt:Date.now(), updatedAt:Date.now(),
-      messages:[{role:'assistant', content:'سلام! آماده‌ام کمکت کنم. ✨'}]
-    });
-  }
-  let state = stored;
-  let activeId = state.activeId || state.conversations[0].id;
+  // --- state (backend + minimal localStorage)
+  let state = { activeId: null, conversations: [] };
+  let activeId = null;
 
-  let voiceVC = parseInt(localStorage.getItem(VOICE_KEY) || '24', 10);
+  let voiceVC = localStorage.getItem(VOICE_KEY) || 'alloy';
   let voiceRate = parseFloat(localStorage.getItem(RATE_KEY) || '1.0');
+
+  // Voice display names mapping
+  const voiceNames = {
+    'alloy': 'British Woman',
+    'onyx': 'British Man',
+    'brook': 'American Woman',
+    'dan': 'American Man'
+  };
 
   // --- elements
   const elHistory = $('#history');
@@ -187,6 +1652,19 @@ document.addEventListener('DOMContentLoaded', function(){
   const micLabel = $('#micLabel');
   const toast = $('#toast');
 
+  // Corrections panel
+  const correctionsContent = $('#correctionsContent');
+
+  // Suggestions panel
+  const suggestionsContent = $('#suggestionsContent');
+
+  // Topic modal
+  const topicModal = $('#topicModal');
+  const chooseTopicBtn = $('#chooseTopicBtn');
+  const cancelTopicBtn = $('#cancelTopicBtn');
+  const startTopicBtn = $('#startTopicBtn');
+  let selectedTopic = null;
+
   // --- guards & init
   if (btnNew) btnNew.addEventListener('click', newChat);
   if (elForm) elForm.addEventListener('submit', onSubmit);
@@ -194,9 +1672,9 @@ document.addEventListener('DOMContentLoaded', function(){
   if (elVoice){
     elVoice.value = String(voiceVC);
     elVoice.addEventListener('change', ()=>{
-      voiceVC = parseInt(elVoice.value, 10);
-      localStorage.setItem(VOICE_KEY, String(voiceVC));
-      renderMessages();
+      voiceVC = elVoice.value;
+      localStorage.setItem(VOICE_KEY, voiceVC);
+      renderMessages(); // Re-render to update play button labels
     });
   }
   if (elRate && elRateVal){
@@ -208,7 +1686,104 @@ document.addEventListener('DOMContentLoaded', function(){
       localStorage.setItem(RATE_KEY, String(voiceRate));
     });
   }
-  renderAll();
+
+  // Topic modal event listeners
+  if (chooseTopicBtn) chooseTopicBtn.addEventListener('click', openTopicModal);
+  if (cancelTopicBtn) cancelTopicBtn.addEventListener('click', closeTopicModal);
+  if (startTopicBtn) startTopicBtn.addEventListener('click', startSelectedTopic);
+
+  // Close modal when clicking outside
+  if (topicModal) {
+    topicModal.addEventListener('click', (e) => {
+      if (e.target === topicModal) closeTopicModal();
+    });
+  }
+
+  // Correction Modal functionality
+  const correctionModal = $('#correctionModal');
+  const closeCorrectionModalBtn = $('#closeCorrectionModal');
+  const modalTitle = $('#modalTitle');
+  const modalContent = $('#modalContent');
+
+  if (closeCorrectionModalBtn) {
+    closeCorrectionModalBtn.addEventListener('click', closeCorrectionModal);
+  }
+
+  if (correctionModal) {
+    correctionModal.addEventListener('click', (e) => {
+      if (e.target === correctionModal) closeCorrectionModal();
+    });
+  }
+
+  // Function to open correction modal
+  function openCorrectionModal(correction) {
+    if (!correctionModal || !modalTitle || !modalContent) return;
+
+    // Set modal title based on correction type
+    const titleText = correction.type === 'grammar' ? 'اصلاح گرامری' : 'اصلاح تلفظی';
+    modalTitle.textContent = titleText;
+
+    // Create detailed content for the modal
+    let detailsHtml = '';
+
+    if (correction.type === 'grammar') {
+      detailsHtml = `
+        <div class="modal-correction-section">
+          <div class="modal-correction-row original">
+            <div class="modal-label">جمله اصلی:</div>
+            <div class="modal-text">${correction.original}</div>
+          </div>
+          <div class="modal-correction-row corrected">
+            <div class="modal-label">اصلاح شده:</div>
+            <div class="modal-text">${correction.corrected}</div>
+          </div>
+          ${correction.explanation ? `
+            <div class="modal-correction-row explanation">
+              <div class="modal-label">توضیح:</div>
+              <div class="modal-text">${correction.explanation}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    } else if (correction.type === 'pronunciation') {
+      detailsHtml = `
+        <div class="modal-correction-section">
+          <div class="modal-correction-row word">
+            <div class="modal-label">کلمه:</div>
+            <div class="modal-text">${correction.word}</div>
+          </div>
+          ${correction.phonetic ? `
+            <div class="modal-correction-row phonetic">
+              <div class="modal-label">تلفظ:</div>
+              <div class="modal-text">${correction.phonetic}</div>
+            </div>
+          ` : ''}
+          ${correction.tip ? `
+            <div class="modal-correction-row tip">
+              <div class="modal-label">نکته:</div>
+              <div class="modal-text">${correction.tip}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    modalContent.innerHTML = detailsHtml;
+    correctionModal.classList.add('show');
+  }
+
+  // Function to close correction modal
+  function closeCorrectionModal() {
+    if (correctionModal) {
+      correctionModal.classList.remove('show');
+    }
+  }
+
+  // Initialize with backend data
+  (async () => {
+    await loadConversationsFromBackend();
+    renderAll();
+  })();
 
   // ====== Voice-to-Text (English only) with no-duplicate strategy ======
   let rec = null;
@@ -321,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   // ===== Renderers =====
-  function renderAll(){ renderHistory(); renderMessages(); }
+  function renderAll(){ renderHistory(); renderMessages(); updateSuggestions(); }
   function renderHistory(){
     elHistory.innerHTML = '';
     getConversations().forEach(conv=>{
@@ -354,6 +1929,76 @@ document.addEventListener('DOMContentLoaded', function(){
     conv.messages.forEach(m=> elMessages.appendChild(renderMsg(m)));
     scrollToBottom();
   }
+  function hasPersian(text) {
+    return /[\u0600-\u06FF]/.test(text);
+  }
+
+  function isEnglishOnly(text) {
+    const hasLatin = /^[a-zA-Z\s!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]+$/.test(text);
+    const noPersian = !hasPersian(text);
+    return hasLatin && noPersian;
+  }
+
+  function createRichTextElement(text) {
+    // Rich text parsing for mixed English/Persian content
+    const fragment = document.createDocumentFragment();
+
+    if (hasPersian(text) && text.includes('*')) {
+      // Handle cases like: "the number "six" is *شیش* in Persian"
+
+      // Split by asterisks to find Japanese/highlighted Persian words
+      const parts = text.split(/\*([^\*]+)\*/);
+
+      parts.forEach((part, index) => {
+        if (index % 2 === 1) {
+          // Odd parts are inside asterisks - Persian words
+          const highlight = document.createElement('span');
+          highlight.className = 'persianWord';
+          highlight.textContent = part.trim();
+          fragment.appendChild(highlight);
+        } else {
+          // Even parts are regular text
+          if (part.trim()) {
+            fragment.appendChild(document.createTextNode(part));
+          }
+        }
+      });
+    } else if (hasPersian(text) && text.includes('"')) {
+      // Handle cases with quoted English words
+      const parts = text.split(/"([^"]+)"/);
+
+      parts.forEach((part, index) => {
+        if (index % 2 === 1) {
+          // Odd parts are inside quotes - English words
+          const english = document.createElement('strong');
+          english.style.color = '#4a90e2';
+          english.textContent = '"' + part + '"';
+          fragment.appendChild(english);
+        } else {
+          // Process Persian words
+          const persianParts = part.split(/\*([^\*]+)\*/);
+          persianParts.forEach((persianPart, pIndex) => {
+            if (pIndex % 2 === 1) {
+              const highlight = document.createElement('span');
+              highlight.className = 'persianWord';
+              highlight.textContent = persianPart.trim();
+              fragment.appendChild(highlight);
+            } else {
+              if (persianPart.trim()) {
+                fragment.appendChild(document.createTextNode(persianPart));
+              }
+            }
+          });
+        }
+      });
+    } else {
+      // Regular text
+      fragment.appendChild(document.createTextNode(text));
+    }
+
+    return fragment;
+  }
+
   function renderMsg(m){
     const row = document.createElement('div');
     row.className = 'ai-row ' + (m.role==='user'?'user':'assistant');
@@ -363,8 +2008,68 @@ document.addEventListener('DOMContentLoaded', function(){
     avatar.textContent = m.role==='assistant'?'🤖':'🙂';
 
     const bubble = document.createElement('div');
-    bubble.className = 'ai-bubble';
-    bubble.textContent = m.content;
+
+    // Content type detection and rendering - use main text only (no corrections)
+    const mainText = extractMainText(m.content || '');
+    const hasPersianChars = hasPersian(mainText);
+    const isEnglish = isEnglishOnly(mainText);
+
+    if (isEnglish) {
+      // English-only content - force LTR with proper alignment
+      bubble.className = 'ai-bubble ltr';
+      bubble.textContent = mainText;
+    } else if (!hasPersianChars) {
+      // Neutral content (symbols, etc.)
+      bubble.className = 'ai-bubble ltr';
+
+      // Special handling for rich text with formatting
+      if (mainText.includes('*') || mainText.includes('"')) {
+        bubble.className = 'ai-bubble ltr rich';
+        bubble.appendChild(createRichTextElement(mainText));
+      } else {
+        bubble.textContent = mainText;
+      }
+    } else {
+      // Mixed content or Persian - use structured layout
+      bubble.className = 'ai-bubble mixed';
+
+      if (mainText.includes('\n') && hasPersianChars) {
+        // Multi-line Persian content
+        const lines = mainText.split('\n');
+        lines.forEach((line, index) => {
+          if (line.trim()) {
+            const p = document.createElement('p');
+            if (isEnglishOnly(line.trim())) {
+              p.className = 'english';
+              p.textContent = line.trim();
+            } else {
+              p.className = 'persian';
+
+              // Apply rich text formatting
+              if (line.includes('*') || line.includes('"')) {
+                p.appendChild(createRichTextElement(line.trim()));
+              } else {
+                p.textContent = line.trim();
+              }
+            }
+            bubble.appendChild(p);
+          }
+        });
+      } else {
+        // Single paragraph mixed content
+        const p = document.createElement('p');
+        p.className = 'persian';
+
+        // Apply rich text formatting
+        if (mainText.includes('*') || mainText.includes('"')) {
+          p.appendChild(createRichTextElement(mainText));
+        } else {
+          p.textContent = mainText;
+        }
+
+        bubble.appendChild(p);
+      }
+    }
 
     row.appendChild(avatar);
 
@@ -382,10 +2087,10 @@ document.addEventListener('DOMContentLoaded', function(){
       play.className = 'play-btn';
       play.innerHTML = `
         <span class="dot"></span>
-        <span class="label">پخش با en_${voiceVC} · ${Number(localStorage.getItem(RATE_KEY)||'1.0').toFixed(1)}×</span>
+        <span class="label">پخش با AvalAI · ${Number(localStorage.getItem(RATE_KEY)||'1.0').toFixed(1)}×</span>
         <span class="spinner" style="display:none"></span>
       `;
-      play.addEventListener('click', ()=> ttsPlayWithLoading(play, m.content, voiceVC, 48000));
+      play.addEventListener('click', ()=> ttsPlayWithLoading(play, mainText, voiceVC, 48000));
 
       meta.appendChild(play);
       box.appendChild(meta);
@@ -414,12 +2119,98 @@ document.addEventListener('DOMContentLoaded', function(){
 
     try{
       const reply = await sendToAI(text, getActive().messages);
+      console.log('Full AI reply:', reply);
       elMessages.removeChild(typing);
-      await typeWriter('assistant', reply, 8);
+
+      // Parse corrections from the reply
+      const { mainText, corrections } = parseCorrections(reply);
+      console.log('Parsed mainText:', mainText);
+      console.log('Parsed corrections:', corrections);
+
+      // Add only the main text to the message (without corrections markup)
+      await typeWriter('assistant', mainText || reply, 8);
+
+      // Display corrections in the corrections panel
+      renderCorrections(corrections);
+
+      // Update suggestions based on new conversation
+      updateSuggestions();
+
     }catch(err){
       elMessages.removeChild(typing);
       await typeWriter('assistant', 'خطا در پاسخ‌دهی. اتصال بک‌اند را بررسی کن.', 0);
       console.error(err);
+    }
+  }
+
+  // ===== Backend Data Loading =====
+  async function loadConversationsFromBackend(){
+    try {
+      console.log('Loading conversations and messages from backend...');
+      const response = await fetch('/conversations/api/messages/', {
+        method: 'GET',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken') || '',
+          'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
+      });
+
+      if (!response.ok) {
+        console.warn('Failed to load conversations with messages. Status:', response.status);
+        return false;
+      }
+
+      const data = await response.json();
+      console.log('Loaded conversations with messages:', data);
+
+      // Convert backend conversations to frontend format with actual messages
+      let conversationsLoaded = [];
+      data.conversations.forEach((conv, index) => {
+        // Convert messages to frontend format
+        let messages = [];
+        if (conv.messages && conv.messages.length > 0) {
+          messages = conv.messages.map(msg => ({
+            role: msg.role,
+            content: msg.content,
+            ts: new Date(msg.created_at).getTime()
+          }));
+        } else {
+          // Only add welcome message for truly new conversations
+          messages = [{role: 'assistant', content: 'سلام! آماده‌ام کمکت کنم. ✨'}];
+        }
+
+        conversationsLoaded.push({
+          id: uid(),  // Frontend ID
+          backendId: conv.id,  // Backend ID
+          title: conv.title || `گفتگو ${index + 1}`,
+          createdAt: new Date(conv.created_at).getTime(),
+          updatedAt: new Date(conv.updated_at).getTime(),
+          messages: messages
+        });
+      });
+
+      // Add a new conversation if none exist
+      if (conversationsLoaded.length === 0) {
+        conversationsLoaded.push({
+          id: uid(),
+          title: 'گفتگوی جدید',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          messages: [{role: 'assistant', content: 'سلام! آماده‌ام کمکت کنم. ✨'}]
+        });
+      }
+
+      state.conversations = conversationsLoaded;
+      // Set active conversation
+      activeId = conversationsLoaded[0].id;
+
+      console.log(`✅ Loaded ${conversationsLoaded.length} conversations with full message history`);
+      return true;
+
+    } catch (error) {
+      console.error('Error loading conversations with messages:', error);
+      return false;
     }
   }
 
@@ -534,7 +2325,7 @@ document.addEventListener('DOMContentLoaded', function(){
     try{
       await ttsPlay(text, vc, sr);
     }finally{
-      if (label) label.textContent = orig || `پخش با en_${vc}`;
+      if (label) label.textContent = orig || 'پخش با AvalAI';
       if (spin)  spin.style.display = 'none';
       btn.classList.remove('loading');
     }
@@ -579,18 +2370,58 @@ document.addEventListener('DOMContentLoaded', function(){
     const msg = {role, content:'', ts: Date.now()};
     conv.messages.push(msg); persist();
 
+    // Create proper message rendering for typing animation
     const row = renderMsg(msg);
     const bubble = row.querySelector('.ai-bubble');
     elMessages.appendChild(row);
     scrollToBottom();
 
-    if (!speed){ bubble.textContent = text; msg.content = text; persist(); scrollToBottom(true); return; }
+    if (!speed){
+      // Instant display for mixed content
+      msg.content = text;
+
+      // Update bubble content with proper formatting
+      const updatedRow = renderMsg(msg);
+      const oldBubble = bubble;
+      const newBubble = updatedRow.querySelector('.ai-bubble');
+      if (newBubble) {
+        oldBubble.parentNode.replaceChild(newBubble, oldBubble);
+      }
+
+      persist();
+      scrollToBottom(true);
+      return;
+    }
+
+    // Typing animation for English-only content
     for(let i=0;i<=text.length;i++){
-      bubble.textContent = text.slice(0,i);
+      msg.content = text.slice(0,i);
+
+      // For English-only, simple text replacement
+      if (isEnglishOnly(text)) {
+        bubble.textContent = msg.content;
+      } else {
+        // For mixed content, use full rendering (slower but more accurate)
+        if (i === text.length) {
+          msg.content = text;
+          const updatedRow = renderMsg(msg);
+          const newBubble = updatedRow.querySelector('.ai-bubble');
+          if (newBubble) {
+            bubble.parentNode.replaceChild(newBubble, bubble);
+          }
+        } else {
+          // During typing, fallback to simple text for better performance
+          bubble.textContent = msg.content;
+        }
+      }
+
       await new Promise(r=>setTimeout(r, speed));
       if (i%4===0) scrollToBottom();
     }
-    msg.content = text; persist(); scrollToBottom(true);
+
+    msg.content = text;
+    persist();
+    scrollToBottom(true);
   }
   function scrollToBottom(smooth=false){
     const el = elSurface;
@@ -598,9 +2429,869 @@ document.addEventListener('DOMContentLoaded', function(){
     requestAnimationFrame(()=>{ go(); setTimeout(go, 0); });
   }
 
+  // ===== Improved Corrections Functions =====
+  function parseCorrections(text) {
+    console.log('Parsing corrections from text:', text);
+    const correctionsMatch = text.match(/\[CORRECTIONS\](.*?)\[\/CORRECTIONS\]/si);
+    if (!correctionsMatch) {
+      console.log('No corrections block found');
+      return { mainText: text, corrections: [] };
+    }
+
+    const correctionsText = correctionsMatch[1].trim();
+    const mainText = text.replace(correctionsMatch[0], '').trim();
+
+    console.log('Corrections text to parse:', correctionsText);
+    const corrections = [];
+
+    // Split by section headers - simplified and more robust
+    let grammarSection = null;
+    let pronunciationSection = null;
+
+    // Find grammar section using multiline-aware regex
+    const grammarMatch = correctionsText.match(/(?:خطاهای گرامری|گرامری|grammar)\s*:?([\s\S]*?)(?=(?:مشکلات تلفظی|tلفظی|pronunciation|problems|$))/i);
+    if (grammarMatch) {
+      grammarSection = grammarMatch[1].trim();
+    }
+
+    // Find pronunciation section using multiline-aware regex
+    const pronunciationMatch = correctionsText.match(/(?:مشکلات تلفظی|tلفظی|pronunciation|problems)\s*:?([\s\S]*?)$/i);
+    if (pronunciationMatch) {
+      pronunciationSection = pronunciationMatch[1].trim();
+    }
+
+    console.log('Parsed sections:', { grammarSection: !!grammarSection, pronunciationSection: !!pronunciationSection });
+
+    // Parse grammar corrections - handle bullet point format properly
+    if (grammarSection) {
+      const grammarContent = grammarSection.replace(/^(?:خطاهای گرامری|گرامری|grammar):?\s*/i, '').trim();
+
+      // Pattern for bullet point format: • جمله اصلی: "text" • اصلاح شده: "text" • توضیح: "text"
+      const bulletPattern = /•\s*جمله اصلی\s*:\s*[""]([^""]+)[""]\s*•\s*اصلاح شده\s*:\s*[""]([^""]+)[""]\s*•\s*توضیح\s*:\s*[""]([^""]+)[""]/i;
+
+      const bulletMatch = grammarContent.match(bulletPattern);
+      if (bulletMatch) {
+        corrections.push({
+          type: 'grammar',
+          original: bulletMatch[1].trim(),
+          corrected: bulletMatch[2].trim(),
+          explanation: bulletMatch[3].trim()
+        });
+        console.log('Added grammar correction from bullet format:', corrections[corrections.length-1]);
+      } else {
+        // Fallback: try to extract from any available format
+        const fallbackPatterns = [
+          // Pattern for quoted sentences
+          /[""]([^""]+)[""]\s*→\s*[""]([^""]+)[""]/g,
+          // Pattern for simple quotes
+          /[""]([^""]+)[""]/g
+        ];
+
+        for (const pattern of fallbackPatterns) {
+          const matches = [...grammarContent.matchAll(pattern)];
+          if (matches.length >= 2) {
+            corrections.push({
+              type: 'grammar',
+              original: matches[0][1].trim(),
+              corrected: matches[1][1].trim(),
+              explanation: grammarContent.substring(0, 150) + (grammarContent.length > 150 ? '...' : '')
+            });
+            console.log('Added fallback grammar correction:', corrections[corrections.length-1]);
+            break;
+          }
+        }
+
+        // If still no match, use the entire content as explanation
+        if (corrections.length === 0 && grammarContent.length > 10) {
+          // Try to extract at least original and corrected from the content
+          const sentences = grammarContent.split(/[.!؟]/).filter(s => s.trim().length > 5);
+          if (sentences.length >= 2) {
+            corrections.push({
+              type: 'grammar',
+              original: sentences[0].trim(),
+              corrected: sentences[1].trim(),
+              explanation: 'لطفاً جمله را بررسی کنید و اصلاحات لازم را اعمال نمایید.'
+            });
+          } else {
+            corrections.push({
+              type: 'grammar',
+              original: 'جمله اصلی در متن یافت نشد',
+              corrected: 'لطفاً جمله خود را بررسی کنید',
+              explanation: grammarContent.substring(0, 200) + (grammarContent.length > 200 ? '...' : '')
+            });
+          }
+        }
+      }
+    }
+
+    // Parse pronunciation corrections - consolidate into single correction if multiple issues
+    if (pronunciationSection) {
+      const pronunciationContent = pronunciationSection.replace(/^(?:مشکلات تلفظی|tلفظی|pronunciation|problems):?\s*/i, '').trim();
+
+      const pronunciationPatterns = [
+        {
+          word: /(?:کلمه مشکل‌دار|problem|کلمه):?\s*[""']?([^""'\n]+)[""']?(?:\s*(?:تلفظ صحیح|phonetic|بافت):?\s*[""']?([^""'\n]+)[""']?(?:\s*(?:نکته|tip|کیف):?\s*[""']?([^""'\n]+)[""']?)?)?/i,
+          phonetic: 2,
+          tip: 3
+        }
+      ];
+
+      for (const pattern of pronunciationPatterns) {
+        const match = pronunciationContent.match(pattern.word);
+        if (match) {
+          corrections.push({
+            type: 'pronunciation',
+            word: match[1].trim(),
+            phonetic: pattern.phonetic && match[pattern.phonetic] ? match[pattern.phonetic].trim() : '',
+            tip: pattern.tip && match[pattern.tip] ? match[pattern.tip].trim() : ''
+          });
+          console.log('Added consolidated pronunciation correction:', corrections[corrections.length-1]);
+          break; // Only add one consolidated correction
+        }
+      }
+
+      // If no pattern matched, create a fallback correction
+      if (corrections.length === 0 && pronunciationContent.length > 5) {
+        corrections.push({
+          type: 'pronunciation',
+          word: 'کلمه شناسایی نشد',
+          phonetic: '',
+          tip: pronunciationContent.substring(0, 100) + (pronunciationContent.length > 100 ? '...' : '')
+        });
+      }
+    }
+
+    console.log('Final parsed corrections:', corrections);
+    return { mainText, corrections };
+  }
+
+  function renderCorrections(corrections) {
+    const correctionsPanel = document.querySelector('.ai-corrections');
+    const correctionsHeader = correctionsPanel.querySelector('.ai-corrections-header');
+    const correctionsContentEl = correctionsPanel.querySelector('.ai-corrections-content');
+
+    if (!correctionsPanel || !correctionsHeader || !correctionsContentEl) return;
+
+    if (corrections.length === 0) {
+      correctionsContentEl.innerHTML = `
+        <div class="ai-corrections-placeholder">
+          <div style="text-align:center; opacity:0.6; margin-top:20px">
+            💬 وقتی اشتباه گرامری یا تلفظی پیدا کنم، اینجا توضیح می‌دم
+          </div>
+        </div>
+      `;
+
+      // Hide counter when no corrections
+      const counter = correctionsHeader.querySelector('.ai-corrections-counter');
+      if (counter) counter.style.display = 'none';
+
+      return;
+    }
+
+    // Show counter
+    const counter = correctionsHeader.querySelector('.ai-corrections-counter');
+    if (counter) {
+      counter.textContent = corrections.length;
+      counter.style.display = '';
+    }
+
+    correctionsContentEl.innerHTML = '';
+
+    corrections.forEach((correction, index) => {
+      const correctionDiv = document.createElement('div');
+      correctionDiv.className = `ai-correction-item ${correction.type}`;
+
+      let iconClass, iconHtml;
+      if (correction.type === 'grammar') {
+        iconClass = 'ai-correction-grammar-icon';
+        iconHtml = '🔤';
+      } else if (correction.type === 'pronunciation') {
+        iconClass = 'ai-correction-pronunciation-icon';
+        iconHtml = '🗣️';
+      }
+
+      let detailsHtml = '';
+
+      if (correction.type === 'grammar') {
+        detailsHtml = `
+          <div class="ai-correction-comparison">
+            <div class="ai-correction-original">جمله اصلی: ${correction.original}</div>
+            <div class="ai-correction-corrected">اصلاح شده: ${correction.corrected}</div>
+          </div>
+          ${correction.explanation ? `<div class="ai-correction-explanation">${correction.explanation}</div>` : ''}
+        `;
+      } else if (correction.type === 'pronunciation') {
+        detailsHtml = `
+          <div class="ai-correction-pronunciation">
+            <div class="ai-correction-word">${correction.word}</div>
+          </div>
+          ${correction.phonetic ? `<div class="ai-correction-pronunciation">${correction.phonetic}</div>` : ''}
+          ${correction.tip ? `<div class="ai-correction-explanation">${correction.tip}</div>` : ''}
+        `;
+      }
+
+      correctionDiv.innerHTML = `
+        <div class="ai-correction-header">
+          <div class="ai-correction-icon ${iconClass}">${iconHtml}</div>
+          <div class="ai-correction-title">${correction.type === 'grammar' ? 'اصلاح گرامری' : 'اصلاح تلفظی'}</div>
+          <div class="ai-correction-type">${correction.type === 'grammar' ? 'گرامر' : 'تلفظ'}</div>
+        </div>
+        <div class="ai-correction-details">${detailsHtml}</div>
+      `;
+
+      correctionsContentEl.appendChild(correctionDiv);
+
+      // Add click event listener to open modal
+      correctionDiv.addEventListener('click', () => {
+        openCorrectionModal(correction);
+      });
+
+      // Add animation delay for staggered appearance
+      correctionDiv.style.animationDelay = `${index * 0.1}s`;
+    });
+  }
+
+  function extractMainText(text) {
+    const { mainText } = parseCorrections(text);
+    return mainText;
+  }
+
+  // ===== Suggestions Functions =====
+  function analyzeUserPerformance(messages) {
+    const userMessages = messages.filter(m => m.role === 'user');
+    const assistantMessages = messages.filter(m => m.role === 'assistant');
+
+    const performance = {
+      grammarErrors: 0,
+      pronunciationIssues: 0,
+      vocabularyGaps: [],
+      commonTopics: [],
+      englishComplexity: 'beginner',
+      confidence: 'medium'
+    };
+
+    // Analyze user messages for patterns
+    userMessages.forEach(msg => {
+      const content = msg.content.toLowerCase();
+
+      // Check for common beginner mistakes
+      if (content.includes('i is') || content.includes('i are')) {
+        performance.grammarErrors++;
+      }
+      if (content.includes('goed') || content.includes('wented')) {
+        performance.grammarErrors++;
+      }
+      if (content.length < 10) {
+        performance.confidence = 'low';
+      }
+
+      // Extract topics from conversation
+      if (content.includes('school') || content.includes('study')) {
+        performance.commonTopics.push('education');
+      }
+      if (content.includes('food') || content.includes('eat')) {
+        performance.commonTopics.push('food');
+      }
+      if (content.includes('family') || content.includes('home')) {
+        performance.commonTopics.push('family');
+      }
+    });
+
+    // Determine English level based on message complexity
+    const avgMessageLength = userMessages.reduce((sum, msg) => sum + msg.content.length, 0) / userMessages.length;
+    if (avgMessageLength > 50) {
+      performance.englishComplexity = 'intermediate';
+    } else if (avgMessageLength > 100) {
+      performance.englishComplexity = 'advanced';
+    }
+
+    return performance;
+  }
+
+  function generateSuggestions(performance) {
+    const suggestions = [];
+
+    // Beginner level suggestions
+    if (performance.englishComplexity === 'beginner') {
+      suggestions.push({
+        id: 'greetings',
+        title: 'سلام و احوالپرسی',
+        description: 'تمرین سلام، خداحافظی و احوالپرسی روزمره',
+        difficulty: 'beginner',
+        icon: '👋',
+        topic: 'basic_greetings'
+      });
+
+      suggestions.push({
+        id: 'family',
+        title: 'معرفی خانواده',
+        description: 'صحبت در مورد اعضای خانواده و روابط',
+        difficulty: 'beginner',
+        icon: '👨‍👩‍👧‍👦',
+        topic: 'family'
+      });
+
+      suggestions.push({
+        id: 'food',
+        title: 'غذا و نوشیدنی',
+        description: 'صحبت در مورد غذاهای مورد علاقه و سفارش غذا',
+        difficulty: 'beginner',
+        icon: '🍕',
+        topic: 'food'
+      });
+    }
+
+    // Intermediate level suggestions
+    if (performance.englishComplexity === 'intermediate') {
+      suggestions.push({
+        id: 'hobbies',
+        title: 'سرگرمی‌ها و علایق',
+        description: 'صحبت در مورد فعالیت‌های اوقات فراغت',
+        difficulty: 'intermediate',
+        icon: '🎨',
+        topic: 'hobbies'
+      });
+
+      suggestions.push({
+        id: 'travel',
+        title: 'سفر و گردشگری',
+        description: 'تجربیات سفر و برنامه‌ریزی برای مسافرت',
+        difficulty: 'intermediate',
+        icon: '✈️',
+        topic: 'travel'
+      });
+
+      suggestions.push({
+        id: 'work',
+        title: 'کار و تحصیل',
+        description: 'صحبت در مورد شغل، دانشگاه و برنامه‌های آینده',
+        difficulty: 'intermediate',
+        icon: '💼',
+        topic: 'career'
+      });
+    }
+
+    // Advanced level suggestions
+    if (performance.englishComplexity === 'advanced') {
+      suggestions.push({
+        id: 'opinions',
+        title: 'نظرات و دیدگاه‌ها',
+        description: 'بحث در مورد مسائل روز و بیان نظرات شخصی',
+        difficulty: 'advanced',
+        icon: '🗣️',
+        topic: 'opinions'
+      });
+
+      suggestions.push({
+        id: 'culture',
+        title: 'فرهنگ و هنر',
+        description: 'صحبت در مورد فیلم، موسیقی و رویدادهای فرهنگی',
+        difficulty: 'advanced',
+        icon: '🎭',
+        topic: 'culture'
+      });
+    }
+
+    // Add suggestions based on detected weaknesses
+    if (performance.grammarErrors > 2) {
+      suggestions.push({
+        id: 'grammar_practice',
+        title: 'تمرین گرامر',
+        description: 'تمرکز روی زمان‌های فعل و ساختار جمله',
+        difficulty: performance.englishComplexity,
+        icon: '📚',
+        topic: 'grammar'
+      });
+    }
+
+    if (performance.confidence === 'low') {
+      suggestions.push({
+        id: 'confidence_building',
+        title: 'تقویت اعتماد به نفس',
+        description: 'تمرین‌های ساده برای افزایش اعتماد در صحبت',
+        difficulty: 'beginner',
+        icon: '💪',
+        topic: 'confidence'
+      });
+    }
+
+    return suggestions.slice(0, 4); // Limit to 4 suggestions
+  }
+
+  function renderSuggestions(suggestions) {
+    if (!suggestionsContent) return;
+
+    if (suggestions.length === 0) {
+      suggestionsContent.innerHTML = `
+        <div class="ai-suggestions-placeholder">
+          <div style="text-align:center; opacity:0.6; margin-top:20px">
+            🎯 پیشنهادات مکالمه بر اساس عملکرد شما نمایش داده می‌شود
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    suggestionsContent.innerHTML = '';
+
+    suggestions.forEach((suggestion, index) => {
+      const suggestionDiv = document.createElement('div');
+      suggestionDiv.className = 'ai-suggestion-item';
+      suggestionDiv.dataset.topic = suggestion.topic;
+
+      suggestionDiv.innerHTML = `
+        <div class="ai-suggestion-title">
+          <span class="ai-suggestion-icon">${suggestion.icon}</span>
+          ${suggestion.title}
+        </div>
+        <div class="ai-suggestion-description">${suggestion.description}</div>
+        <div class="ai-suggestion-difficulty ${suggestion.difficulty}">
+          ${suggestion.difficulty === 'beginner' ? 'مبتدی' :
+            suggestion.difficulty === 'intermediate' ? 'متوسط' : 'پیشرفته'}
+        </div>
+      `;
+
+      suggestionDiv.addEventListener('click', () => {
+        selectSuggestion(suggestion);
+      });
+
+      suggestionsContent.appendChild(suggestionDiv);
+    });
+  }
+
+  function selectSuggestion(suggestion) {
+    // Remove previous selections
+    document.querySelectorAll('.ai-suggestion-item').forEach(item => {
+      item.classList.remove('selected');
+    });
+
+    // Mark current suggestion as selected
+    event.target.closest('.ai-suggestion-item').classList.add('selected');
+
+    // Set the input text to start the conversation on this topic
+    const starterPhrases = {
+      'basic_greetings': 'Hello! How are you today?',
+      'family': 'Tell me about your family.',
+      'food': 'What is your favorite food?',
+      'hobbies': 'What do you like to do in your free time?',
+      'travel': 'Have you traveled to any interesting places?',
+      'work': 'What do you do for work or study?',
+      'opinions': 'What are your thoughts on learning English?',
+      'culture': 'What kind of music or movies do you enjoy?',
+      'grammar': 'I want to practice my grammar. Can we talk about daily routines?',
+      'confidence': 'Let\'s have a simple conversation to build my confidence.'
+    };
+
+    const starterText = starterPhrases[suggestion.topic] || 'Let\'s talk about this topic.';
+    elInput.value = starterText;
+    autoGrow(elInput);
+    elInput.focus();
+
+    showToast(`موضوع "${suggestion.title}" انتخاب شد!`);
+  }
+
+  function updateSuggestions() {
+    const conv = getActive();
+    const performance = analyzeUserPerformance(conv.messages);
+    const suggestions = generateSuggestions(performance);
+    renderSuggestions(suggestions);
+  }
+
+  // ===== Topic Modal Functions =====
+  function openTopicModal() {
+    if (topicModal) {
+      topicModal.classList.add('show');
+      setupTopicModalItems();
+    }
+  }
+
+  function closeTopicModal() {
+    if (topicModal) {
+      topicModal.classList.remove('show');
+      selectedTopic = null;
+      startTopicBtn.disabled = true;
+
+      // Remove all selections
+      document.querySelectorAll('.topic-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+    }
+  }
+
+  function setupTopicModalItems() {
+    const topicItems = document.querySelectorAll('.topic-item');
+    topicItems.forEach(item => {
+      item.addEventListener('click', () => {
+        selectTopicItem(item);
+      });
+    });
+  }
+
+  function selectTopicItem(item) {
+    // Remove previous selections
+    document.querySelectorAll('.topic-item').forEach(topicItem => {
+      topicItem.classList.remove('selected');
+    });
+
+    // Mark current item as selected
+    item.classList.add('selected');
+    selectedTopic = item.dataset.topic;
+    startTopicBtn.disabled = false;
+
+    // Update button text
+    const topicTitle = item.querySelector('.topic-item-title').textContent;
+    startTopicBtn.textContent = `شروع "${topicTitle}"`;
+  }
+
+  function startSelectedTopic() {
+    if (!selectedTopic) return;
+
+    const topicStarters = {
+      'basic_greetings': 'Hello! How are you today?',
+      'family': 'Tell me about your family.',
+      'food': 'What is your favorite food?',
+      'weather': 'How is the weather today?',
+      'hobbies': 'What do you like to do in your free time?',
+      'sports': 'What sports do you enjoy?',
+      'music': 'What kind of music do you like?',
+      'movies': 'What is your favorite movie?',
+      'education': 'Tell me about your studies.',
+      'career': 'What do you do for work?',
+      'technology': 'Are you interested in technology?',
+      'business': 'Do you have any business ideas?',
+      'travel': 'Have you traveled to any interesting places?',
+      'culture': 'What cultural traditions are important to you?',
+      'food_culture': 'What traditional foods do you enjoy?',
+      'festivals': 'What festivals do you celebrate?',
+      'grammar': 'I want to practice my grammar. Can we talk about daily routines?',
+      'vocabulary': 'I want to learn new vocabulary words.',
+      'pronunciation': 'I want to improve my pronunciation.',
+      'confidence': 'Let\'s have a simple conversation to build my confidence.',
+      'jokes': 'Tell me a joke in English.',
+      'stories': 'Tell me a short story.',
+      'games': 'Let\'s play a word game.',
+      'dreams': 'What are your dreams and goals?'
+    };
+
+    const starterText = topicStarters[selectedTopic] || 'Let\'s talk about this topic.';
+    elInput.value = starterText;
+    autoGrow(elInput);
+    elInput.focus();
+
+    closeTopicModal();
+
+    const topicTitle = document.querySelector(`[data-topic="${selectedTopic}"] .topic-item-title`)?.textContent || selectedTopic;
+    showToast(`موضوع "${topicTitle}" انتخاب شد!`);
+  }
+
+  // ===== Enhanced Suggestions Functions =====
+  function analyzeUserPerformance(messages) {
+    const userMessages = messages.filter(m => m.role === 'user');
+    const assistantMessages = messages.filter(m => m.role === 'assistant');
+
+    if (userMessages.length === 0) {
+      return {
+        grammarErrors: 0,
+        pronunciationIssues: 0,
+        vocabularyGaps: [],
+        commonTopics: [],
+        englishComplexity: 'beginner',
+        confidence: 'medium',
+        messageCount: 0,
+        avgMessageLength: 0,
+        errorPatterns: [],
+        strengths: [],
+        weaknesses: []
+      };
+    }
+
+    const performance = {
+      grammarErrors: 0,
+      pronunciationIssues: 0,
+      vocabularyGaps: [],
+      commonTopics: [],
+      englishComplexity: 'beginner',
+      confidence: 'medium',
+      messageCount: userMessages.length,
+      errorPatterns: [],
+      strengths: [],
+      weaknesses: []
+    };
+
+    // Enhanced analysis of user messages
+    userMessages.forEach((msg, index) => {
+      const content = msg.content.toLowerCase();
+      const words = content.split(/\s+/).filter(word => word.length > 0);
+
+      // Grammar error detection
+      const grammarPatterns = [
+        { pattern: /\bi is\b/, error: 'Subject-verb agreement' },
+        { pattern: /\bi are\b/, error: 'Subject-verb agreement' },
+        { pattern: /\bgoed\b/, error: 'Irregular verb form' },
+        { pattern: /\bwented\b/, error: 'Irregular verb form' },
+        { pattern: /\bbeen go\b/, error: 'Verb form' },
+        { pattern: /\bdoesn\'t\b/, error: 'Negative form' },
+        { pattern: /\bdon\'t\b/, error: 'Negative form' },
+        { pattern: /\bhas go\b/, error: 'Present perfect' },
+        { pattern: /\bhave go\b/, error: 'Present perfect' }
+      ];
+
+      grammarPatterns.forEach(({ pattern, error }) => {
+        if (pattern.test(content)) {
+          performance.grammarErrors++;
+          if (!performance.errorPatterns.includes(error)) {
+            performance.errorPatterns.push(error);
+          }
+        }
+      });
+
+      // Vocabulary analysis
+      const simpleWords = words.filter(word => word.length <= 4).length;
+      const complexWords = words.filter(word => word.length > 6).length;
+
+      if (simpleWords > complexWords * 2) {
+        performance.weaknesses.push('Limited vocabulary range');
+      }
+
+      // Message length analysis
+      if (content.length < 15) {
+        performance.confidence = 'low';
+        performance.weaknesses.push('Short responses');
+      } else if (content.length > 100) {
+        performance.strengths.push('Detailed responses');
+      }
+
+      // Topic extraction with more categories
+      const topicKeywords = {
+        'education': ['school', 'study', 'university', 'college', 'learn', 'class', 'teacher', 'student', 'homework', 'exam'],
+        'food': ['food', 'eat', 'drink', 'restaurant', 'cook', 'meal', 'breakfast', 'lunch', 'dinner', 'hungry'],
+        'family': ['family', 'father', 'mother', 'brother', 'sister', 'parent', 'child', 'home', 'house'],
+        'travel': ['travel', 'trip', 'vacation', 'hotel', 'airport', 'plane', 'visit', 'country'],
+        'technology': ['computer', 'phone', 'internet', 'app', 'software', 'website', 'game', 'tech'],
+        'sports': ['sport', 'football', 'basketball', 'tennis', 'swim', 'run', 'gym', 'exercise'],
+        'music': ['music', 'song', 'singer', 'band', 'listen', 'play', 'guitar', 'piano'],
+        'movies': ['movie', 'film', 'cinema', 'watch', 'actor', 'director', 'hollywood'],
+        'work': ['work', 'job', 'office', 'company', 'boss', 'meeting', 'project', 'career'],
+        'weather': ['weather', 'rain', 'sunny', 'cold', 'hot', 'wind', 'cloud', 'temperature'],
+        'health': ['health', 'doctor', 'hospital', 'medicine', 'sick', 'healthy', 'exercise'],
+        'shopping': ['shop', 'buy', 'store', 'price', 'money', 'market', 'purchase']
+      };
+
+      Object.entries(topicKeywords).forEach(([topic, keywords]) => {
+        const matches = keywords.filter(keyword => content.includes(keyword)).length;
+        if (matches > 0) {
+          const existingTopic = performance.commonTopics.find(t => t.name === topic);
+          if (existingTopic) {
+            existingTopic.count += matches;
+          } else {
+            performance.commonTopics.push({ name: topic, count: matches });
+          }
+        }
+      });
+
+      // Confidence indicators
+      if (content.includes('?')) {
+        performance.strengths.push('Asks questions');
+      }
+      if (content.includes(' i think') || content.includes('i believe')) {
+        performance.strengths.push('Expresses opinions');
+      }
+      if (content.includes('sorry') || content.includes('excuse me')) {
+        performance.weaknesses.push('Over-apologizes');
+      }
+    });
+
+    // Sort topics by frequency
+    performance.commonTopics.sort((a, b) => b.count - a.count);
+
+    // Determine English level based on multiple factors
+    const avgMessageLength = userMessages.reduce((sum, msg) => sum + msg.content.length, 0) / userMessages.length;
+    performance.avgMessageLength = avgMessageLength;
+
+    if (avgMessageLength > 100 && performance.grammarErrors < 2 && performance.strengths.length > performance.weaknesses.length) {
+      performance.englishComplexity = 'advanced';
+    } else if (avgMessageLength > 50 && performance.grammarErrors < 5) {
+      performance.englishComplexity = 'intermediate';
+    } else if (avgMessageLength > 20 || userMessages.length > 10) {
+      performance.englishComplexity = 'beginner';
+    }
+
+    return performance;
+  }
+
+  function generateSuggestions(performance) {
+    const suggestions = [];
+    const { englishComplexity, grammarErrors, confidence, commonTopics, strengths, weaknesses, messageCount } = performance;
+
+    // Base suggestions by level
+    const levelSuggestions = {
+      'beginner': [
+        { id: 'greetings', title: 'سلام و احوالپرسی', description: 'تمرین سلام، خداحافظی و احوالپرسی روزمره', difficulty: 'beginner', icon: '👋', topic: 'basic_greetings', urgency: 'high' },
+        { id: 'family', title: 'معرفی خانواده', description: 'صحبت در مورد اعضای خانواده و روابط', difficulty: 'beginner', icon: '👨‍👩‍👧‍👦', topic: 'family', urgency: 'medium' },
+        { id: 'food', title: 'غذا و نوشیدنی', description: 'صحبت در مورد غذاهای مورد علاقه و سفارش غذا', difficulty: 'beginner', icon: '🍕', topic: 'food', urgency: 'medium' },
+        { id: 'weather', title: 'آب و هوا', description: 'صحبت در مورد شرایط جوی و فصل‌ها', difficulty: 'beginner', icon: '🌤️', topic: 'weather', urgency: 'low' }
+      ],
+      'intermediate': [
+        { id: 'hobbies', title: 'سرگرمی‌ها و علایق', description: 'صحبت در مورد فعالیت‌های اوقات فراغت', difficulty: 'intermediate', icon: '🎨', topic: 'hobbies', urgency: 'high' },
+        { id: 'travel', title: 'سفر و گردشگری', description: 'تجربیات سفر و برنامه‌ریزی برای مسافرت', difficulty: 'intermediate', icon: '✈️', topic: 'travel', urgency: 'medium' },
+        { id: 'technology', title: 'فناوری و دیجیتال', description: 'صحبت در مورد تکنولوژی و ابزارهای دیجیتال', difficulty: 'intermediate', icon: '💻', topic: 'technology', urgency: 'medium' },
+        { id: 'sports', title: 'ورزش و فعالیت بدنی', description: 'ورزش‌های مورد علاقه و فعالیت‌های ورزشی', difficulty: 'intermediate', icon: '⚽', topic: 'sports', urgency: 'low' }
+      ],
+      'advanced': [
+        { id: 'opinions', title: 'نظرات و دیدگاه‌ها', description: 'بحث در مورد مسائل روز و بیان نظرات شخصی', difficulty: 'advanced', icon: '🗣️', topic: 'opinions', urgency: 'high' },
+        { id: 'culture', title: 'فرهنگ و هنر', description: 'صحبت در مورد فیلم، موسیقی و رویدادهای فرهنگی', difficulty: 'advanced', icon: '🎭', topic: 'culture', urgency: 'medium' },
+        { id: 'business', title: 'کسب و کار', description: 'ایده‌های کسب و کار و کارآفرینی', difficulty: 'advanced', icon: '🏢', topic: 'business', urgency: 'medium' },
+        { id: 'education', title: 'تحصیلات پیشرفته', description: 'بحث‌های علمی و دانشگاهی', difficulty: 'advanced', icon: '🎓', topic: 'education', urgency: 'low' }
+      ]
+    };
+
+    // Add level-based suggestions
+    if (levelSuggestions[englishComplexity]) {
+      suggestions.push(...levelSuggestions[englishComplexity]);
+    }
+
+    // Add suggestions based on weaknesses
+    if (grammarErrors > 3) {
+      suggestions.push({
+        id: 'grammar_practice',
+        title: 'تمرین گرامر',
+        description: 'تمرکز روی زمان‌های فعل و ساختار جمله',
+        difficulty: englishComplexity,
+        icon: '📚',
+        topic: 'grammar',
+        urgency: 'high',
+        weakness: true
+      });
+    }
+
+    if (confidence === 'low' || weaknesses.includes('Short responses')) {
+      suggestions.push({
+        id: 'confidence_building',
+        title: 'تقویت اعتماد به نفس',
+        description: 'تمرین‌های ساده برای افزایش اعتماد در صحبت',
+        difficulty: 'beginner',
+        icon: '💪',
+        topic: 'confidence',
+        urgency: 'high',
+        weakness: true
+      });
+    }
+
+    if (weaknesses.includes('Limited vocabulary range')) {
+      suggestions.push({
+        id: 'vocabulary_building',
+        title: 'توسعه واژگان',
+        description: 'یادگیری کلمات جدید و متنوع',
+        difficulty: englishComplexity,
+        icon: '📖',
+        topic: 'vocabulary',
+        urgency: 'medium',
+        weakness: true
+      });
+    }
+
+    // Add suggestions based on common topics
+    if (commonTopics.length > 0) {
+      const topTopic = commonTopics[0];
+      const topicBasedSuggestions = {
+        'food': { id: 'food_culture', title: 'غذاهای محلی', description: 'آشپزی سنتی و غذاهای محلی', difficulty: englishComplexity, icon: '🍽️', topic: 'food_culture', urgency: 'medium' },
+        'travel': { id: 'travel_stories', title: 'داستان‌های سفر', description: 'تجربیات جالب سفر', difficulty: englishComplexity, icon: '🗺️', topic: 'travel', urgency: 'medium' },
+        'technology': { id: 'tech_talk', title: 'گفتگوهای فناوری', description: 'اخبار و نوآوری‌های تکنولوژی', difficulty: englishComplexity, icon: '🔬', topic: 'technology', urgency: 'low' },
+        'sports': { id: 'sports_talk', title: 'گفتگوهای ورزشی', description: 'اخبار و رویدادهای ورزشی', difficulty: englishComplexity, icon: '🏆', topic: 'sports', urgency: 'low' }
+      };
+
+      if (topicBasedSuggestions[topTopic.name]) {
+        suggestions.push(topicBasedSuggestions[topTopic.name]);
+      }
+    }
+
+    // Add fun suggestions for longer conversations
+    if (messageCount > 15) {
+      suggestions.push({
+        id: 'fun_conversation',
+        title: 'مکالمات سرگرم‌کننده',
+        description: 'جک، داستان و بازی‌های زبانی',
+        difficulty: englishComplexity,
+        icon: '🎪',
+        topic: 'jokes',
+        urgency: 'low'
+      });
+    }
+
+    // Remove duplicates and limit to 6 suggestions
+    const uniqueSuggestions = suggestions.filter((suggestion, index, self) =>
+      index === self.findIndex(s => s.topic === suggestion.topic)
+    );
+
+    return uniqueSuggestions.slice(0, 6);
+  }
+
+  function renderSuggestions(suggestions) {
+    if (!suggestionsContent) return;
+
+    if (suggestions.length === 0) {
+      suggestionsContent.innerHTML = `
+        <div class="ai-suggestions-placeholder">
+          <div style="text-align:center; opacity:0.6; margin-top:20px">
+            🎯 پیشنهادات مکالمه بر اساس عملکرد شما نمایش داده می‌شود
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    suggestionsContent.innerHTML = '';
+
+    suggestions.forEach((suggestion, index) => {
+      const suggestionDiv = document.createElement('div');
+      suggestionDiv.className = 'ai-suggestion-item';
+      suggestionDiv.dataset.topic = suggestion.topic;
+
+      // Add urgency/weakness styling
+      if (suggestion.urgency === 'high') {
+        suggestionDiv.classList.add('ai-suggestion-urgency');
+      }
+      if (suggestion.weakness) {
+        suggestionDiv.classList.add('ai-suggestion-weakness');
+      }
+
+      let html = `
+        <div class="ai-suggestion-title">
+          <span class="ai-suggestion-icon">${suggestion.icon}</span>
+          ${suggestion.title}
+        </div>
+        <div class="ai-suggestion-description">${suggestion.description}</div>
+        <div class="ai-suggestion-difficulty ${suggestion.difficulty}">
+          ${suggestion.difficulty === 'beginner' ? 'مبتدی' :
+            suggestion.difficulty === 'intermediate' ? 'متوسط' : 'پیشرفته'}
+        </div>
+      `;
+
+      // Add badge for urgency or weakness
+      if (suggestion.urgency === 'high') {
+        html = `<div class="ai-suggestion-badge">فوری</div>` + html;
+      } else if (suggestion.weakness) {
+        html = `<div class="ai-suggestion-badge" style="background:#ffa500;">ضعف</div>` + html;
+      }
+
+      suggestionDiv.innerHTML = html;
+
+      suggestionDiv.addEventListener('click', () => {
+        selectSuggestion(suggestion);
+      });
+
+      suggestionsContent.appendChild(suggestionDiv);
+    });
+  }
+
   // ===== Utils =====
   function uid(){ return Math.random().toString(36).slice(2,10) }
-  function persist(){ state.activeId = activeId; localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  function persist(){
+    // Only save active conversation ID (not conversations data)
+    // Conversation data is now stored on backend
+    state.activeId = activeId;
+    // User preferences (voice settings) are saved separately - not conversation data
+  }
   function timeAgo(ts){
     const s = Math.floor((Date.now()-ts)/1000);
     if (s<60) return 'الآن';

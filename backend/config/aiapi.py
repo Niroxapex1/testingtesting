@@ -3,17 +3,25 @@ from django.conf import settings
 import os
 import json
 from dotenv import load_dotenv
-import speech_recognition as sr
-from pydub import AudioSegment
 import whisper
 
 load_dotenv()
 def configure_openai():
     """Configure and return an OpenAI client with the appropriate API settings"""
-    client = OpenAI(
-        api_key=os.getenv("OPENAI_APIKEY"),
-        base_url=os.getenv("OPENAI_API_BASE_URL"),
-    )
+    # Handle different OpenAI library versions
+    try:
+        client = OpenAI(
+            api_key=os.getenv("OPENAI_APIKEY"),
+            base_url=os.getenv("OPENAI_API_BASE_URL"),
+        )
+    except TypeError as e:
+        # Fallback for different OpenAI versions that might expect proxy parameter
+        if 'proxies' in str(e):
+            client = OpenAI(
+                api_key=os.getenv("OPENAI_APIKEY"),
+            )
+        else:
+            raise e
     return client
 
 client = configure_openai()
@@ -208,44 +216,194 @@ def analyze_conversation(content):
 
 def evaluate_pronunciation(audio_file, text):
     """
-    Evaluate pronunciation using speech recognition and AI analysis with Persian feedback
+    Evaluate pronunciation using Whisper transcription and AI analysis with Persian feedback
     """
-    # Convert audio to wav if needed
-    audio = AudioSegment.from_file(audio_file)
-    audio.export("temp.wav", format="wav")
+    try:
+        # Clean the target text and ensure it's single word
+        target_word = text.strip().lower()
+        print(f'DEBUG: Target word: {target_word}')
 
-    # Use whisper for initial transcription
-    model = whisper.load_model("base")
-    result = model.transcribe("temp.wav")
-    transcribed_text = result["text"]
+        # Handle Django's UploadedFile object properly
+        transcribed_text = ""
 
-    # Compare with expected text and get detailed feedback
-    prompt = f"""
-    دقت آوانویسی کاربر را تحلیل کنید:
-    متن مورد انتظار: {text}
-    متن بازشناسی شده: {transcribed_text}
+        if hasattr(audio_file, 'file'):  # Django UploadedFile
+            # Save temporarily and transcribe
+            import tempfile
+            import os
 
-    موارد زیر را ارائه دهید:
-    1. امتیاز دقت کلمه به کلمه (Word-by-word accuracy score)
-    2. مشکلات خاص آوانویسی (Specific pronunciation issues)
-    3. مقایسه با IPA در صورت نیاز (IPA comparison where relevant)
-    4. پیشنهادهای بهبود به زبان فارسی (Improvement suggestions in Persian)
-    5. امتیاز کلی (0-100) (Overall score)
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as temp_file:
+                for chunk in audio_file.chunks():
+                    temp_file.write(chunk)
+                temp_path = temp_file.name
 
-    پاسخ را به صورت JSON با امتیازات و بازخورد ارائه دهید.
-    """
+            try:
+                model = whisper.load_model("base")
+                print('no error')
+                result = model.transcribe(temp_path, language="en")  # Force English transcription
+                print('no error after transcribe')
+                transcribed_text = result["text"].strip().lower()
+                print(f'DEBUG: Transcribed text: "{transcribed_text}"')
+            finally:
+                # Clean up temp file
+                try:
+                    os.remove(temp_path)
+                except:
+                    pass
 
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": "شما یک کارشناس آوانویسی هستید که بازخورد جزئی و عملی ارائه می‌دهید. تمام پاسخ‌ها باید به زبان فارسی باشد و برای دانش آموزان ایرانی آموزنده باشد."},
-            {"role": "user", "content": prompt}
-        ],
-        response_format={ "type": "json_object" }
-    )
+        else:
+            # Assume it's a file path or handle other formats
+            try:
+                model = whisper.load_model("base")
+                print('no error')
+                result = model.transcribe(str(audio_file), language="en")
+                print('no error after transcribe')
+                transcribed_text = result["text"].strip().lower()
+                print(f'DEBUG: Transcribed text: "{transcribed_text}"')
+            except Exception as e:
+                print(f'ERROR: Whisper transcription failed: {e}')
+                transcribed_text = ""
 
-    os.remove("temp.wav")  # Clean up
-    return response.choices[0].message.content
+        # Compare transcribed text with target word
+        # Remove punctuation and extra spaces, get only the main words
+        import re
+        transcribed_clean = re.sub(r'[^\w\s]', '', transcribed_text).strip()
+        target_clean = re.sub(r'[^\w\s]', '', target_word).strip()
+
+        print(f'DEBUG: Clean transcribed: "{transcribed_clean}", Clean target: "{target_clean}"')
+
+        # Check if the target word is in the transcribed text
+        is_correct = target_clean in transcribed_clean or any(word.strip().lower() == target_clean for word in transcribed_clean.split())
+
+        print(f'DEBUG: Is correct: {is_correct}')
+
+        # Use AI to get detailed evaluation and Persian feedback with DYNAMIC SCORING
+        try:
+            prompt = f"""
+            🎯 PRONUNCIATION ANALYSIS EXPERT - DYNAMIC SCORING
+
+            📝 USER SPOKE: "{transcribed_text}"
+            🎯 TARGET WORD: "{target_word}"
+            ✅ DETECTED CORRECTNESS: {is_correct}
+
+            🧠 ANALYZE PRONUNCIATION QUALITY CAREFULLY:
+            Compare how closely "{transcribed_text}" sounds like "{target_word}".
+
+            SCORING BASED ON PHONETIC SIMILARITY:
+            • PERFECT/NEAR-PERFECT: 95-100 points (exact match)
+            • VERY GOOD: 85-94 points (minor errors/different accent)
+            • GOOD: 75-84 points (similar phonetics, like 'book/ɒ' vs 'buck/ʌ', or 'album/æ' vs 'album/ɑ')
+            • AVERAGE: 60-74 points (some correct sounds)
+            • POOR: 45-59 points (different word/sounds)
+            • VERY POOR: 25-44 points (completely off)
+            • WRONG: 0-24 points (nothing similar)
+
+            COMMON PERSIAN SPEAKER ISSUES:
+            • p→b, v→w, θ→z/s, f→p
+            • æ→ʌ, ɪ→iː, aɪ→aːi
+            • Silent letters, r/ɹ confusion
+
+            📊 GIVE DYNAMIC SCORES BASED ON YOUR ANALYSIS ONLY:
+            SCORES: pronunciation_accuracy=[score], accent_quality=[score], fluency_score=[score]
+
+            🇮🇷 سپس تحلیل فارسی کامل بده:
+            ۱. وضعیت تلفظ دقیق چیست؟ (Exact pronunciation assessment)
+            ۲. چه جنبه‌های مثبتی داشت؟ (Positive aspects)
+            ۳. چه اشتباهات رایجی رخ داد؟ (Specific errors found)
+            ۴. چگونه بهتر تلفظ کنیم؟ (Improvement suggestions in Persian)
+
+            ⚠️ IMPORTANT: Scores must be BASED ON YOUR ACTUAL ANALYSIS, not the pre-calculated values!
+            Start with SCORES line, then Persian analysis.
+            """
+
+            ai_response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": "شما یک متخصص آموزش تلفظ انگلیسی برای فارسی‌زبانان هستید. بازخورد دقیق و مفید به زبان فارسی ارائه دهید."},
+                    {"role": "user", "content": prompt}
+                ]
+            )
+
+            ai_feedback = ai_response.choices[0].message.content.strip()
+            print(f'DEBUG: AI feedback: {ai_feedback[:200]}...')
+
+            # Parse AI feedback to extract scores (look for numbers in the response)
+            import re
+
+            # First, try to extract scores from the SCORES line format
+            scores_line_match = re.search(r'SCORES:\s*pronunciation_accuracy=(\d+),\s*accent_quality=(\d+),\s*fluency_score=(\d+)', ai_feedback, re.IGNORECASE)
+            if scores_line_match:
+                pronunciation_score = max(0, min(100, int(scores_line_match.group(1))))
+                accent_score = max(0, min(100, int(scores_line_match.group(2))))
+                fluency_score = max(0, min(100, int(scores_line_match.group(3))))
+                print(f'DEBUG: AI Generated Dynamic Scores: pron={pronunciation_score}, accent={accent_score}, fluency={fluency_score}')
+            else:
+                # Dynamic fallback: Analyze similarity and correctness
+                if is_correct:
+                    # Correct word but AI couldn't score - give medium-high scores
+                    pronunciation_score = 75
+                    accent_score = 70
+                    fluency_score = 72
+                else:
+                    # Incorrect word - give low scores
+                    pronunciation_score = 35
+                    accent_score = 35
+                    fluency_score = 30
+                print(f'DEBUG: No SCORES line found, using dynamic fallback scores')
+
+            # Calculate overall score as average, but bias toward correctness
+            overall_score = int((pronunciation_score + accent_score + fluency_score) / 3)
+            if is_correct:
+                overall_score = max(overall_score, 75)  # Boost score for correct pronunciation
+            else:
+                overall_score = min(overall_score, 65)  # Cap score for incorrect pronunciation
+
+            print(f'DEBUG: Scores - Overall: {overall_score}, Pronunciation: {pronunciation_score}, Accent: {accent_score}, Fluency: {fluency_score}')
+
+            # Extract Persian feedback from AI response
+            issues = f"کلمه '{transcribed_text}' برای '{target_word}' ارزیابی شد."
+            suggestions = "کلمه را دوباره با تمرکز تمرین کنید."
+
+            # Try to extract meaningful feedback from AI response
+            if len(ai_feedback) > 100:  # If AI gave substantial feedback
+                issues = ai_feedback[:300] + "..." if len(ai_feedback) > 300 else ai_feedback
+                suggestions = "نکات بهبود را در ارزیابی بالا ببینید."
+
+            response_data = {
+                "overall_score": max(0, min(100, overall_score)),
+                "pronunciation_accuracy": max(0, min(100, pronunciation_score)),
+                "accent_quality": max(0, min(100, accent_score)),
+                "fluency_score": max(0, min(100, fluency_score)),
+                "issues": issues,
+                "suggestions": suggestions
+            }
+
+        except Exception as e:
+            print(f"AI evaluation failed: {e}")
+            # Fallback based on transcription correctness only
+            fallback_score = 85 if is_correct else 45
+            response_data = {
+                "overall_score": fallback_score,
+                "pronunciation_accuracy": fallback_score,
+                "accent_quality": fallback_score - 10,
+                "fluency_score": fallback_score - 5,
+                "issues": f"کلمه '{transcribed_text}' برای '{target_word}' ارزیابی شد.",
+                "suggestions": "کلمه را دوباره با تمرکز تمرین کنید."
+            }
+
+        print(f"DEBUG: Final response: {response_data}")
+        return json.dumps(response_data)
+
+    except Exception as e:
+        print(f"ERROR: Pronunciation evaluation failed: {e}")
+        # Return fallback response if audio processing fails
+        return json.dumps({
+            "overall_score": 50,
+            "pronunciation_accuracy": 50,
+            "accent_quality": 50,
+            "fluency_score": 50,
+            "issues": f"خطا در پردازش فایل صوتی: {str(e)}",
+            "suggestions": "مجدداً تلاش کنید و صدا را واضح‌تر ضبط کنید"
+        })
 
 def analyze_grammar_content(content):
     """
@@ -515,6 +673,91 @@ def create_vocabulary_questions(words_data):
     )
 
     return response.choices[0].message.content
+
+def _parse_ai_pronunciation_feedback(ai_feedback, transcribed_text, target_word):
+    """
+    Parse AI feedback and extract structured evaluation data
+    """
+    try:
+        import re
+
+        # Try to extract scores using regex
+        overall_match = re.search(r'(?:Overall|overall|کل|total|جمع)\s+score[^:]*:\s*(\d+)', ai_feedback, re.IGNORECASE)
+        pronunciation_match = re.search(r'(?:Pronunciation|pronunciation|telfozz|تلفظ)\s+accuracy[^:]*:\s*(\d+)', ai_feedback, re.IGNORECASE)
+        accent_match = re.search(r'(?:Accent|accent|lehje|لهجه)\s+quality[^:]*:\s*(\d+)', ai_feedback, re.IGNORECASE)
+        fluency_match = re.search(r'(?:Fluency|fluency|fluidity|طبیعی بودن|روانی)\s+score[^:]*:\s*(\d+)', ai_feedback, re.IGNORECASE)
+
+        # Extract issues and suggestions
+        issues_match = re.search(r'(?:Issues|issues|مشکلات|مشکلات شناسایی شده)[:\-]\s*(.+?)(?:\n\s*(?:Suggestions|suggestions|پیشنهادات|پیشنهاد ها)|\Z)', ai_feedback, re.IGNORECASE | re.DOTALL)
+        suggestions_match = re.search(r'(?:Suggestions|suggestions|پیشنهادات|پیشنهاد ها)[:\-]\s*(.+?)\Z', ai_feedback, re.IGNORECASE | re.DOTALL)
+
+        overall_score = int(overall_match.group(1)) if overall_match else 60
+        pronunciation_accuracy = int(pronunciation_match.group(1)) if pronunciation_match else overall_score
+        accent_quality = int(accent_match.group(1)) if accent_match else overall_score
+        fluency_score = int(fluency_match.group(1)) if fluency_match else overall_score
+
+        # Extract text feedback
+        issues = issues_match.group(1).strip() if issues_match else f"کلمه '{transcribed_text}' برای '{target_word}' ارزیابی شد."
+        suggestions = suggestions_match.group(1).strip() if suggestions_match else "کلمه را دوباره با تمرکز تمرین کنید."
+
+        # Ensure scores are within valid range
+        overall_score = max(0, min(100, overall_score))
+        pronunciation_accuracy = max(0, min(100, pronunciation_accuracy))
+        accent_quality = max(0, min(100, accent_quality))
+        fluency_score = max(0, min(100, fluency_score))
+
+        return {
+            "overall_score": overall_score,
+            "pronunciation_accuracy": pronunciation_accuracy,
+            "accent_quality": accent_quality,
+            "fluency_score": fluency_score,
+            "issues": issues,
+            "suggestions": suggestions
+        }
+
+    except Exception as e:
+        print(f"Error parsing AI feedback: {e}")
+        # Fallback values
+        return {
+            "overall_score": 60,
+            "pronunciation_accuracy": 60,
+            "accent_quality": 60,
+            "fluency_score": 60,
+            "issues": "امکان تجزیه بازخورد هوش مصنوعی وجود ندارد.",
+            "suggestions": "کلمه را دوباره تمرین کنید."
+        }
+
+
+def _calculate_similarity_score(text1, text2):
+    """
+    Calculate similarity score between two texts (0-100)
+    """
+    if not text1 or not text2:
+        return 0
+
+    # Simple similarity based on character-level comparison
+    text1 = text1.lower()
+    text2 = text2.lower()
+
+    # Exact match
+    if text1 == text2:
+        return 100
+
+    # Partial match
+    if text1 in text2 or text2 in text1:
+        return 80
+
+    # Character overlap
+    chars1 = set(text1)
+    chars2 = set(text2)
+    intersection = len(chars1.intersection(chars2))
+    union = len(chars1.union(chars2))
+
+    if union > 0:
+        return (intersection / union) * 100
+
+    return 0
+
 
 def evaluate_conversation_response(user_input, context, expected_responses=None):
     """

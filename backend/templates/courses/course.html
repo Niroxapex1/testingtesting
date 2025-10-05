@@ -145,8 +145,8 @@
                     <div class="card-body d-flex flex-column">
                         <!-- Course title -->
                         <h6 class="card-title mb-2">
-                            {% if has_taken_level_test %}
-                                <a href="{% url 'courses:course-detail' course.pk %}" class="text-decoration-none text-dark hover-primary">{{ course.title }}</a>
+                            {% if has_completed_assessment %}
+                                <a href="{% url 'course:course-detail' course.pk %}" class="text-decoration-none text-dark hover-primary">{{ course.title }}</a>
                             {% else %}
                                 <a href="{% url 'assessments:determine_level' %}" class="text-decoration-none text-dark hover-primary">{{ course.title }}</a>
                             {% endif %}
@@ -174,8 +174,8 @@
                     <!-- Card footer -->
                     <div class="card-footer bg-transparent border-0 pt-0">
                         <div class="d-grid">
-                            {% if has_taken_level_test %}
-                                <a href="{% url 'courses:course-detail' course.pk %}" class="btn btn-outline-primary btn-sm">مشاهده دوره</a>
+                            {% if has_completed_assessment %}
+                                <a href="{% url 'course:course-detail' course.pk %}" class="btn btn-outline-primary btn-sm">مشاهده دوره</a>
                             {% else %}
                                 <a href="{% url 'assessments:determine_level' %}" class="btn btn-outline-primary btn-sm">تعیین سطح</a>
                             {% endif %}

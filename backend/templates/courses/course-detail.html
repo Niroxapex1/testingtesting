@@ -439,7 +439,7 @@ Page content START -->
                     </form>
                   {% else %}
                     <div class="alert alert-info">
-                      برای ثبت دیدگاه ابتدا <a href="{% url 'accounts:login' %}">وارد شوید</a>
+                      برای ثبت دیدگاه ابتدا <a href="{% url 'account:login' %}">وارد شوید</a>
                     </div>
                   {% endif %}
                 </div>
@@ -552,7 +552,7 @@ Page content START -->
                     >پیش نمایش</a
                   > {% endcomment %}
                   {% if user_has_course %}
-                    <a href="{% url 'dashboard:dashboard-lesson' course.id %}" class="btn btn-outline-primary mb-0">نمایش دوره</a>
+                    <a href="{% url 'dashboard:dashboard-course' course.id %}" class="btn btn-outline-primary mb-0">نمایش دوره</a>
                   {% else %}
                   <form method="post">
                     {% csrf_token %}

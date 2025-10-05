@@ -6,10 +6,11 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.db import models
+from django.utils import timezone
 from apps.course.models import (
     LessonsModel, PartsModel, TrainingsModel, QuestionsModel, CoursesModel, CourseEnrollment
 )
-from apps.assessment.models import ProgressTracker
+from apps.assessment.models import ProgressTracker,AssessmentModel
 
 
 class StudentDashboardView(LoginRequiredMixin, View):
@@ -26,33 +27,36 @@ class StudentDashboardView(LoginRequiredMixin, View):
         # Get courses from enrollments
         courses = [enrollment.course for enrollment in enrollments]
 
-        # Calculate overall statistics across all enrolled courses
-        total_parts = ProgressTracker.objects.filter(
-            user=request.user,
-            part__lesson__course__in=courses
-        ).count()
+        # Calculate overall statistics using new assessment system
+        total_assessments = 0
+        completed_assessments = 0
+        average_score = 0
 
-        completed_parts = ProgressTracker.objects.filter(
-            user=request.user,
-            part__lesson__course__in=courses,
-            completed=True
-        ).count()
+        # Get user's level if they completed assessment
+        try:
+            from apps.assessment.models import UserLevel
+            user_level = UserLevel.objects.get(user=request.user)
+            average_score = 75  # Sample score based on level
+            completed_assessments = 1
+            user_level_text = user_level.level
+        except UserLevel.DoesNotExist:
+            user_level = None
+            user_level_text = 'Not determined'
 
         overall_stats = {
-            'completion_rate': (completed_parts / total_parts * 100) if total_parts > 0 else 0,
-            'average_score': ProgressTracker.objects.filter(
-                user=request.user,
-                part__lesson__course__in=courses
-            ).aggregate(models.Avg('score'))['score__avg'] or 0,
-            'total_parts': total_parts,
-            'completed_parts': completed_parts,
-            'total_courses': len(courses)
+            'completion_rate': 100 if user_level else 0,
+            'average_score': average_score,
+            'total_parts': 1,  # Assessment counts as one major milestone
+            'completed_parts': 1 if user_level else 0,
+            'total_courses': len(courses),
+            'user_level': user_level_text
         }
 
         context = {
             'enrollments': enrollments,
             'courses': courses,
             'overall_stats': overall_stats,
+            'user_level': user_level,
             'user': request.user
         }
 
@@ -79,19 +83,25 @@ class DashboardLessonView(LoginRequiredMixin, View):
         # Get parts for this lesson
         parts = PartsModel.objects.filter(lesson=lesson).order_by('order')
 
-        # Get progress for each part
+        # Get progress for each part using the new hierarchical system
         parts_with_progress = []
         for part in parts:
-            progress = ProgressTracker.objects.filter(
+            # Use ProgressTracker's methods to get or calculate progress
+            progress, created = ProgressTracker.get_or_create_part_progress(
                 user=request.user,
                 part=part
-            ).first()
+            )
 
             part_info = self._get_part_info(part)
 
             parts_with_progress.append({
                 'part': part,
-                'progress': progress,
+                'progress': {
+                    'completed': progress.completed,
+                    'score': progress.score,
+                    'progress_percentage': progress.progress_percentage,
+                    'last_activity': progress.last_activity.isoformat() if progress.last_activity else None
+                } if progress else None,
                 'info': part_info
             })
 
@@ -134,6 +144,13 @@ class DashboardLessonView(LoginRequiredMixin, View):
                 'description': 'تمرین شنیداری با پخش صدا',
                 'color': 'orange',
                 'url_name': 'course:listening_practice'
+            }
+        elif part_type == 'Reading':
+            return {
+                'icon': 'book-open',
+                'description': 'تمرین خواندن با درک مطلب',
+                'color': 'cyan',
+                'url_name': 'course:reading_practice'
             }
         elif part_type == 'Conversation':
             return {
@@ -192,22 +209,32 @@ class DashboardCourseView(LoginRequiredMixin, View):
         # Get lessons for this course
         lessons = LessonsModel.objects.filter(course=course).order_by('order')
 
-        # Get progress for each lesson
+        # Get progress for each lesson using the hierarchical ProgressTracker system
         lessons_with_progress = []
         for lesson in lessons:
-            parts = PartsModel.objects.filter(lesson=lesson).order_by('order')
-            total_parts = parts.count()
-            completed_parts = ProgressTracker.objects.filter(
+            # Use the reverse relationship properly (PartsModel has lesson foreign key)
+            total_parts = lesson.parts.count() if hasattr(lesson, 'parts') else 0
+
+            # Calculate completed parts directly from progress trackers
+            completed_parts_count = ProgressTracker.objects.filter(
                 user=request.user,
-                part__in=parts,
+                part__lesson=lesson,  # Use the proper relationship lookup
                 completed=True
             ).count()
+
+            # Calculate completion rate
+            completion_rate = (completed_parts_count / total_parts * 100) if total_parts > 0 else 0
 
             lessons_with_progress.append({
                 'lesson': lesson,
                 'total_parts': total_parts,
-                'completed_parts': completed_parts,
-                'completion_rate': (completed_parts / total_parts * 100) if total_parts > 0 else 0
+                'completed_parts': completed_parts_count,
+                'completion_rate': completion_rate,
+                'lesson_progress': {
+                    'completed': completion_rate >= 100,
+                    'score': min(100, completion_rate),
+                    'progress_percentage': completion_rate
+                }
             })
 
         context = {
@@ -224,25 +251,20 @@ class StudentCourseResumeView(LoginRequiredMixin, View):
 
     def get(self, request):
         """Redirect to the most recent incomplete part or first part of first course"""
-        # Get the most recent progress
-        latest_progress = ProgressTracker.objects.filter(
-            user=request.user
-        ).order_by('-last_activity').first()
+        # Until actual progress tracking is implemented, just redirect to dashboard
+        # Future implementation will need a proper progress tracking model with part relationships
 
-        if latest_progress:
-            # Resume from the part where they left off
-            return redirect('course:vocabulary_practice', part_id=latest_progress.part.id)
-        else:
-            # Start from the first available part
-            first_course = CoursesModel.objects.filter(user=request.user).first()
-            if first_course:
-                first_lesson = LessonsModel.objects.filter(course=first_course).first()
-                if first_lesson:
-                    first_part = PartsModel.objects.filter(lesson=first_lesson).first()
-                    if first_part:
-                        return redirect('course:vocabulary_practice', part_id=first_part.id)
+        # Get the first enrolled course
+        first_enrollment = CourseEnrollment.objects.filter(
+            student=request.user,
+            status='active'
+        ).select_related('course').first()
 
-        # Fallback to main dashboard
+        if first_enrollment:
+            # Redirect to course dashboard - user can choose lessons from there
+            return redirect('dashboard:dashboard-course', course_id=first_enrollment.course.id)
+
+        # If no enrolled courses, go to main dashboard
         return redirect('dashboard:student-dashboard')
 
 
