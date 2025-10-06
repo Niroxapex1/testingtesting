@@ -900,12 +900,12 @@ class GrammarPracticeView(LoginRequiredMixin, View):
                 return JsonResponse({'error': 'TTS generation failed'}, status=500)
 
     def _map_voice_to_openai(self, voice_type):
-        """Map our voice names to OpenAI voice names"""
+        """Map our voice names to proper OpenAI voice names"""
         voice_mapping = {
-            'alloy': 'alloy',  # British woman
-            'onyx': 'onyx',    # British man
-            'brook': 'nova',   # American woman (OpenAI uses nova instead of brook)
-            'dan': 'echo',     # American man (OpenAI uses echo instead of dan)
+            'alloy': 'alloy',    # British woman accent
+            'onyx': 'onyx',      # British man accent
+            'brook': 'brook',    # American woman accent
+            'dan': 'dan',        # American man accent
             'female': 'alloy',
             'male': 'onyx'
         }

@@ -1118,31 +1118,31 @@ class TTSView(LoginRequiredMixin, View):
             return HttpResponseBadRequest("invalid json")
 
         text = (data.get("text") or "").strip()
-        voice = data.get("vc", "alloy")  # Default to alloy (actual AvalAI voice)
+        voice = data.get("voice", "alloy")
 
         if not text:
             return HttpResponseBadRequest("text is required")
 
-        # Map numeric voice codes to AvalAI voice names and force to alloy
+        # Map numeric voice codes to proper AvalAI voice names
         voice_mapping = {
-            24: "alloy",
-            31: "alloy",  # Map old voice codes to AvalAI alloy voice
-            35: "alloy",
-            38: "alloy"
+            24: "alloy",    # British woman accent
+            31: "onyx",     # British man accent
+            35: "brook",    # American woman accent
+            38: "dan"       # American man accent
         }
 
         if isinstance(voice, int):
-            voice = voice_mapping.get(voice, "alloy")
+            voice = voice_mapping.get(voice, "alloy")  # Default to alloy if unknown code
         elif voice not in _ALLOWED_VOICES:
-            voice = "alloy"
+            voice = "alloy"  # Default to alloy if voice not in allowed list
 
         try:
             # Configure AvalAI client
             client = configure_openai()
 
-            # Generate speech using OpenAI TTS
+            # Generate speech using AvalAI TTS
             response = client.audio.speech.create(
-                model="tts-1",
+                model="gpt-4o-mini-tts",
                 voice=voice,
                 input=text
             )

@@ -267,12 +267,12 @@ class TTSAPI(View):
         if not text:
             return HttpResponseBadRequest("text is required")
 
-        # Map numeric voice codes to AvalAI voice names and force to alloy
+        # Map numeric voice codes to proper AvalAI voice names
         voice_mapping = {
-            24: "alloy",
-            31: "alloy",  # Map old voice codes to AvalAI alloy voice
-            35: "alloy",
-            38: "alloy"
+            24: "alloy",    # British woman accent
+            31: "onyx",     # British man accent
+            35: "brook",    # American woman accent
+            38: "dan"       # American man accent
         }
 
         if isinstance(voice, int):

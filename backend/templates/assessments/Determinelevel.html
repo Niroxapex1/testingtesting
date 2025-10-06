@@ -897,10 +897,10 @@
                 انتخاب معلم
               </h5>
               <div class="instructor-avatar">
-                <img src="{% static 'images/avatar/01.jpg' %}" alt="معلم ۱" title="معلم ۱">
-                <img src="{% static 'images/avatar/02.jpg' %}" alt="معلم ۲" title="معلم ۲">
-                <img src="{% static 'images/avatar/03.jpg' %}" alt="معلم ۳" title="معلم ۳">
-                <img src="{% static 'images/avatar/09.jpg' %}" alt="معلم ۴" title="معلم ۴">
+                <img src="{% static 'images/avatar/01.jpg' %}" alt="معلم ۱" title="معلم ۱" data-voice="alloy" style="cursor: pointer;">
+                <img src="{% static 'images/avatar/02.jpg' %}" alt="معلم ۲" title="معلم ۲" data-voice="onyx" style="cursor: pointer;">
+                <img src="{% static 'images/avatar/09.jpg' %}" alt="معلم ۳" title="معلم ۳" data-voice="brook" style="cursor: pointer;">
+                <img src="{% static 'images/avatar/03.jpg' %}" alt="معلم ۴" title="معلم ۴" data-voice="dan" style="cursor: pointer;">
               </div>
             </div>
 
@@ -942,11 +942,11 @@
                   <span>معلم ۲</span>
                 </div>
                 <div class="voice-option" data-voice="brook" data-name="American Woman">
-                  <img src="{% static 'images/avatar/03.jpg' %}" alt="American Woman">
+                  <img src="{% static 'images/avatar/09.jpg' %}" alt="American Woman">
                   <span>معلم ۳</span>
                 </div>
                 <div class="voice-option" data-voice="dan" data-name="American Man">
-                  <img src="{% static 'images/avatar/09.jpg' %}" alt="American Man">
+                  <img src="{% static 'images/avatar/03.jpg' %}" alt="American Man">
                   <span>معلم ۴</span>
                 </div>
               </div>
@@ -2393,17 +2393,33 @@
     document.querySelectorAll('.voice-option').forEach(option => {
       option.addEventListener('click', () => {
         const voice = option.dataset.voice
-        selectVoice(voice)
+        if (voice) {
+          selectVoice(voice)
+        }
       })
     })
 
     // Add click listeners to instructor avatars for voice selection
-    document.querySelectorAll('.instructor-avatar img').forEach((avatar, index) => {
+    document.querySelectorAll('.instructor-avatar img').forEach((avatar) => {
       avatar.addEventListener('click', () => {
-        const voices = ['alloy', 'onyx', 'brook', 'dan']
-        selectVoice(voices[index])
+        const voice = avatar.dataset.voice
+        if (voice) {
+          selectVoice(voice)
+          // Also update the visual state of the corresponding voice option
+          updateVoiceOptionVisualState(voice)
+        }
       })
-      avatar.style.cursor = 'pointer'
+    })
+  }
+
+  // Update voice option visual state to match avatar selection
+  function updateVoiceOptionVisualState(selectedVoice) {
+    document.querySelectorAll('.voice-option').forEach(option => {
+      if (option.dataset.voice === selectedVoice) {
+        option.classList.add('active')
+      } else {
+        option.classList.remove('active')
+      }
     })
   }
 

@@ -1,0 +1,239 @@
+# AiTeacher: AI-Powered English Learning Platform
+
+## Overview
+
+AiTeacher is a comprehensive Django-based e-learning platform designed to teach English through AI-powered interactive learning experiences. The platform integrates multiple AI technologies including OpenAI's GPT models, speech recognition, text-to-speech, and various media processing capabilities to provide personalized language education.
+
+## Core Architecture
+
+### Technology Stack
+- **Backend**: Django 5.1.7
+- **Database**: SQLite (development) / PostgreSQL (production)
+- **AI Services**: OpenAI API (GPT-4, Whisper, TTS)
+- **Media Processing**: PyTessaract, PyPDF2, pillow, pydub, python-docx
+- **Audio Processing**: SpeechRecognition, OpenAI Whisper
+- **Frontend**: HTML/CSS/JavaScript with Bootstrap 5
+
+### Key Django Apps
+- `account`: User management and authentication
+- `assessment`: Testing and progress evaluation
+- `conversations`: AI-powered chat interactions
+- `course`: Main learning content management
+- `ai`: Content processing and AI integration
+- `dashboard`: User progress and administration
+- `home`: Landing pages and general content
+
+## Main Features
+
+### 1. User Management System
+- **Custom User Model**: Extends Django's AbstractUser with age groups, proficiency levels
+- **Authentication**: Standard login/logout with profile management
+- **Level Assessment**: Comprehensive English proficiency testing for beginners/intermediate/advanced levels
+
+### 2. Course Management
+- **Course Structure**:
+  - Courses → Lessons → Parts
+  - Parts represent different learning activities (Vocabulary, Grammar, Writing, etc.)
+- **Content Types**: Multiple part types with specialized interfaces
+- **Enrollment System**: User registration for courses with progress tracking
+
+### 3. AI-Powered Learning Components
+
+#### Vocabulary Practice
+- **Training Content**: Words with definitions, examples, and audio
+- **Pronunciation Evaluation**: Real-time speech analysis using AI
+- **Progress Tracking**: Individual word mastery with attempt history
+- **Voice Recognition**: Audio file processing for pronunciation feedback
+
+#### Grammar Practice
+- **Interactive Lessons**: Rule explanations with examples and common mistakes
+- **Q&A System**: AI-powered chatbot for specific grammar questions
+- **Text-to-Speech**: Grammar explanations in multiple voices
+- **Semantic Evaluation**: AI assessment of written grammar responses
+- **Speech-to-Text**: Voice recording for oral questions
+
+#### Writing Practice
+- **Prompt-Based Exercises**: Structured writing assignments
+- **AI Evaluation**: Comprehensive assessment of grammar, vocabulary, and structure
+- **Feedback Generation**: Personalized improvement suggestions
+
+#### Listening Comprehension
+- **Audio Processing**: Support for various audio formats with speed variants
+- **Transcription**: Automatic speech-to-text for content creation
+- **Question Generation**: Comprehension questions from audio content
+- **Adaptive Playback**: Multiple speed options for accessibility
+
+#### Conversation Practice
+- **AI Dialogue**: Interactive conversations with AI responses
+- **Role-Based Practice**: Different conversation scenarios
+- **Assessment Integration**: Conversation skill evaluation
+
+#### Reading Comprehension
+- **Text Analysis**: Processing of reading passages from various file formats
+- **Line-by-Line Audio**: Segmented audio for reading practice
+- **Question Types**: Multiple choice, fill-in-blank, open-ended questions
+- **Progress Tracking**: Reading speed and comprehension metrics
+
+### 4. Content Processing System
+- **File Upload Support**:
+  - PDF documents with text extraction
+  - DOCX files with content preservation
+  - Image OCR processing
+  - Audio transcription and processing
+- **AI Content Detection**: Automatic categorization of uploaded materials
+- **Structured Content Creation**: Conversion of raw files into learning components
+
+### 5. Assessment & Progress Tracking
+- **Multi-Level Assessment**:
+  - Initial level determination (A1-A2, B1-B2, C1-C2)
+  - Ongoing progress evaluation
+  - Skill-specific assessments (grammar, vocabulary, listening, reading)
+- **Progress Hierarchy**:
+  - Course-level completion tracking
+  - Lesson-by-lesson progress
+  - Part-specific assessments
+  - Word-level vocabulary mastery
+- **Comprehensive Analytics**: Statistics on performance, time spent, and improvement areas
+
+### 6. Interactive Features
+- **Real-Time Voice Processing**: Immediate pronunciation feedback
+- **Text-to-Speech Integration**: Multi-voice support for diverse accents
+- **Conversation AI**: Context-aware dialogue responses
+- **Semantic Text Analysis**: Advanced content understanding
+- **Feedback Systems**: Personalized learning suggestions
+
+## Feature Interactions & Dependencies
+
+### Core Learning Flow
+1. **User Onboarding**
+   - Account creation → Level assessment → Course recommendations → Enrollment
+
+2. **Course Learning Path**
+   - Course enrollment → Sequential lesson completion → Part-specific practices
+
+3. **Assessment Integration**
+   - ProgressTracker updates across courses/lessons/parts
+   - AssessmentModel records all evaluation attempts
+   - Vocabulary evolution tracking per word
+
+### AI Dependencies
+- **Content Processing** (ai/models.py):
+  - File upload → Text extraction → AI Content Detection → Part creation
+  - Depends on: OpenAI API, PyTessaract, PyPDF2, python-docx
+
+- **Evaluation Systems** (course/models.py):
+  - PartEvaluators process specific content types
+  - Cross-reference with ProgressTracker for advancement
+  - Feed into assessment models for records
+
+### Data Relationships
+- **Hierarchical Structure**: Course → Lessons → Parts → Training Materials → Questions
+- **User Progress**: User → Enrollments → ProgressTrackers → Assessments
+- **AI Content**: Processor → ContentFiles (various types) → Processed Parts
+
+### Assessment Flow
+- **Initial**: LevelAssessment determines user level
+- **Ongoing**: Part-specific evaluators → ProgressTracker updates → Dashboard display
+- **Cumulative**: Course-level completion triggers enrollment status updates
+
+## Data Models Overview
+
+### Core Learning Models
+#### Course Management
+- `CoursesModel`: Course metadata, pricing, status, enrollment counters
+- `CourseEnrollment`: User-course relationships with progress tracking
+- `LessonsModel`: Course lesson structure
+- `PartsModel`: Atomic learning activities (vocabulary, grammar, etc.)
+- `TrainingsModel`: Teaching content and examples
+- `QuestionsModel`: Questions with multiple types and answers
+
+#### Assessment Models
+- `LevelAssessment`: Initial proficiency evaluation
+- `AssessmentResponse`: User answers to questions
+- `UserLevel`: Determined English level storage
+- `ProgressTracker`: Hierarchical progress tracking
+- `VocabularyWordProgress`: Individual word mastery tracking
+
+#### AI Processing Models
+- `AiContentProcessor`: Content file processing with AI detection
+- `ContentFile`: Individual files for AI processing
+
+#### User Models
+- `CustomUser`: Enhanced user model with learning preferences
+- `ConversationModel`: AI chat sessions
+- `Message`: Individual chat messages with voice options
+
+## Interaction Patterns
+
+### User Learning Journey
+1. **Registration & Assessment**: New users complete level assessment
+2. **Course Selection**: Recommended courses based on level and age group
+3. **Interactive Learning**:
+   - Vocabuary: Audio pronunciation → AI evaluation → Progress
+   - Grammar: Lesson reading → AI Q&A → Semantic evaluation
+   - Writing: Prompts → AI assessment → Feedback
+   - Listening: Audio → Comprehension questions → Grading
+   - Conversation: Role-play → AI responses → Evaluation
+
+### Content Creation Process
+1. **Upload**: Teacher uploads content files (PDF, DOCX, images, audio)
+2. **AI Processing**: Automatic detection of content type
+3. **Content Generation**: AI creates structured learning materials
+4. **Student Access**: Materials become available for learning paths
+
+### Progress Calculation
+- **Micro Level**: Word-by-word vocabulary mastery
+- **Part Level**: Completion-based scoring with evaluations
+- **Lesson Level**: Aggregation of part completions
+- **Course Level**: Lesson completion tracking
+
+## AI Integration Points
+
+### OpenAI Dependencies
+- **Content Processing**: `analyze_vocabulary_content`, `analyze_grammar_content`, etc.
+- **Pronunciation**: `evaluate_pronunciation` for speech assessment
+- **Conversations**: Chat completions for dialogue responses
+- **Writing Evaluation**: Semantic analysis of written content
+- **TTS**: Audio generation for explanations
+
+### Processing Pipeline
+- **Input Processing**: OCR for images, transcription for audio, parsing for PDFs/DOCX
+- **AI Classification**: Automatic content type detection
+- **Content Structuring**: Conversion to learning format (questions, training materials)
+- **Evaluation**: Real-time assessment of user input
+
+## Technical Design Patterns
+
+### Evaluator Pattern
+- **Base Class**: PartEvaluator provides common evaluation interface
+- **Specialized**: VocabularyEvaluator, GrammarEvaluator, etc. for specific content
+- **Assessment Integration**: Consistent progress tracking across types
+
+### Content Processing Strategy
+- **Polymorphic Processing**: Different file types share processing interface
+- **AI Detection**: Content type recognition before specialized processing
+- **Flexible Output**: Standardized learning structure from diverse inputs
+
+### Progress Tracking Hierarchy
+- **Cascading Updates**: Part completion triggers lesson updates, lesson triggers course
+- **Selective Tracking**: Different levels tracked with different granularity
+
+## Key Strengths
+
+1. **Comprehensive AI Integration**: From content creation to personalized assessment
+2. **Flexible Content Support**: Multiple file types for diverse learning materials
+3. **Granular Progress Tracking**: Detailed analytics from word-level to course-level
+4. **Interactive Learning**: Real-time feedback through voice and text
+5. **Scalable Architecture**: Modular apps with clear responsibilities
+
+## Potential Extensions
+
+1. **Mobile App**: Native applications for offline learning
+2. **Advanced Analytics**: Machine learning on user performance patterns
+3. **Collaborative Learning**: Peer-to-peer interaction features
+4. **Cultural Integration**: Localized content for specific dialects
+5. **Real-time Tutoring**: Live AI instruction and correction
+
+## Conclusion
+
+AiTeacher represents a sophisticated integration of modern AI technologies with established e-learning patterns. The platform's strength lies in its comprehensive approach to language learning, combining automated content creation with personalized assessment and interactive practice. The modular architecture and extensive AI integration provide a solid foundation for delivering high-quality language education at scale.
